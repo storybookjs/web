@@ -1,3 +1,4 @@
+import { expect } from 'storybook/test';
 import preview from '../../.storybook/preview';
 import { CodeSnippetsWrapper } from './wrapper';
 
@@ -71,4 +72,19 @@ export const WithTopAndBottom = meta.story({
 
 export const NewUsersVariant = meta.story({
   args: { variant: 'new-users' },
+});
+
+export const RightToLeft = meta.story({
+  decorators: [
+    (Story) => (
+      <div dir="rtl">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const wrapperRoot =
+      canvasElement.querySelector('[dir="rtl"]')?.firstElementChild;
+    await expect(wrapperRoot).toHaveAttribute('dir', 'ltr');
+  },
 });

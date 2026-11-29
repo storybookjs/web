@@ -3,6 +3,7 @@ import { rehypePrettyCode } from 'rehype-pretty-code';
 import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
 import { visit } from 'unist-util-visit';
+import { getCopyText } from './copy-text';
 import { firefoxThemeLight } from './themes/firefox-theme-vscode';
 import { oneDarkPro } from './themes/one-dark-pro';
 
@@ -21,6 +22,7 @@ interface NodeProps {
   children: {
     properties: {
       raw: string;
+      className?: string[];
     };
     tagName: string;
     raw: string;
@@ -50,7 +52,11 @@ export const MDXRemoteOptions: MDXRemoteProps['options'] = {
 
             if (codeEl.tagName !== 'code') return;
 
-            node.raw = codeEl.children[0].value;
+            const lang = codeEl.properties.className
+              ?.find((name) => name.startsWith('language-'))
+              ?.slice('language-'.length);
+
+            node.raw = getCopyText(codeEl.children[0].value, lang);
           }
         });
       },
