@@ -3,6 +3,7 @@ export * from './docs-versions';
 export { renderers } from './docs-renderers';
 export { packageManagers } from './docs-package-managers';
 export { languages } from './docs-languages';
+export * from './docs-cookies';
 export * from './types';
 export { fetchGithubCount } from './fetch-github-count';
 export { fetchNpmDownloads } from './fetch-npm-downloads';
