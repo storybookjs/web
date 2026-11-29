@@ -254,10 +254,16 @@ Each `.md` file becomes one `.mdx` file with the same frontmatter and these chan
 | HTML comments | MDX comments |
 | Indented code blocks | Fenced code blocks (MDX has no indented code) |
 | Literal `{` or `}` in prose | Escaped |
+| Frontmatter key `descrição:` (three Portuguese `deploy` chapters) | `description:` |
 
-References to `github.com/chromaui/learnstorybook.com` in content that point at this site's own
-content or contribution process are updated to the new location. References to the tutorial's
-example-code repositories are left alone.
+Chapter frontmatter requires `title` and `description`. The three Portuguese chapters above
+have no description on the Gatsby site because their key is misspelled; correcting it gives
+them the description their translator wrote.
+
+The only references to `github.com/chromaui/learnstorybook.com` in content are in the 28
+`contribute` chapters: 28 links to its issue tracker and 28 to issue #3, the thread where
+translations are coordinated. They are left as they are (see Open questions). References to the
+tutorial's example-code repositories are also left alone.
 
 ### Internationalisation
 
@@ -352,9 +358,17 @@ existing `/tutorials/*` proxy rule. Repointing the `storybook-tutorials` Netlify
 repository (or creating a new site and changing the rule's host) is done in Netlify and is the
 moment the new app goes live. Until then the Gatsby site keeps serving production.
 
+`apps/tutorials` is the first app here to serve a `public/` directory under a `basePath` on
+Netlify: `apps/addon-catalog` has no `public/`, and carries an unused script that relocates
+public files under the base path, which suggests the platform once needed help with it. Every
+image and video depends on this. Before the proxy is repointed, a deploy preview of the app is
+checked by loading a chapter page and one image and one video URL under `/tutorials/`. If the
+assets are not served there, the build gains a step that places `public/` under the base path.
+
 `apps/tutorials/README.md` documents the Netlify settings the app needs (base directory, build
-command, `NEXT_PUBLIC_ALGOLIA_API_KEY`), how to run it, and how to add a guide, a chapter or a
-translation. The authoring section replaces the one in the Gatsby repository's README.
+command, `NEXT_PUBLIC_ALGOLIA_API_KEY`), the deploy-preview check above, how to run the app,
+and how to add a guide, a chapter or a translation. The authoring section replaces the one in
+the Gatsby repository's README.
 
 ### MIGRATION-DECISIONS.md
 
@@ -371,7 +385,8 @@ Each entry states the behaviour now, what it was, and what follows from it. Entr
 6. The mailing-list embed is `NewsletterForm`; signups go to the Mailchimp list.
 7. Asides are `Callout`s.
 8. Language handling: unchanged URLs, English chrome, `lang` and `dir` on the article,
-   dictionaries with English fallback, the Korean notice fix.
+   dictionaries with English fallback. Two content fixes: Korean chapters show the Korean
+   out-of-date notice, and three Portuguese `deploy` chapters have a description.
 9. `draft: true` on a guide and the `<Todo>` element.
 10. Guides must have a framework level.
 11. No dependency on the design-system or marketing packages.
@@ -388,7 +403,8 @@ Each entry states the behaviour now, what it was, and what follows from it. Entr
 - **Content tests** (Vitest, committed): every MDX file compiles; every root-relative asset
   reference resolves to a file in `public/`; every link to a tutorial page resolves; every
   framework and language directory has a translation-status entry; every `toc` entry exists in
-  the guide's English chapters.
+  at least one framework and language of its guide. English is not required: `using-addons` is
+  in the intro guide's `toc` and exists only in translations.
 - **Unit tests** (Vitest): the content module's ordering, fallbacks and language links; the
   translation-status lookup; theme background resolution; the snippet-grouping remark plugin;
   the `diff` copy text; dictionary fallback. The Gatsby repository's tests for the equivalent
@@ -412,6 +428,18 @@ Each entry states the behaviour now, what it was, and what follows from it. Entr
 - Which unreferenced files in `static/` are left behind.
 - The translation of new dictionary keys; English is acceptable for all of them.
 - Analytics events beyond what the shared components already send.
+
+## Open questions
+
+1. **Where tutorial issues and translation coordination go.** The `contribute` chapters send
+   readers to the issue tracker of `chromaui/learnstorybook.com` and to its issue #3. If that
+   repository stays open for issues, the links are correct as they are. If it is archived,
+   they need a new target, and the translation thread needs a new home that only a maintainer
+   can create. The design leaves the links untouched until this is decided.
+2. **Netlify settings.** This repository has no Netlify configuration file, so the base
+   directory, build command and Next runtime version of the `apps/addon-catalog` site are not
+   visible here. The README states what `apps/tutorials` needs; those values should be checked
+   against the addon-catalog site's settings when the Netlify site is set up.
 
 ## Known gaps in the source
 
