@@ -3,6 +3,7 @@ import { rehypePrettyCode } from 'rehype-pretty-code';
 import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
 import { visit } from 'unist-util-visit';
+import type { CopyText } from './copy-text';
 import { firefoxThemeLight } from './themes/firefox-theme-vscode';
 import { oneDarkPro } from './themes/one-dark-pro';
 
@@ -21,6 +22,7 @@ interface NodeProps {
   children: {
     properties: {
       raw: string;
+      className?: string[];
     };
     tagName: string;
     raw: string;
@@ -30,14 +32,46 @@ interface NodeProps {
   }[];
 }
 
+/** The `mdxOptions` of the options next-mdx-remote compiles with */
+export type MdxOptions = NonNullable<
+  NonNullable<MDXRemoteProps['options']>['mdxOptions']
+>;
+
+type Plugins = NonNullable<MdxOptions['remarkPlugins']>;
+
+export interface MdxOptionsSettings {
+  /** What a code block's copy button copies. By default, the code as written. */
+  copyText?: CopyText;
+  /** Remark plugins to run after the shared ones */
+  remarkPlugins?: Plugins;
+  /**
+   * Rehype plugins to run after the shared ones. They get code blocks
+   * highlighted: each is a `figure` whose `pre` has the copy text as `raw`.
+   */
+  rehypePlugins?: Plugins;
+}
+
+const copyAsWritten: CopyText = (code) => code;
+
 /**
+ * Returns the `mdxOptions` to compile MDX with when it renders with
+ * `mdxComponents`: GFM, heading ids, and highlighted code blocks that carry
+ * the text their copy button copies.
+ *
+ * Each app calls this for its own content, with the copy behaviour and the
+ * plugins that content needs. What next-mdx-remote takes besides
+ * `mdxOptions`, like `parseFrontmatter` and `scope`, is the caller's to set.
+ *
  * TODO: I think this file may need to do the same processing as in
  * apps/frontpage/components/docs/mdx/code-snippets/utils/get-metadata.ts
  */
-export const MDXRemoteOptions: MDXRemoteProps['options'] = {
-  parseFrontmatter: true,
-  mdxOptions: {
-    remarkPlugins: [remarkGfm],
+export function createMdxOptions({
+  copyText = copyAsWritten,
+  remarkPlugins = [],
+  rehypePlugins = [],
+}: MdxOptionsSettings = {}): MdxOptions {
+  return {
+    remarkPlugins: [remarkGfm, ...remarkPlugins],
     rehypePlugins: [
       rehypeSlug,
       // Get the raw code from the pre tag
@@ -50,7 +84,12 @@ export const MDXRemoteOptions: MDXRemoteProps['options'] = {
 
             if (codeEl.tagName !== 'code') return;
 
-            node.raw = codeEl.children[0].value;
+            const raw = codeEl.children[0].value;
+            const lang = codeEl.properties.className
+              ?.find((name) => name.startsWith('language-'))
+              ?.slice('language-'.length);
+
+            node.raw = copyText(raw, lang);
           }
         });
       },
@@ -59,13 +98,8 @@ export const MDXRemoteOptions: MDXRemoteProps['options'] = {
       // This is used to get the raw code for the pre component
       () => (tree) => {
         visit(tree, 'element', (node: NodeProps) => {
-          if (
-            node.type === 'element' &&
-            node.tagName === 'figure'
-          ) {
-            if (
-              !('data-rehype-pretty-code-figure' in node.properties)
-            ) {
+          if (node.type === 'element' && node.tagName === 'figure') {
+            if (!('data-rehype-pretty-code-figure' in node.properties)) {
               return;
             }
 
@@ -77,7 +111,10 @@ export const MDXRemoteOptions: MDXRemoteProps['options'] = {
           }
         });
       },
+      ...rehypePlugins,
     ],
     format: 'mdx',
-  },
-};
+  };
+}
+
+export { copyDiffAsResult, type CopyText } from './copy-text';
