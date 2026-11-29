@@ -1,0 +1,49 @@
+import type { MDXComponents } from 'mdx/types';
+import { compileMDX } from 'next-mdx-remote/rsc';
+import type { ReactElement } from 'react';
+import { mdxComponents, MDXRemoteOptions, NewsletterForm } from '@repo/ui';
+import { A } from '../../components/mdx/a';
+import { Badge, Badges } from '../../components/mdx/badges';
+import { CodeSnippets } from '../../components/mdx/code-snippets';
+import { Img } from '../../components/mdx/img';
+import { Todo } from '../../components/mdx/todo';
+import { Video } from '../../components/mdx/video';
+import { remarkSnippetGroups } from './remark-snippet-groups';
+
+const options = {
+  ...MDXRemoteOptions,
+  parseFrontmatter: false,
+  mdxOptions: {
+    ...MDXRemoteOptions?.mdxOptions,
+    remarkPlugins: [
+      ...(MDXRemoteOptions?.mdxOptions?.remarkPlugins ?? []),
+      remarkSnippetGroups,
+    ],
+  },
+};
+
+const components: MDXComponents = {
+  ...(mdxComponents as MDXComponents),
+  a: A,
+  img: Img,
+  Video,
+  Callout: mdxComponents.Callout,
+  CodeSnippets,
+  NewsletterForm,
+  Badges,
+  Badge,
+  Todo,
+};
+
+/**
+ * Compiles the MDX body of a guide or chapter, with the docs' code
+ * highlighting and the tutorials' element overrides.
+ *
+ * @param source - MDX without frontmatter
+ */
+export async function compileTutorialMdx(
+  source: string,
+): Promise<ReactElement> {
+  const { content } = await compileMDX({ source, options, components });
+  return content;
+}

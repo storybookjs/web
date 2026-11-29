@@ -5,6 +5,7 @@ import { Header, Footer, Container } from '@repo/ui';
 import { GoogleAnalytics } from '@next/third-parties/google';
 import { site } from '../lib/site';
 import { absoluteUrl } from '../lib/base-path';
+import { SnippetPreferencesProvider } from '../components/snippet-preferences';
 import { Providers } from './providers';
 
 import '@docsearch/css';
@@ -74,7 +75,9 @@ export default async function RootLayout({
           githubCount={githubCount}
         />
         <Providers>
-          <Container>{children}</Container>
+          <SnippetPreferencesProvider>
+            <Container>{children}</Container>
+          </SnippetPreferencesProvider>
         </Providers>
         <Footer />
       </body>
