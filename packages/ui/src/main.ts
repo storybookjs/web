@@ -17,6 +17,8 @@ export {
   type SnippetPreferences,
 } from './code-snippets/code-snippets';
 export { NewsletterForm } from './newsletter-form';
+export { NotFound } from './not-found';
+export { SearchIllustration } from './not-found/search-illustration';
 export { Search } from './search';
 export { GradientBadge } from './gradient-badge/gradient-badge';
 export { Pill } from './pill';
