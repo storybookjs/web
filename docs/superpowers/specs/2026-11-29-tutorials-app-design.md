@@ -221,13 +221,21 @@ docs get the same behaviour.
 highlights each fence with the same function the docs use and renders `CodeSnippets` from
 `@repo/ui`. Fence meta uses the docs' quoted form, so both sites author snippets the same way.
 
+**Raw HTML in content.** MDX passes elements produced from Markdown syntax through the
+component map, but not lowercase elements written as JSX. Two remark steps in the app close
+that gap. One makes raw `a`, `p`, `h1`–`h5`, `ul`, `ol`, `li`, `code`, `hr` and table elements
+resolve to the same components as their Markdown equivalents, so they are styled alike. The
+other applies the base path to root-relative `src` and `poster` values on raw `img`, `source`
+and `video` elements, which stay raw to keep their attributes. `figure` and `figcaption` also
+stay raw: in the shared component map they belong to code blocks, where the caption is hidden.
+
 Element overrides passed to `compileMDX`:
 
 | Element | Behaviour |
 |---|---|
 | `a` | Root-relative links to tutorial pages use `next/link`; everything else is a plain anchor |
 | `img` | Resolves the file under `public/`, renders the shared image element with the base path applied |
-| `Video` | The shared video element with the base path applied |
+| `Video` | The shared video element with the base path applied; optional `width` (a maximum, centred) and `controls` |
 | `Callout` | From `@repo/ui`; replaces `class="aside"` blocks |
 | `CodeSnippets` | The app's wrapper described above |
 | `NewsletterForm` | From `@repo/ui`; replaces the mailing-list iframe |
@@ -244,7 +252,10 @@ Each `.md` file becomes one `.mdx` file with the same frontmatter and these chan
 | Fence info `shell:clipboard=false` (110 fences) | `shell` |
 | Fence info `sh packageManager=npm` | `sh packageManager="npm"` |
 | `<p class="aside">` and `<div class="aside">` (371) | `<Callout>` |
-| `<video autoPlay muted playsInline loop><source src="…"/></video>` (354) | `<Video src="…" />` |
+| `<video autoPlay muted playsInline loop><source src="…"/></video>` (245) | `<Video src="…" />` |
+| The same with `style="width:480px; …"` or `width:520px` (102) | `<Video src="…" width={480} />`; the video is centred and no wider than that |
+| `<video autoPlay muted playsInline controls>` (7) | `<Video src="…" controls />`; it shows controls and does not loop |
+| A raw `<h1>`–`<h5>` containing only text | A Markdown heading, so it gets an anchor |
 | `<iframe src="https://upscri.be/…">` (33, in `conclusion` chapters) | `<NewsletterForm />` |
 | `<div class="badge-box">` with `<div class="badge">` children (guide indexes) | `<Badges>` with `<Badge>` children |
 | `<div class="TODO">` | `<Todo>` |
