@@ -8,6 +8,7 @@ import { CodeSnippets } from '../../components/mdx/code-snippets';
 import { Img } from '../../components/mdx/img';
 import { Todo } from '../../components/mdx/todo';
 import { Video } from '../../components/mdx/video';
+import { remarkBasePath } from './remark-base-path';
 import { remarkSnippetGroups } from './remark-snippet-groups';
 
 const options = {
@@ -18,6 +19,7 @@ const options = {
     remarkPlugins: [
       ...(MDXRemoteOptions?.mdxOptions?.remarkPlugins ?? []),
       remarkSnippetGroups,
+      remarkBasePath,
     ],
   },
 };

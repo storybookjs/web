@@ -225,6 +225,35 @@ test('the overrides serve root-relative URLs under the base path', async () => {
   ]);
 });
 
+test('raw img and a elements compile with base-path URLs', async () => {
+  const elements = await elementsOf(`
+<img style={{ maxWidth: '400px' }} src="/ui-testing-handbook/component-testing.gif" alt="Hierarchy" />
+
+Read <a href="/intro-to-storybook/react/en/get-started#setup">the setup</a> or <a href="https://storybook.js.org/docs">the docs</a>.
+`);
+  const [img] = ofType(elements, 'img');
+  expect(img.props).toEqual({
+    style: { maxWidth: '400px' },
+    src: '/tutorials/ui-testing-handbook/component-testing.gif',
+    alt: 'Hierarchy',
+  });
+  expect(ofType(elements, 'a').map((link) => link.props.href)).toEqual([
+    '/tutorials/intro-to-storybook/react/en/get-started/#setup',
+    'https://storybook.js.org/docs',
+  ]);
+});
+
+test('a raw img inside a Badge ends up with one base-path prefix', async () => {
+  const elements = await elementsOf(
+    '<Badges>\n  <Badge><img src="/frameworks/logo-react.svg" alt="" /> React</Badge>\n</Badges>',
+  );
+  const [badge] = ofType(elements, Badge);
+  const [img] = collect(
+    Badge(badge.props as ComponentProps<typeof Badge>),
+  ).filter((element) => element.type === 'img');
+  expect(img.props.src).toBe('/tutorials/frameworks/logo-react.svg');
+});
+
 const context = process.env.CONTEXT;
 afterEach(() => {
   process.env.CONTEXT = context;
