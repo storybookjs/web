@@ -1,0 +1,54 @@
+import { z } from 'zod';
+
+const person = z
+  .object({
+    /** Avatar URL */
+    src: z.string(),
+    name: z.string(),
+    /** Role or affiliation, shown under the name */
+    detail: z.string(),
+  })
+  .strict();
+
+export const guideFrontmatterSchema = z
+  .object({
+    title: z.string(),
+    description: z.string(),
+    heroDescription: z.string(),
+    overview: z.string(),
+    /** Position on the index page, ascending */
+    order: z.number(),
+    themeColor: z.string(),
+    /** Chapter slugs in reading order */
+    toc: z.array(z.string()),
+    themeGradientName: z.string().optional(),
+    isNew: z.boolean().optional(),
+    heroAnimationName: z.string().nullable().optional(),
+    coverImagePath: z.string().optional(),
+    thumbImagePath: z.string().optional(),
+    codeGithubUrl: z.string().optional(),
+    contributorCount: z.string().optional(),
+    authors: z.array(person).optional(),
+    contributors: z.array(person).optional(),
+    twitterShareText: z.string().optional(),
+    /** Draft guides are left out of production builds */
+    draft: z.boolean().optional(),
+  })
+  .strict();
+
+export const chapterFrontmatterSchema = z
+  .object({
+    title: z.string(),
+    description: z.string(),
+    /** Shorter title for the table of contents */
+    tocTitle: z.string().optional(),
+    /** Commit of the guide's code repository that matches the end of the chapter */
+    commit: z
+      .union([z.string(), z.number()])
+      .transform((value) => String(value))
+      .optional(),
+  })
+  .strict();
+
+export type GuideFrontmatter = z.output<typeof guideFrontmatterSchema>;
+export type ChapterFrontmatter = z.output<typeof chapterFrontmatterSchema>;

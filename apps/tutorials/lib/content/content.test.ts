@@ -1,0 +1,204 @@
+import { fileURLToPath } from 'node:url';
+import { afterEach, expect, test } from 'vitest';
+import { showDrafts } from './drafts';
+import { isTranslationUpToDate } from './translation-status';
+import {
+  type ChapterRef,
+  getChapter,
+  getChapters,
+  getCounterpart,
+  getDefaultChapterCount,
+  getFrameworks,
+  getGuide,
+  getGuideLanguageLinks,
+  getGuides,
+  getLanguages,
+  getNextChapter,
+  getTocEntries,
+  loadContent,
+} from './index';
+
+const fixture = (name: string) =>
+  fileURLToPath(new URL(`./__fixtures__/${name}`, import.meta.url));
+
+const root = fixture('content');
+const invalidRoot = fixture('invalid');
+const unknownLanguageRoot = fixture('unknown-language');
+
+const index = loadContent(root);
+
+const enOne: ChapterRef = {
+  guide: 'alpha',
+  framework: 'react',
+  language: 'en',
+  chapter: 'one',
+};
+const enTwo: ChapterRef = { ...enOne, chapter: 'two' };
+const esOne: ChapterRef = { ...enOne, language: 'es' };
+const esThree: ChapterRef = { ...esOne, chapter: 'three' };
+
+const originalContext = process.env.CONTEXT;
+afterEach(() => {
+  if (originalContext === undefined) delete process.env.CONTEXT;
+  else process.env.CONTEXT = originalContext;
+});
+
+test('guides are ordered and drafts are optional', () => {
+  expect(getGuides(index, { includeDrafts: true }).map((g) => g.slug)).toEqual([
+    'beta',
+    'alpha',
+  ]);
+  expect(getGuides(index, { includeDrafts: false }).map((g) => g.slug)).toEqual(
+    ['alpha'],
+  );
+});
+
+test('chapters of draft guides are excluded with them', () => {
+  expect(
+    getChapters(index, { includeDrafts: false }).every(
+      (c) => c.guide === 'alpha',
+    ),
+  ).toBe(true);
+  expect(
+    getChapters(index, { includeDrafts: true }).some((c) => c.guide === 'beta'),
+  ).toBe(true);
+});
+
+test('toc order, skipping chapters a translation lacks', () => {
+  expect(
+    getTocEntries(index, {
+      guide: 'alpha',
+      framework: 'react',
+      language: 'es',
+    }).map((c) => c.chapter),
+  ).toEqual(['one', 'three']);
+});
+
+test('a file outside toc is a page but is not listed', () => {
+  expect(
+    getChapter(index, {
+      guide: 'alpha',
+      framework: 'react',
+      language: 'en',
+      chapter: 'extra',
+    }),
+  ).toBeDefined();
+  expect(
+    getTocEntries(index, {
+      guide: 'alpha',
+      framework: 'react',
+      language: 'en',
+    }).map((c) => c.chapter),
+  ).toEqual(['one', 'two', 'three']);
+});
+
+test('href has the trailing slash', () => {
+  expect(getChapter(index, enOne)!.href).toBe('/alpha/react/en/one/');
+  expect(getGuide(index, 'alpha')!.href).toBe('/alpha/');
+});
+
+test('next chapter follows toc and ends with null', () => {
+  expect(getNextChapter(index, esOne)!.chapter).toBe('three');
+  expect(getNextChapter(index, esThree)).toBeNull();
+});
+
+test('counterpart: same chapter when it exists', () => {
+  expect(getCounterpart(index, enOne, { language: 'es' }).href).toBe(
+    '/alpha/react/es/one/',
+  );
+});
+
+test('counterpart: first chapter of the translation when the chapter is missing', () => {
+  expect(getCounterpart(index, enTwo, { language: 'es' }).href).toBe(
+    '/alpha/react/es/one/',
+  );
+});
+
+test('counterpart: English first chapter when the framework lacks the language', () => {
+  expect(getCounterpart(index, esOne, { framework: 'vue' }).href).toBe(
+    '/alpha/vue/en/one/',
+  );
+});
+
+test('language links prefer the first chapter in React', () => {
+  expect(getGuideLanguageLinks(index, 'alpha')).toEqual([
+    { language: 'en', href: '/alpha/react/en/one/' },
+    { language: 'es', href: '/alpha/react/es/one/' },
+    { language: 'fr', href: '/alpha/vue/fr/two/' },
+  ]);
+});
+
+test('frameworks and languages of a guide', () => {
+  expect(getFrameworks(index, 'alpha')).toEqual(['react', 'vue']);
+  expect(getLanguages(index, 'alpha')).toEqual(['en', 'es', 'fr']);
+});
+
+test('default chapter count is the React English files', () => {
+  expect(getDefaultChapterCount(index, 'alpha')).toBe(4);
+});
+
+test('frontmatter, body and file path are read from the file', () => {
+  const guide = getGuide(index, 'alpha')!;
+  expect(guide.frontmatter.toc).toEqual(['one', 'two', 'three']);
+  expect(guide.frontmatter.heroAnimationName).toBeNull();
+  expect(guide.frontmatter.contributors).toEqual([]);
+  expect(guide.filePath).toBe('alpha/index.mdx');
+
+  const chapter = getChapter(index, enOne)!;
+  expect(chapter.frontmatter).toEqual({
+    title: 'One',
+    description: 'About One',
+    tocTitle: 'First',
+    commit: '1234567',
+  });
+  expect(chapter.body.trim()).toBe('Body of One.');
+  expect(chapter.filePath).toBe('alpha/react/en/one.mdx');
+});
+
+test('content is read once per root', () => {
+  expect(loadContent(root)).toBe(index);
+});
+
+test('translation status', () => {
+  expect(
+    isTranslationUpToDate({
+      guide: 'intro-to-storybook',
+      framework: 'react',
+      language: 'en',
+    }),
+  ).toBe(true);
+  expect(
+    isTranslationUpToDate({
+      guide: 'intro-to-storybook',
+      framework: 'react',
+      language: 'de',
+    }),
+  ).toBe(false);
+  expect(
+    isTranslationUpToDate({
+      guide: 'nope',
+      framework: 'react',
+      language: 'en',
+    }),
+  ).toBeUndefined();
+});
+
+test('drafts show everywhere but production', () => {
+  process.env.CONTEXT = 'production';
+  expect(showDrafts()).toBe(false);
+  process.env.CONTEXT = 'deploy-preview';
+  expect(showDrafts()).toBe(true);
+  delete process.env.CONTEXT;
+  expect(showDrafts()).toBe(true);
+});
+
+test('invalid frontmatter names the file and the key', () => {
+  expect(() => loadContent(invalidRoot)).toThrow(
+    /alpha\/react\/en\/one\.mdx[\s\S]*title/,
+  );
+  expect(() => loadContent(invalidRoot)).toThrow(/titel/);
+});
+
+test('an unknown language directory is rejected', () => {
+  expect(() => loadContent(unknownLanguageRoot)).toThrow(/alpha\/react\/xx/);
+});
