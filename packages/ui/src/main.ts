@@ -11,6 +11,11 @@ export { BlueSkyIcon } from './logos/bluesky';
 export { mdxComponents } from './mdx/components';
 export * from './mdx/options';
 export { CodeSnippetsWrapper } from './code-snippets-wrapper/wrapper';
+export {
+  CodeSnippets,
+  type CodeSnippetsViewProps,
+  type SnippetPreferences,
+} from './code-snippets/code-snippets';
 export { NewsletterForm } from './newsletter-form';
 export { Search } from './search';
 export { GradientBadge } from './gradient-badge/gradient-badge';

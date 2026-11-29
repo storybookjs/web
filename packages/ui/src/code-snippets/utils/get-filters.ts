@@ -1,10 +1,9 @@
 import type { CodeSnippetsFiltersProps, CodeSnippetsProps } from '@repo/utils';
 import { languages, packageManagers } from '@repo/utils';
-import type { DocsContextProps } from '../../../../../app/docs/provider';
 
 interface GetFiltersProps {
   content: CodeSnippetsProps[];
-  activeRenderer: DocsContextProps['activeRenderer'];
+  activeRenderer: string | null;
 }
 
 export const getFilters = ({ content, activeRenderer }: GetFiltersProps) => {
