@@ -24,3 +24,11 @@ export { Search } from './search';
 export { GradientBadge } from './gradient-badge/gradient-badge';
 export { Pill } from './pill';
 export { SubHeader } from './sub-header';
+export {
+  ChapterList,
+  type ChapterEntry,
+  type ChapterListProps,
+} from './chapter-list';
+export { ChapterNav, type ChapterNavProps } from './chapter-nav';
+export { LinkCard, type LinkCardProps } from './link-card';
+export { User, type UserProps } from './user';

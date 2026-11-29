@@ -1,0 +1,88 @@
+import type { ReactNode } from 'react';
+import Link from 'next/link';
+import { buttonVariants } from '../button';
+import { cn } from '../cn';
+
+export interface LinkCardProps {
+  href: string;
+  title?: string;
+  description: ReactNode;
+  icon?: ReactNode;
+  /** Label of a button rendered at the end of the card */
+  action?: string;
+  className?: string;
+}
+
+const isExternal = (href: string): boolean => /^https?:\/\//.test(href);
+
+export function LinkCard({
+  href,
+  title,
+  description,
+  icon,
+  action,
+  className,
+}: LinkCardProps): ReactNode {
+  const classes = cn(
+    'ui-group ui-flex ui-flex-col ui-gap-4 ui-rounded ui-border ui-border-zinc-300 ui-bg-white ui-p-6 ui-ring-offset-white ui-transition-all ui-duration-300 hover:-ui-translate-y-0.5 hover:ui-border-blue-500 focus-visible:ui-outline-none focus-visible:ui-ring-2 focus-visible:ui-ring-blue-800 focus-visible:ui-ring-offset-2 sm:ui-flex-row sm:ui-items-center sm:ui-gap-6 dark:ui-border-slate-700 dark:ui-bg-slate-950 dark:ui-ring-offset-slate-950 dark:hover:ui-border-blue-500 dark:focus-visible:ui-ring-slate-300',
+    className,
+  );
+
+  const content = (
+    <>
+      <div className="ui-flex ui-min-w-0 ui-flex-1 ui-items-center ui-gap-4">
+        {icon ? (
+          <div
+            aria-hidden
+            className="ui-flex ui-flex-none ui-text-blue-700 dark:ui-text-blue-400"
+          >
+            {icon}
+          </div>
+        ) : null}
+        <div className="ui-min-w-0">
+          {title ? (
+            <div className="ui-font-bold ui-text-black dark:ui-text-white">
+              {title}
+            </div>
+          ) : null}
+          {description ? (
+            <div
+              className={cn(
+                'ui-text-sm',
+                title
+                  ? 'ui-mt-1 ui-text-zinc-600 dark:ui-text-slate-400'
+                  : 'ui-text-black dark:ui-text-white',
+              )}
+            >
+              {description}
+            </div>
+          ) : null}
+        </div>
+      </div>
+      {action ? (
+        <span
+          className={cn(
+            buttonVariants({ variant: 'solid', size: 'md' }),
+            'ui-flex-none ui-self-start ui-bg-blue-700 hover:ui-bg-blue-800 group-hover:ui-bg-blue-800 sm:ui-self-auto',
+          )}
+        >
+          {action}
+        </span>
+      ) : null}
+    </>
+  );
+
+  if (isExternal(href)) {
+    return (
+      <a className={classes} href={href} rel="noopener" target="_blank">
+        {content}
+      </a>
+    );
+  }
+
+  return (
+    <Link className={classes} href={href}>
+      {content}
+    </Link>
+  );
+}
