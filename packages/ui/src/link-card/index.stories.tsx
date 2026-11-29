@@ -1,11 +1,8 @@
 import { CommitIcon, ShareAltIcon } from '@storybook/icons';
 import { expect, within } from 'storybook/test';
 import preview from '../../.storybook/preview';
+import { renderedHref } from '../rendered-href';
 import { LinkCard } from './index';
-
-// Without a `trailingSlash` Next config, as in this Storybook, next/link drops
-// the trailing slash from internal hrefs.
-const renderedHref = (href: string): string => href.replace(/(?<=.)\/$/, '');
 
 const meta = preview.meta({
   title: 'LinkCard',

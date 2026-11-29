@@ -30,5 +30,8 @@ export {
   type ChapterListProps,
 } from './chapter-list';
 export { ChapterNav, type ChapterNavProps } from './chapter-nav';
+export { GuideCard, type GuideCardProps } from './guide/guide-card';
+export { GuideHero, type GuideHeroProps } from './guide/guide-hero';
+export { getThemeBackground, guideGradients } from './guide/theme-background';
 export { LinkCard, type LinkCardProps } from './link-card';
 export { User, type UserProps } from './user';

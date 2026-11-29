@@ -1,10 +1,7 @@
 import { expect, within } from 'storybook/test';
 import preview from '../../.storybook/preview';
+import { renderedHref } from '../rendered-href';
 import { ChapterNav } from './index';
-
-// Without a `trailingSlash` Next config, as in this Storybook, next/link drops
-// the trailing slash from internal hrefs.
-const renderedHref = (href: string): string => href.replace(/(?<=.)\/$/, '');
 
 const entries = [
   { href: '/intro-to-storybook/react/en/get-started/', title: 'Get started' },
