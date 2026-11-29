@@ -394,6 +394,10 @@ Each entry states the behaviour now, what it was, and what follows from it. Entr
     "Edit on GitHub" points at `storybookjs/web`.
 13. Removed: the route-change spinner and the "Get support" links in the sub-navigation.
 
+The file ends with a follow-ups list: migrating tutorial issues and the translation thread out
+of `chromaui/learnstorybook.com` and updating the `contribute` chapters' links; confirming the
+Netlify settings with the deploy-preview check; adding `droppy.png`.
+
 ## Verification
 
 - **Conversion.** For every file, the visible text of the MDX rendered through the new pipeline
@@ -401,7 +405,9 @@ Each entry states the behaviour now, what it was, and what follows from it. Entr
   after normalising whitespace and the intended replacements (newsletter form, removed
   direction wrappers). Run during the migration against a checkout of the source branch.
 - **Content tests** (Vitest, committed): every MDX file compiles; every root-relative asset
-  reference resolves to a file in `public/`; every link to a tutorial page resolves; every
+  reference in a published guide resolves to a file in `public/` (in a draft guide a missing
+  asset is reported, not a failure, and the `img` override renders nothing for it); every link
+  to a tutorial page resolves; every
   framework and language directory has a translation-status entry; every `toc` entry exists in
   at least one framework and language of its guide. English is not required: `using-addons` is
   in the intro guide's `toc` and exists only in translations.
@@ -429,20 +435,22 @@ Each entry states the behaviour now, what it was, and what follows from it. Entr
 - The translation of new dictionary keys; English is acceptable for all of them.
 - Analytics events beyond what the shared components already send.
 
-## Open questions
+## Deferred
 
-1. **Where tutorial issues and translation coordination go.** The `contribute` chapters send
-   readers to the issue tracker of `chromaui/learnstorybook.com` and to its issue #3. If that
-   repository stays open for issues, the links are correct as they are. If it is archived,
-   they need a new target, and the translation thread needs a new home that only a maintainer
-   can create. The design leaves the links untouched until this is decided.
-2. **Netlify settings.** This repository has no Netlify configuration file, so the base
-   directory, build command and Next runtime version of the `apps/addon-catalog` site are not
-   visible here. The README states what `apps/tutorials` needs; those values should be checked
-   against the addon-catalog site's settings when the Netlify site is set up.
+These are not part of this work. Each is a follow-up in `MIGRATION-DECISIONS.md`.
+
+1. **Issue tracker and translation thread.** The `contribute` chapters send readers to the
+   issue tracker of `chromaui/learnstorybook.com` and to its issue #3, where translations are
+   coordinated. The links stay as they are. Moving tutorial issues and that thread to a new
+   home, and then updating the 56 links, is a separate task.
+2. **Netlify settings.** This repository has no Netlify configuration file, so the settings of
+   the `apps/addon-catalog` site are not visible here. The README states what `apps/tutorials`
+   needs from Next's and Turborepo's standard behaviour; the deploy-preview check in Deployment
+   is what confirms them.
+3. **`droppy.png`.** `content/ai-ready-design-systems/index.md` references
+   `/ai-ready-ds-guide/droppy.png`, which is not in the source repository. The reference is
+   kept, and the image appears once the file is added under `public/`.
 
 ## Known gaps in the source
 
-- `content/ai-ready-design-systems/index.md` references `/ai-ready-ds-guide/droppy.png`, which
-  is not in the repository. The reference is dropped and noted in the guide as a `<Todo>`.
 - Five of the AI guide's nine chapters are stubs. They are converted as they are.
