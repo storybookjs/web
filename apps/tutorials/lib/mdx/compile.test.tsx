@@ -12,6 +12,7 @@ import { mdxComponents, NewsletterForm } from '@repo/ui';
 import { LocalImage } from '@repo/ui/server';
 import { afterEach, expect, test } from 'vitest';
 import { A } from '../../components/mdx/a';
+import { TutorialCallout } from '../../components/mdx/callout';
 import { Badge, Badges } from '../../components/mdx/badges';
 import { CodeSnippets } from '../../components/mdx/code-snippets';
 import { Img } from '../../components/mdx/img';
@@ -85,7 +86,7 @@ test('compiles a title fence, a diff fence, a Callout and a Video', async () => 
     ' const a = 1;\nconst c = 3;\n',
   ]);
 
-  const [callout] = ofType(elements, mdxComponents.Callout);
+  const [callout] = ofType(elements, TutorialCallout);
   expect(textOf(callout)).toBe('Read this first.');
 
   const [video] = ofType(elements, Video);
@@ -386,6 +387,77 @@ test('a raw img inside a Badge ends up with one base-path prefix', async () => {
     Badge(badge.props as ComponentProps<typeof Badge>),
   ).filter((element) => element.type === 'img');
   expect(img.props.src).toBe('/tutorials/frameworks/logo-react.svg');
+});
+
+/** The props each Callout in `source` gives `@repo/ui`'s Callout */
+async function calloutsOf(source: string): Promise<ElementProps[]> {
+  const elements = await elementsOf(source);
+  return ofType(elements, TutorialCallout).map((callout) => {
+    const rendered: ReactElement<ElementProps> = TutorialCallout(
+      callout.props as ComponentProps<typeof TutorialCallout>,
+    );
+    expect(rendered.type).toBe(mdxComponents.Callout);
+    return rendered.props;
+  });
+}
+
+test('a prompt callout without an action copies its own text', async () => {
+  const [callout] = await calloutsOf(
+    '<Callout variant="prompt">Run \\`x\\` now.</Callout>',
+  );
+  expect(callout.action).toEqual({
+    label: 'Copy prompt',
+    copy: 'Run `x` now.',
+    event: 'TutorialCalloutAction',
+  });
+});
+
+test('an explicit copy action keeps its text and gains the event', async () => {
+  const [callout] = await calloutsOf(
+    String.raw`<Callout variant="prompt" action={{ label: 'Copy the prompt', copy: 'It\'s "quoted" \\ here', labelOnSuccess: 'Done' }}>Shown text.</Callout>`,
+  );
+  expect(callout.action).toEqual({
+    label: 'Copy the prompt',
+    copy: 'It\'s "quoted" \\ here',
+    labelOnSuccess: 'Done',
+    event: 'TutorialCalloutAction',
+  });
+});
+
+test('a link action keeps its href', async () => {
+  const [callout] = await calloutsOf(
+    "<Callout action={{ label: 'Read the docs', href: 'https://storybook.js.org/docs' }}>Text.</Callout>",
+  );
+  expect(callout.action).toEqual({
+    label: 'Read the docs',
+    href: 'https://storybook.js.org/docs',
+    event: 'TutorialCalloutAction',
+  });
+});
+
+test('title, icon and variant pass through', async () => {
+  const [callout] = await calloutsOf(
+    '<Callout variant="warning" title="**Heads up**" icon="🚧">Text.</Callout>',
+  );
+  expect(callout).toMatchObject({
+    variant: 'warning',
+    title: '**Heads up**',
+    icon: '🚧',
+  });
+  expect(callout.action).toBeUndefined();
+  expect(textOf(callout.children)).toBe('Text.');
+});
+
+test('a neutral callout without an action has none', async () => {
+  const callouts = await calloutsOf(`
+<Callout>Read this first.</Callout>
+
+<Callout variant="neutral">And this.</Callout>
+`);
+  expect(callouts.map((callout) => callout.action)).toEqual([
+    undefined,
+    undefined,
+  ]);
 });
 
 const originalContext = process.env.CONTEXT;

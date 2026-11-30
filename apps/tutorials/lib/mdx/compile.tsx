@@ -8,6 +8,7 @@ import {
 } from '@repo/ui';
 import { A } from '../../components/mdx/a';
 import { Badge, Badges } from '../../components/mdx/badges';
+import { TutorialCallout } from '../../components/mdx/callout';
 import { CodeSnippets } from '../../components/mdx/code-snippets';
 import { Img } from '../../components/mdx/img';
 import { Todo } from '../../components/mdx/todo';
@@ -39,7 +40,7 @@ export const tutorialMdxComponents: MDXComponents = {
   a: A,
   img: Img,
   Video,
-  Callout: mdxComponents.Callout,
+  Callout: TutorialCallout,
   CodeSnippets,
   NewsletterForm,
   Badges,

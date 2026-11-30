@@ -614,6 +614,8 @@ Text {1 + 1} and {/* another note */}.
 
 <img style={{ maxWidth: '400px' }} src="/a.png" />
 
+<Callout action={{ label: 'Copy prompt', copy: 'x' }}>A prompt</Callout>
+
 <Video src="/b.mp4" width={a} />
 
 <img style={{ ...b }} src="/b.png" />
@@ -635,6 +637,10 @@ Inline \`{e}\`.
     { kind: 'comment', source: '{/* another note */}' },
     { kind: 'literal', source: '<Video width={480}>' },
     { kind: 'literal', source: "<img style={{ maxWidth: '400px' }}>" },
+    {
+      kind: 'literal',
+      source: "<Callout action={{ label: 'Copy prompt', copy: 'x' }}>",
+    },
     { kind: 'attribute', source: '<Video width={a}>' },
     { kind: 'attribute', source: '<img style={{ ...b }}>' },
     { kind: 'spread', source: '<div {...b}>' },
