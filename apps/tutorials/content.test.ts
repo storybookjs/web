@@ -273,6 +273,23 @@ test('asset references in published guides resolve to files in public/', () => {
   expect(missingAssets(publishedFiles)).toEqual([]);
 });
 
+test('no root-relative URL has repeated slashes in its path', () => {
+  let rootRelative = 0;
+  const repeated = files.flatMap((file) =>
+    referencesOf(treeOf(file)).flatMap(({ url, kind }) => {
+      if (!url.startsWith('/') || url.startsWith('//')) return [];
+      rootRelative++;
+      const pathname = url.replace(/[?#].*$/, '');
+      return pathname.includes('//')
+        ? [`${file.filePath}: ${kind} ${url}`]
+        : [];
+    }),
+  );
+
+  expect(rootRelative).toBeGreaterThan(0);
+  expect(repeated).toEqual([]);
+});
+
 test('missing assets in draft guides are reported, not failures', () => {
   const warn = vi.spyOn(console, 'warn');
   onTestFinished(() => {
