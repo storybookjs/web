@@ -56,11 +56,11 @@ Until this app, storybook.js.org/tutorials was a Gatsby site in [`chromaui/learn
 
 ### 7. Asides are `Callout`s
 
-**Now:** `<Callout>` from `@repo/ui`, styled like the docs' callouts, with the neutral variant. A leading emoji stays part of the text.
+**Now:** `<Callout>` from `@repo/ui`, the docs' callout, with its variants, titles, icons and actions: `<Callout variant="info" title="…" icon="…" action={{ label: '…', copy: '…' }}>`. An aside without a variant is neutral. A leading emoji in the text stays part of the text. A `prompt` callout without an action has a "Copy prompt" button that copies its text. Every action sends the analytics event `TutorialCalloutAction`.
 
-**Gatsby site:** `<div class="aside">` and `<p class="aside">`, styled by the site's global CSS.
+**Gatsby site:** `<div class="aside">` and `<p class="aside">`, with the variant (`neutral`, `positive`, `info`, `warning` or `prompt`) as a second class and the options as `data-title`, `data-icon`, `data-action-label`, `data-action-copy` and `data-action-href`. An aside with `data-action-copy` but no `data-action-label` showed the variant's own button, which copied the visible text.
 
-**Follows:** asides look like the docs' callouts, in light and dark themes. Content inside a `Callout` is Markdown. `class="aside"` has no styles any more.
+**Follows:** asides look like the docs' callouts, in light and dark themes. Content inside a `Callout` is Markdown. `class="aside"` has no styles any more. A `data-action-copy` without a label became `action={{ label: 'Copy prompt', copy: '…' }}`, so the button copies the text the author wrote for it. Callout actions are not told apart in analytics.
 
 ### 8. Videos with a fixed width are a maximum width
 
@@ -106,7 +106,7 @@ Until this app, storybook.js.org/tutorials was a Gatsby site in [`chromaui/learn
 
 ### 13. Markdown characters in former HTML blocks are shown literally
 
-**Now:** text that sat inside raw HTML blocks in the source shows the same characters the Gatsby site showed. Where that text contained Markdown syntax, it is escaped in the MDX (`` \` ``, `\_`): six translated asides show literal backticks or underscores around words, as before. Content inside a `Callout` or another element is otherwise parsed as Markdown.
+**Now:** text that sat inside raw HTML blocks in the source shows the same characters the Gatsby site showed. Where that text contained Markdown syntax, it is escaped in the MDX (`` \` ``, `\_`): six translated asides and the prompt in the AI guide's `storybook-for-product-teams` chapter show literal backticks or underscores around words, as before. Content inside a `Callout` or another element is otherwise parsed as Markdown.
 
 **Gatsby site:** Markdown was not parsed inside HTML blocks, so those characters were shown as typed.
 
@@ -154,7 +154,7 @@ Until this app, storybook.js.org/tutorials was a Gatsby site in [`chromaui/learn
 
 ### 18. Content history and "Edit on GitHub"
 
-**Now:** the content's history before this app is in `chromaui/learnstorybook.com`, branch `project/ai-ready-ds-guide`, at commit `dff446e`. "Edit on GitHub" on each chapter and the link in the out-of-date notice open the chapter's file in `storybookjs/web` (`apps/tutorials/content/…`), and "Help us translate" opens this app's README.
+**Now:** the content's history before this app is in `chromaui/learnstorybook.com`, branch `project/ai-ready-ds-guide`, at commit `272c50c`. "Edit on GitHub" on each chapter and the link in the out-of-date notice open the chapter's file in `storybookjs/web` (`apps/tutorials/content/…`), and "Help us translate" opens this app's README.
 
 **Gatsby site:** these links pointed at `chromaui/learnstorybook.com`.
 
@@ -194,10 +194,12 @@ Until this app, storybook.js.org/tutorials was a Gatsby site in [`chromaui/learn
 6. **`ChapterNav` direction and spacing.** `ChapterNav` in `@repo/ui` uses left-only borders and padding and sets each entry's `lang` but not its `dir`. The chapter page compensates through `className` (its sticky offset, and each title's direction taken from its text). Moving that into the component would remove the override.
 7. **Known issues in the content.** These come from the source and are shown as the Gatsby site showed them:
    - `intro-to-storybook/angular/es/composite-component.mdx`, `react/ar/composite-component.mdx`, `react/ar/simple-component.mdx`, `react/de/composite-component.mdx`, `react/nl/composite-component.mdx`, `svelte/es/get-started.mdx`: an aside shows literal backticks or underscores (escaped as `` \` `` and `\_`) around words meant as code or emphasis.
+   - `ai-ready-design-systems/react/en/storybook-for-product-teams.mdx`: the prompt callout shows, and copies, literal backticks around `pnpm exec storybook skills setup` (escaped as `` \` ``).
    - `intro-to-storybook/react/nl/deploy.mdx`: the sentence fragment " niet moet hardcoden." stands in its own paragraph after the aside it belongs to.
    - `intro-to-storybook/{angular/es,angular/ja}/data.mdx`: one `diff` block has no title; the source wrote it `diff:title= path`, so the Gatsby site showed none.
    - `intro-to-storybook/react-native/es/using-addons.mdx`: a code title reads `omponents/Task.stories.js`, missing its first letter.
    - `ui-testing-handbook/index.mdx`: a reviewer's avatar `src` is the relative `../reviewers/rob-snow.jpg`, the only relative asset path in content. It works from the guide page's URL; `/reviewers/rob-snow.jpg` would work anywhere.
-   - `ai-ready-design-systems/index.mdx`: the badges list "Jev" with `/logo-typesafe.png`, which looks like a placeholder, and whose icon is nearly invisible in dark mode; the `overview` is written in capitals.
+   - `ai-ready-design-systems/index.mdx`: the badges list "Jev" with `/logo-typesafe.png`, which looks like a placeholder, and whose icon is nearly invisible in dark mode; the `overview` is a placeholder made of TODO notes ("TODO: Write the overview.").
    - `ai-ready-design-systems/react/en/storybook-for-product-teams.mdx`: the description reads "XXX XXX XXX".
+   - `ai-ready-design-systems/react/en/get-started.mdx`: the text the "Copy prompt" button copies starts "TODO TODO TODO." and points the agent at `HTTPS://URL`, placeholders that the page itself does not show.
    - Malformed HTML in the source that the MDX now writes well-formed, with no visible change: a stray `</p>` in `intro-to-storybook/{angular/pt,react-native/es,svelte/es,vue/pt}/get-started.mdx`, an unclosed `<p>` in an aside in `intro-to-storybook/{angular/es,angular/ja,vue/es}/using-addons.mdx`, a stray quote in a `<source>` in `intro-to-storybook/react/ko/composite-component.mdx`, and fences written `json::clipboard=false` in `intro-to-storybook/svelte/es/test.mdx` and `intro-to-storybook/vue/fr/deploy.mdx`. Nothing is left to fix in these files for this reason.

@@ -13,6 +13,7 @@ import { visit } from 'unist-util-visit';
 import { MDXRemoteOptionsWithDiffCopy } from '@repo/ui';
 import { beforeAll, expect, onTestFinished, test, vi } from 'vitest';
 import { TutorialCallout } from './components/mdx/callout';
+import { textContent } from './components/mdx/text-content';
 import { getChapters, getGuides, loadContent } from './lib/content';
 import { getFrameworkLogo } from './lib/frameworks';
 import { isTranslationUpToDate } from './lib/content/translation-status';
@@ -221,23 +222,85 @@ function elementsIn(node: ReactNode): ReactElement<{ children?: ReactNode }>[] {
   return [node, ...elementsIn(node.props.children)];
 }
 
+type TutorialCalloutProps = ComponentProps<typeof TutorialCallout>;
+
+/** The props of each callout of a file, as its compiled MDX passes them */
+async function calloutsIn(filePath: string): Promise<TutorialCalloutProps[]> {
+  const content = await compileTutorialMdx(bodyOf(filePath));
+  const Content = content.type as (props: unknown) => ReactNode;
+  return elementsIn(Content(content.props))
+    .filter((element) => element.type === TutorialCallout)
+    .map((element) => element.props as TutorialCalloutProps);
+}
+
+/** The number of `Callout` elements written in a tree */
+function calloutCount(tree: Root): number {
+  let count = 0;
+  visit(tree, (node) => {
+    if (isJsx(node) && node.name === 'Callout') count++;
+  });
+  return count;
+}
+
 test.each(files.map((file) => file.filePath))(
   '%s compiles, with callouts that render',
   async (filePath) => {
-    const content = await compileTutorialMdx(bodyOf(filePath));
-    const Content = content.type as (props: unknown) => ReactNode;
+    const callouts = await calloutsIn(filePath);
+    const file = files.find((candidate) => candidate.filePath === filePath);
+    if (!file) throw new Error(`${filePath} is not a content file`);
+
+    // Every callout written is found, so none goes unchecked
+    expect(callouts).toHaveLength(calloutCount(treeOf(file)));
     // A callout checks its action when it renders, not when MDX compiles
-    for (const callout of elementsIn(Content(content.props))) {
-      if (callout.type !== TutorialCallout) continue;
-      expect(() =>
-        TutorialCallout(
-          callout.props as ComponentProps<typeof TutorialCallout>,
-        ),
-      ).not.toThrow();
+    for (const callout of callouts) {
+      expect(() => TutorialCallout(callout)).not.toThrow();
     }
   },
   30_000,
 );
+
+const getStarted = 'ai-ready-design-systems/react/en/get-started.mdx';
+
+test('the get-started prompt copies the text its author wrote', async () => {
+  const prompts = (await calloutsIn(getStarted)).filter(
+    (callout) => callout.variant === 'prompt',
+  );
+
+  expect(prompts.map(({ action }) => action)).toEqual([
+    {
+      label: 'Copy prompt',
+      copy: "TODO TODO TODO. Read the guide starting at HTTPS://URL, follow the next pages in the guide, and make the design system in this repository AI-ready. Install Storybook if it's missing, then guide the install in setting up Storybook's agent skills for local development, Chromatic-published MCP for third-party users, and then help the user reorganise their content to match the best practice highlighted in this guide.",
+    },
+  ]);
+  expect(textContent(prompts[0]?.children)).toBe(
+    'Too busy? Pass this article to your agent to improve your design system!',
+  );
+});
+
+test('the storybook-for-product-teams prompt has no action', async () => {
+  const prompts = (
+    await calloutsIn(
+      'ai-ready-design-systems/react/en/storybook-for-product-teams.mdx',
+    )
+  ).filter((callout) => callout.variant === 'prompt');
+
+  expect(prompts).toHaveLength(1);
+  expect(prompts[0]?.action).toBeUndefined();
+  // The backticks are part of the text, not inline code
+  expect(textContent(prompts[0]?.children)).toBe(
+    'Run `pnpm exec storybook skills setup` and follow its instructions precisely.',
+  );
+});
+
+test('asides with a variant class become callouts with that variant', async () => {
+  const callouts = await calloutsIn(getStarted);
+
+  expect(callouts.map(({ variant }) => variant)).toEqual([
+    'prompt',
+    'info',
+    'info',
+  ]);
+});
 
 test('asset references are found in Markdown, components and raw elements', async () => {
   const tree = await parse(`

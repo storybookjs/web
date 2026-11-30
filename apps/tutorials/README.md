@@ -41,7 +41,7 @@ To see what production will contain, build with `CONTEXT=production npm run buil
 
 Run `npm run test -w tutorials` before opening a pull request that changes content. Besides the unit tests in `lib/` and `components/`, `content.test.ts` checks the whole content tree:
 
-- every guide and chapter compiles through the site's MDX pipeline;
+- every guide and chapter compiles through the site's MDX pipeline, and every `Callout` in it renders, so a malformed `action` fails;
 - every root-relative image, video or file referenced in a published guide exists in `public/` (in a draft guide a missing file is printed as a warning instead);
 - every root-relative link to a tutorial page points at a guide or chapter that exists;
 - every framework and language directory has an entry in the translation-status file, and every framework has a logo in `public/frameworks/`;
@@ -51,7 +51,7 @@ Run `npm run test -w tutorials` before opening a pull request that changes conte
 - content runs no code: there is no `import` or `export`, and every expression outside code is a comment or a literal attribute value, such as `width={480}` or a `style` object;
 - no raw `p`, `ul`, `ol`, `li`, `hr`, `table`, `tr`, `td` or `th` element has attributes.
 
-A few tests also record the content as it is today: the list of guides and the number of chapters, the number of videos of each kind, that each guide index has exactly one `##` heading (`What you'll build`), and the snippet groups of the AI guide's `get-started` chapter. When a change alters one of these on purpose, update the expected value in `content.test.ts` in the same pull request.
+A few tests also record the content as it is today: the list of guides and the number of chapters, the number of videos of each kind, that each guide index has exactly one `##` heading (`What you'll build`), the snippet groups and callouts of the AI guide's `get-started` chapter, and the prompt in its `storybook-for-product-teams` chapter. When a change alters one of these on purpose, update the expected value in `content.test.ts` in the same pull request.
 
 ## Deploying
 
@@ -278,7 +278,23 @@ An aside, set off from the text. The content is Markdown.
 </Callout>
 ```
 
-`Callout` also takes `variant` (`neutral`, the default, `positive`, `info`, `warning` or `prompt`), `title`, `icon` and `action`: a button at the end of the callout that copies a text, `action={{ label: 'Copy prompt', copy: '…', event: '…' }}`, or opens a link, `action={{ label: 'Read more', href: '…', event: '…' }}`, sending the analytics event `event` when clicked.
+`Callout` also takes these props, all optional:
+
+- `variant`: `neutral` (the default), `positive`, `info`, `warning` or `prompt`. `info`, `warning` and `prompt` come with an icon.
+- `title`: a bold title above the text.
+- `icon`: an emoji that sets or replaces the variant's icon, e.g. `icon="✅"`.
+- `action`: a button at the end of the callout. It either copies a text, `action={{ label: 'Copy prompt', copy: '…' }}`, or opens a link, `action={{ label: 'Read more', href: 'https://…' }}`. A copy button reads "Copied!" for a moment after it is clicked; `labelOnSuccess: '…'` changes that text, and `labelOnSuccess: null` keeps the label. Write the values as quoted strings: the content tests reject anything else. The site sends the same analytics event for every callout action, so `action` takes no `event`. A link's `href` is used as written: unlike a [link](#links) in the text, a root-relative `href` does not get `/tutorials` and is not checked, so write a full URL.
+
+<!-- prettier-ignore -->
+```mdx
+<Callout variant="warning" title="Breaking change">
+This API was removed in 9.0.
+</Callout>
+
+<Callout variant="prompt">Add stories for every state of the Button component.</Callout>
+```
+
+A `prompt` callout without an `action` has a "Copy prompt" button that copies the callout's text as a reader sees it: a link copies as its text, not its URL. To copy something else, such as a longer prompt than the callout shows, give it an `action` with `copy`.
 
 ### Video
 
