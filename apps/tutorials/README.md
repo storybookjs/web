@@ -63,15 +63,19 @@ The main site also reads this app's sitemap, `/tutorials/sitemap/sitemap-0.xml`,
 
 ### Netlify settings
 
-| Setting               | Value                                                                                                                       |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Base directory        | `apps/tutorials`                                                                                                            |
-| Build command         | `npm run build:tutorials`, run from the repository root, where the script is defined (`turbo run build --filter=tutorials`) |
-| Environment variables | `NEXT_PUBLIC_ALGOLIA_API_KEY`                                                                                               |
+| Setting               | Value                         |
+| --------------------- | ----------------------------- |
+| Base directory        | The repository root (empty)   |
+| Package directory     | `apps/tutorials`              |
+| Build command         | `npm run build:tutorials`     |
+| Publish directory     | `apps/tutorials/.next`        |
+| Environment variables | `NEXT_PUBLIC_ALGOLIA_API_KEY` |
 
-Netlify sets `CONTEXT` itself (`production`, `deploy-preview` or `branch-deploy`), and `turbo.json` passes it and `NEXT_PUBLIC_ALGOLIA_API_KEY` through to the build. Do not set `CONTEXT` by hand: production builds rely on it to leave out draft guides.
+`build:tutorials` is defined in the root `package.json` and the workspace's dependencies install from the root `package-lock.json`, so the build runs from the repository root; the app, and the `.next` directory its build writes, are in `apps/tutorials`. `build:tutorials` runs `turbo run build --filter=tutorials`, which builds `@repo/ui` and then the app. These values follow from how the workspace is laid out and have not been run on Netlify from this repository: the deploy-preview check below is what confirms them.
 
-The app uses Next's standard output, including redirects defined in `next.config.mjs` (`/` to `/tutorials/`, and `/tutorials/create-an-addon` to the docs page on writing addons), so it needs Netlify's Next.js runtime rather than a static publish directory.
+`turbo.json` passes `CONTEXT` and `NEXT_PUBLIC_ALGOLIA_API_KEY` through to the build. Netlify sets `CONTEXT` to the kind of deploy; do not set it by hand, since production builds rely on its value `production` to leave out draft guides.
+
+The build output is Next's `.next` directory, not a static export: the redirects defined in `next.config.mjs` (`/` to `/tutorials/`, and `/tutorials/create-an-addon` to the docs page on writing addons) are served by Next.
 
 The site goes live when the `storybook-tutorials` Netlify site is pointed at this repository with these settings, or when a new site is created and the host in the proxy rule above is changed to it.
 
@@ -84,7 +88,7 @@ This app serves its `public/` directory under a base path, which no other app in
 3. a video, for example `/tutorials/intro-to-storybook/inprogress-task-states-9-0.mp4`;
 4. the sitemap, `/tutorials/sitemap/sitemap-0.xml`.
 
-All four must return the file, not a 404. A deploy preview builds draft guides, so the AI guide is in the sitemap there and not in production. If the page loads but the image and video do not, the build needs a step that moves the contents of `public/` into `public/tutorials/` before `next build` (`apps/addon-catalog/scripts/move-public-files.sh` is an example of such a step).
+All four must return the file, not a 404. A deploy preview builds draft guides, so the AI guide is in the sitemap there and not in production. If the page loads but the image and video do not, the host is not serving `public/` under the base path. Any remedy must leave `public/` where it is during `next build`: Markdown images read their dimensions from the files there while the pages are generated, and an image whose file is missing renders nothing without failing the build. Files can therefore only be copied to where the host serves them from after the build.
 
 ## Content
 
@@ -230,17 +234,18 @@ export default function Task() {}
 ```
 ````
 
-A `diff` block shows a whole file with the lines of this step marked: lines starting with `+` are added, lines starting with `-` removed. Its copy button copies the file as it should be after the step: lines starting with `-` are left out and the leading `+` is dropped from added lines (the rest of the line, including any space after the `+`, is kept). Mark a line by putting `+` or `-` in place of its first character of indentation, and do not start an unchanged line with `-` or `+`.
+A `diff` block shows a whole file with the lines of this step marked: lines starting with `+` are added, lines starting with `-` removed. Its copy button copies the file as it should be after the step: lines starting with `-` are left out, and from a line starting with `+` only that `+` is removed. Everything after it is kept, including a space, so write the `+` or `-` directly in front of the line as it should be copied, indentation included:
 
 ````md
-```diff title=".storybook/preview.ts"
-import type { Preview } from '@storybook/react-vite';
-
-+ import '../src/index.css';
-
-const preview: Preview = {
+```diff title=".storybook/main.ts"
+const config: StorybookConfig = {
+-  stories: ['../src/**/*.mdx', '../src/**/*.stories.@(js|jsx|ts|tsx)'],
++  stories: ['../src/components/**/*.stories.@(ts|tsx)'],
+  staticDirs: ['../public'],
 ```
 ````
+
+This copies `  stories: ['../src/components/**/*.stories.@(ts|tsx)'],` with its two spaces of indentation. A line written `+ import '../src/index.css';` copies with a leading space. Do not start an unchanged line with `-` or `+`.
 
 The same command for several package managers goes in adjacent fences with `packageManager="…"`. They are shown as one snippet with a package-manager menu, as in the docs; the reader's choice applies to every such snippet on this site and in the docs. The value must be quoted and be one of `npm`, `npx`, `yarn` or `pnpm`; any other value fails the build. Blank lines between the fences are fine; any other content between them starts a new snippet.
 
@@ -333,6 +338,6 @@ HTML in MDX is JSX, so it follows JSX's rules:
 
 Write a block element either with its opening and closing tags on lines of their own and the content between them, or with tag, content and closing tag on one line.
 
-Raw `a`, `p`, `h1` to `h5`, `ul`, `ol`, `li`, `code`, `hr` and table elements are rendered by the same components as their Markdown equivalents, so they look the same; a raw link to a tutorial page behaves like a Markdown one. Other elements (`img`, `video`, `figure`, `figcaption`, `div`, `details` and so on) are rendered as written, with root-relative `src` and `poster` values served under the base path. A raw `img` directly in a chapter is centred with space around it, and one with an inline `max-width` shrinks on narrow screens. Prefer Markdown and the components above wherever they will do.
+Raw `a`, `p`, `h1` to `h5`, `ul`, `ol`, `li`, `code`, `hr` and table elements are rendered by the same components as their Markdown equivalents, so they look the same; a raw link to a tutorial page behaves like a Markdown one. Other elements (`img`, `video`, `source`, `figure`, `figcaption`, `div`, `details` and so on) are rendered as written. On raw `img`, `source` and `video` elements, root-relative `src` and `poster` values are served under the base path; on other elements they are left as written. A raw `img` directly in a chapter is centred with space around it, and one with an inline `max-width` shrinks on narrow screens. Prefer Markdown and the components above wherever they will do.
 
 In right-to-left chapters, wrap left-to-right passages such as English terminal output in `<div dir="ltr">`. Code blocks are always left to right.

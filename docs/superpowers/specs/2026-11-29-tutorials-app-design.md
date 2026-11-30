@@ -249,7 +249,7 @@ Each `.md` file becomes one `.mdx` file with the same frontmatter and these chan
 | In the Markdown | In the MDX |
 |---|---|
 | Fence info `js:title=src/Task.js` | `js title="src/Task.js"` |
-| Fence info `shell:clipboard=false` (110 fences) | `shell` |
+| Fence info with `:clipboard=false` (110 fences: 81 `shell`, 27 `json`, 2 `yaml`) | The language alone, e.g. `shell` |
 | Fence info `sh packageManager=npm` | `sh packageManager="npm"` |
 | `<p class="aside">` and `<div class="aside">` (371) | `<Callout>` |
 | `<video autoPlay muted playsInline loop><source src="…"/></video>` (245) | `<Video src="…" />` |
@@ -374,7 +374,10 @@ Netlify: `apps/addon-catalog` has no `public/`, and carries an unused script tha
 public files under the base path, which suggests the platform once needed help with it. Every
 image and video depends on this. Before the proxy is repointed, a deploy preview of the app is
 checked by loading a chapter page and one image and one video URL under `/tutorials/`. If the
-assets are not served there, the build gains a step that places `public/` under the base path.
+assets are not served there, the host is not serving `public/` under the base path. Any remedy
+must leave `public/` in place during `next build`, because Markdown images read their dimensions
+from it while pages are generated (a missing file renders nothing, without failing the build), so
+files can only be copied to where the host serves them from after the build.
 
 `apps/tutorials/README.md` documents the Netlify settings the app needs (base directory, build
 command, `NEXT_PUBLIC_ALGOLIA_API_KEY`), the deploy-preview check above, how to run the app,

@@ -16,9 +16,9 @@ Until this app, storybook.js.org/tutorials was a Gatsby site in [`chromaui/learn
 
 **Now:** every fenced code block has a copy button.
 
-**Gatsby site:** `shell:clipboard=false` hid it, on 110 blocks.
+**Gatsby site:** `:clipboard=false` after the language hid it, on 110 blocks: 81 `shell`, 27 `json` and 2 `yaml` fences.
 
-**Follows:** there is no way to hide the button, and `clipboard=false` is not part of the fence syntax. Terminal output that used to have no button now has one.
+**Follows:** there is no way to hide the button, and `clipboard=false` is not part of the fence syntax. Those 110 blocks, terminal commands and output as well as JSON and YAML listings, now have one.
 
 ### 3. Code titles use `title="…"`
 
@@ -98,7 +98,7 @@ Until this app, storybook.js.org/tutorials was a Gatsby site in [`chromaui/learn
 
 ### 12. Raw HTML renders like Markdown where it has a Markdown equivalent
 
-**Now:** raw `a`, `p`, `h1` to `h5`, `ul`, `ol`, `li`, `code`, `hr` and table elements in content are rendered by the same components as the Markdown they stand for, so they are styled like the rest of the article; a raw link to a tutorial page navigates within the site. `img`, `video`, `figure`, `figcaption`, `div` and all other elements are rendered as written, with root-relative `src` and `poster` values served under `/tutorials`. A `code` inside a raw `pre` also stays as written.
+**Now:** raw `a`, `p`, `h1` to `h5`, `ul`, `ol`, `li`, `code`, `hr` and table elements in content are rendered by the same components as the Markdown they stand for, so they are styled like the rest of the article; a raw link to a tutorial page navigates within the site. `img`, `video`, `figure`, `figcaption`, `div` and all other elements are rendered as written. Root-relative `src` and `poster` values on raw `img`, `source` and `video` elements are served under `/tutorials`. A `code` inside a raw `pre` also stays as written.
 
 **Gatsby site:** raw HTML was passed through as written and picked up whatever the global styles gave each element.
 
@@ -179,7 +179,7 @@ Until this app, storybook.js.org/tutorials was a Gatsby site in [`chromaui/learn
 ## Follow-ups
 
 1. **Issue tracker and translation thread.** The `contribute` chapters send readers to the issue tracker of `chromaui/learnstorybook.com` and to its issue #3, where translations are coordinated. Moving tutorial issues and that thread to a new home, and then updating the 56 links in those chapters, is still to do.
-2. **Netlify settings.** This repository has no Netlify configuration file, so the settings in the README come from Next's and Turborepo's standard behaviour. Confirm them with the deploy-preview check in the README before the proxy is pointed at the new site.
+2. **Netlify settings.** This repository has no Netlify configuration file. The settings in the README follow from how the workspace is laid out and have not been run on Netlify from this repository. Confirm them with the deploy-preview check in the README before the proxy is pointed at the new site.
 3. **`droppy.png`.** `content/ai-ready-design-systems/index.mdx` references `/ai-ready-ds-guide/droppy.png`, which does not exist. The image appears once the file is added at `public/ai-ready-ds-guide/droppy.png`.
 4. **Contrast on two guide colours.** White small text on the Visual Testing guide's `#129F00` has a contrast ratio of 3.51:1, and on `#EA580C`, where the AI guide's `sunrise` gradient starts, 3.56:1: below the 4.5:1 that WCAG AA requires. The colours are the guides' own, unchanged from the Gatsby site. Fixing it means changing a theme colour or the size of the text on those backgrounds.
 5. **Language menu.** The language menu on a chapter lists every language of the guide. Choosing one that the current framework has no translation for lands on that framework's first English chapter, which can be the page the reader is already on. Listing only the current framework's languages would avoid this, at the cost of hiding that other translations exist.
