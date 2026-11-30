@@ -183,6 +183,14 @@ is, copying the chapter's Markdown.
 - Markdown for the 404 page.
 - Changing the docs' Markdown endpoints.
 
+## 4. Missing images in draft guides
+
+A Markdown image whose file is not in `public/` yet shows as a broken image in its place (a plain
+`<img>` with its `alt`), as on the source site, instead of rendering nothing. Authors of a draft
+guide see where an image belongs until they add it. Published guides are unaffected: the content
+tests fail on a missing asset outside drafts. The AI-ready Design Systems guide's Droppy image
+(`/ai-ready-ds-guide/droppy.png`) is the case at hand.
+
 ## Verification
 
 - Content: the differential check (323 checked, 0 differing) and the content tests.

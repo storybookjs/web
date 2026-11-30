@@ -318,3 +318,28 @@ The button: a client component taking `href: string` (the chapter's page href), 
 - [ ] **Step 2: Documents** — README: a "Markdown for agents" section with the URL table, the `Accept` rule, `llms.txt`, and what each document contains and leaves out; the whole-guide URL form for authors to cite in prompts. MIGRATION-DECISIONS: a new entry for Markdown (new; the Gatsby site served none).
 - [ ] **Step 3: Run `npx vitest run && npx tsc --noEmit && npm run lint`** — expected: PASS.
 - [ ] **Step 4: Commit** — `Add a copy-markdown button and document Markdown for agents`
+
+---
+
+### Task 8: Missing guide images show where they belong
+
+**Files:**
+- Modify: `apps/tutorials/components/mdx/img.tsx`
+- Create: `apps/tutorials/components/mdx/img.test.tsx`
+- Modify: `apps/tutorials/README.md` (where it describes images), `apps/tutorials/MIGRATION-DECISIONS.md` (Follow-up 3), `docs/superpowers/specs/2026-11-29-tutorials-app-design.md` (the two places that say a missing image renders nothing)
+
+**Interfaces:** unchanged — `Img({ src, alt })` in the MDX component map.
+
+A root-relative Markdown image whose file exists under `public/` renders as now (`LocalImage`, intrinsic size). One whose file is missing renders a plain `<img>` with `src` under the base path and its `alt`, so the page shows a broken image in its place until the file is added, as the source site did. Published guides cannot ship one: the content tests already fail on a missing asset outside drafts. `LocalImage` in `@repo/ui` is not changed (the docs rely on it rendering nothing).
+
+- [ ] **Step 1: Write the failing tests** (`img.test.tsx`, calling `Img` and inspecting the returned element):
+
+```ts
+test('an existing file renders LocalImage with its path', ...);   // e.g. src '/frameworks/logo-react.svg': element type LocalImage, props.src '/tutorials/frameworks/logo-react.svg'
+test('a missing file renders a plain img in its place', ...);    // src '/ai-ready-ds-guide/droppy.png', alt 'Droppy DS' → type 'img', src '/tutorials/ai-ready-ds-guide/droppy.png', alt 'Droppy DS'
+test('remote images are unchanged', ...);
+```
+
+- [ ] **Step 2: Run `cd apps/tutorials && npx vitest run components/mdx/img`** — FAIL. **Step 3: Implement.** **Step 4: Run `npx vitest run && npx tsc --noEmit && npm run lint`** — PASS.
+- [ ] **Step 5: Browser check on port 3010** — `/tutorials/ai-ready-design-systems/` shows the Droppy image's broken placeholder with its alt text under "What you'll build"; a published guide's images are unchanged.
+- [ ] **Step 6: Commit** — `Show missing images in draft guides as broken images`
