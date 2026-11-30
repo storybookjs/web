@@ -9,7 +9,10 @@ import { getGuides, loadContent } from '../../lib/content';
 import { showDrafts } from '../../lib/content/drafts';
 
 export const metadata: Metadata = {
-  alternates: { canonical: absoluteUrl('/') },
+  alternates: {
+    canonical: absoluteUrl('/'),
+    types: { 'text/markdown': absoluteUrl('/llms.txt') },
+  },
 };
 
 function Divider() {

@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import { absoluteUrl } from './base-path';
 import type { Chapter, ContentIndex, Guide } from './content';
+import { markdownUrl } from './markdown/urls';
 
 /**
- * The guide page's title, description, canonical URL and social cards. The
- * card image is the guide's own `opengraph-cover.jpg`. Open Graph and Twitter
- * fields replace the root layout's as a whole, so each is complete here.
+ * The guide page's title, description, canonical URL, Markdown twin and social
+ * cards. The card image is the guide's own `opengraph-cover.jpg`. Open Graph
+ * and Twitter fields replace the root layout's as a whole, so each is complete
+ * here.
  */
 export function guideMetadata(guide: Guide): Metadata {
   const { title, description } = guide.frontmatter;
@@ -68,7 +70,10 @@ function pageMetadata({
   return {
     title,
     description,
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      types: { 'text/markdown': markdownUrl(href) },
+    },
     openGraph: { title, description, url, images: [image] },
     twitter: {
       card: 'summary_large_image',

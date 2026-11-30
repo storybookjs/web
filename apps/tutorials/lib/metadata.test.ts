@@ -17,6 +17,13 @@ test('guide metadata', () => {
   ]);
 });
 
+test('guide metadata links the guide overview Markdown', () => {
+  const m = guideMetadata(getGuide(fixtureIndex, 'alpha')!);
+  expect(m.alternates?.types).toEqual({
+    'text/markdown': 'https://storybook.js.org/tutorials/alpha.md',
+  });
+});
+
 test('guide metadata carries the guide title and description to every tag set', () => {
   const m = guideMetadata(getGuide(fixtureIndex, 'alpha')!);
   expect(m.title).toBe('alpha guide');
@@ -50,6 +57,13 @@ test('chapter metadata lists the languages the chapter exists in', () => {
     en: 'https://storybook.js.org/tutorials/alpha/react/en/one/',
     es: 'https://storybook.js.org/tutorials/alpha/react/es/one/',
     'x-default': 'https://storybook.js.org/tutorials/alpha/react/en/one/',
+  });
+});
+
+test('chapter metadata links the chapter Markdown', () => {
+  const m = chapterMetadata(fixtureIndex, getChapter(fixtureIndex, enOne)!);
+  expect(m.alternates?.types).toEqual({
+    'text/markdown': 'https://storybook.js.org/tutorials/alpha/react/en/one.md',
   });
 });
 
