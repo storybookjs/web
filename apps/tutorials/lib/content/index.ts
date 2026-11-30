@@ -150,6 +150,26 @@ export function getLanguages(index: ContentIndex, guide: string): Locale[] {
 }
 
 /**
+ * The framework and language pairs the guide has chapters in: frameworks by
+ * popularity, each framework's languages by code
+ */
+export function getTranslations(
+  index: ContentIndex,
+  guide: string,
+): { framework: string; language: Locale }[] {
+  const chapters = chaptersOf(index, guide);
+  return getFrameworks(index, guide).flatMap((framework) =>
+    unique(
+      chapters
+        .filter((chapter) => chapter.framework === framework)
+        .map((chapter) => chapter.language),
+    )
+      .sort(compareCodes)
+      .map((language) => ({ framework, language })),
+  );
+}
+
+/**
  * Where a reader of `ref` lands on switching to another framework or
  * language: the same chapter there, else the first `toc` chapter of that
  * translation, else the first English chapter of that framework.

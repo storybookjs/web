@@ -15,6 +15,7 @@ import {
   getLanguages,
   getNextChapter,
   getTocEntries,
+  getTranslations,
   loadContent,
 } from './index';
 
@@ -132,6 +133,19 @@ test('language links prefer the first chapter in React', () => {
 test('frameworks and languages of a guide', () => {
   expect(getFrameworks(index, 'alpha')).toEqual(['react', 'vue']);
   expect(getLanguages(index, 'alpha')).toEqual(['en', 'es', 'fr']);
+});
+
+test('getTranslations lists framework and language pairs that have chapters', () => {
+  expect(getTranslations(index, 'alpha')).toEqual([
+    { framework: 'react', language: 'en' },
+    { framework: 'react', language: 'es' },
+    { framework: 'vue', language: 'en' },
+    { framework: 'vue', language: 'fr' },
+  ]);
+  expect(getTranslations(index, 'beta')).toEqual([
+    { framework: 'react', language: 'en' },
+  ]);
+  expect(getTranslations(index, 'missing')).toEqual([]);
 });
 
 test('default chapter count is the React English files', () => {
