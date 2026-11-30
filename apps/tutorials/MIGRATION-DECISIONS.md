@@ -60,7 +60,7 @@ Until this app, storybook.js.org/tutorials was a Gatsby site in [`chromaui/learn
 
 **Gatsby site:** `<div class="aside">` and `<p class="aside">`, with the variant (`neutral`, `positive`, `info`, `warning` or `prompt`) as a second class and the options as `data-title`, `data-icon`, `data-action-label`, `data-action-copy` and `data-action-href`. An aside with `data-action-copy` but no `data-action-label` showed the variant's own button, which copied the visible text.
 
-**Follows:** asides look like the docs' callouts, in light and dark themes. Content inside a `Callout` is Markdown. `class="aside"` has no styles any more. A `data-action-copy` without a label became `action={{ label: 'Copy prompt', copy: '…' }}`, so the button copies the text the author wrote for it. Callout actions are not told apart in analytics.
+**Follows:** asides look like the docs' callouts, in light and dark themes. Content inside a `Callout` is Markdown. `class="aside"` has no styles any more. A `data-action-copy` without a label became `action={{ label: 'Copy prompt', copy: '…' }}`, so the button copies the text the author wrote for it. Callout actions are not told apart in analytics. A title is shown in the text's weight, as in the docs, where the Gatsby site set it bold; `**…**` in the title makes it bold. A title takes inline Markdown, not HTML.
 
 ### 8. Videos with a fixed width are a maximum width
 

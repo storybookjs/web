@@ -754,6 +754,66 @@ test('content runs no code: no ESM, and only comments and literal attribute valu
 });
 
 /**
+ * The `title` of each `Callout` in a tree, as the component receives it: a
+ * string attribute with its character references decoded, or the value of a
+ * literal expression. Any other expression is given as written; the test
+ * above rejects it.
+ */
+function calloutTitlesOf(tree: Root): string[] {
+  const titles: string[] = [];
+  visit(tree, (node) => {
+    if (!isJsx(node) || node.name !== 'Callout') return;
+    for (const attribute of node.attributes) {
+      if (attribute.type !== 'mdxJsxAttribute' || attribute.name !== 'title') {
+        continue;
+      }
+      const { value } = attribute;
+      if (typeof value === 'string') {
+        titles.push(value);
+      } else if (value) {
+        const [statement] = value.data?.estree?.body ?? [];
+        const literal =
+          statement?.type === 'ExpressionStatement' &&
+          statement.expression.type === 'Literal'
+            ? statement.expression.value
+            : undefined;
+        titles.push(typeof literal === 'string' ? literal : value.value);
+      }
+    }
+  });
+  return titles;
+}
+
+test('callout titles are read as the component receives them', async () => {
+  const tree = await parse(`
+<Callout title="**Breaking** change">A</Callout>
+
+<Callout title="a &lt;b&gt; c">B</Callout>
+
+<Callout title={'\\x3Cb>'}>C</Callout>
+
+<Callout>D</Callout>
+`);
+
+  expect(calloutTitlesOf(tree)).toEqual([
+    '**Breaking** change',
+    'a <b> c',
+    '<b>',
+  ]);
+});
+
+test('no callout title contains HTML', () => {
+  // `Callout` inserts its title as HTML, so markup in it would run as written
+  const titles = files.flatMap((file) =>
+    calloutTitlesOf(treeOf(file))
+      .filter((title) => /[<>]/.test(title))
+      .map((title) => `${file.filePath}: ${title}`),
+  );
+
+  expect(titles).toEqual([]);
+});
+
+/**
  * Raw elements that render as a shared Markdown component, which renders
  * only their children and so drops their attributes
  */

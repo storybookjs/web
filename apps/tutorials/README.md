@@ -48,7 +48,7 @@ Run `npm run test -w tutorials` before opening a pull request that changes conte
 - every entry in a guide's `toc` exists in at least one framework and language of that guide;
 - every guide's `coverImagePath`, `thumbImagePath` and `public/<guide>/opengraph-cover.jpg` exist;
 - every `packageManager` fence meta is quoted, and every component used in content is one the site provides;
-- content runs no code: there is no `import` or `export`, and every expression outside code is a comment or a literal attribute value, such as `width={480}` or a `style` object;
+- content runs no code: there is no `import` or `export`, and every expression outside code is a comment or a literal attribute value, such as `width={480}` or a `style` object, and no `Callout` title contains `<` or `>`;
 - no raw `p`, `ul`, `ol`, `li`, `hr`, `table`, `tr`, `td` or `th` element has attributes.
 
 A few tests also record the content as it is today: the list of guides and the number of chapters, the number of videos of each kind, that each guide index has exactly one `##` heading (`What you'll build`), the snippet groups and callouts of the AI guide's `get-started` chapter, and the prompt in its `storybook-for-product-teams` chapter. When a change alters one of these on purpose, update the expected value in `content.test.ts` in the same pull request.
@@ -281,13 +281,13 @@ An aside, set off from the text. The content is Markdown.
 `Callout` also takes these props, all optional:
 
 - `variant`: `neutral` (the default), `positive`, `info`, `warning` or `prompt`. `info`, `warning` and `prompt` come with an icon.
-- `title`: a bold title above the text.
+- `title`: a line above the text, in the text's weight. It takes inline Markdown, such as `**Breaking change**` for a bold title or a link, not HTML: the content tests reject `<` and `>` in a title.
 - `icon`: an emoji that sets or replaces the variant's icon, e.g. `icon="✅"`.
-- `action`: a button at the end of the callout. It either copies a text, `action={{ label: 'Copy prompt', copy: '…' }}`, or opens a link, `action={{ label: 'Read more', href: 'https://…' }}`. A copy button reads "Copied!" for a moment after it is clicked; `labelOnSuccess: '…'` changes that text, and `labelOnSuccess: null` keeps the label. Write the values as quoted strings: the content tests reject anything else. The site sends the same analytics event for every callout action, so `action` takes no `event`. A link's `href` is used as written: unlike a [link](#links) in the text, a root-relative `href` does not get `/tutorials` and is not checked, so write a full URL.
+- `action`: a button at the end of the callout. It either copies a text, `action={{ label: 'Copy prompt', copy: '…' }}`, or opens a link, `action={{ label: 'Read more', href: 'https://…' }}`. A copy button reads "Copied!" for a moment after it is clicked; `labelOnSuccess: '…'` changes that text, and `labelOnSuccess: null` keeps the label. Write the values as quoted strings (or `null` for `labelOnSuccess`): the content tests reject anything else. The site sends the same analytics event for every callout action, so `action` takes no `event`. A link's `href` is used as written: unlike a [link](#links) in the text, a root-relative `href` does not get `/tutorials` and is not checked, so write a full URL.
 
 <!-- prettier-ignore -->
 ```mdx
-<Callout variant="warning" title="Breaking change">
+<Callout variant="warning" title="**Breaking change**">
 This API was removed in 9.0.
 </Callout>
 
