@@ -383,8 +383,8 @@ image and video depends on this. Before the proxy is repointed, a deploy preview
 checked by loading a chapter page and one image and one video URL under `/tutorials/`. If the
 assets are not served there, the host is not serving `public/` under the base path. Any remedy
 must leave `public/` in place during `next build`, because Markdown images read their dimensions
-from it while pages are generated (a missing file renders nothing, without failing the build), so
-files can only be copied to where the host serves them from after the build.
+from it while pages are generated (a missing file shows as a broken image, without failing the
+build), so files can only be copied to where the host serves them from after the build.
 
 `apps/tutorials/README.md` documents the Netlify settings the app needs (base directory, build
 command, `NEXT_PUBLIC_ALGOLIA_API_KEY`), the deploy-preview check above, how to run the app,
@@ -427,7 +427,7 @@ Netlify settings with the deploy-preview check; adding `droppy.png`.
   direction wrappers). Run during the migration against a checkout of the source branch.
 - **Content tests** (Vitest, committed): every MDX file compiles; every root-relative asset
   reference in a published guide resolves to a file in `public/` (in a draft guide a missing
-  asset is reported, not a failure, and the `img` override renders nothing for it); every link
+  asset is reported, not a failure, and the `img` override shows it as a broken image); every link
   to a tutorial page resolves; every
   framework and language directory has a translation-status entry; every `toc` entry exists in
   at least one framework and language of its guide. English is not required: `using-addons` is

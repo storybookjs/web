@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { LocalImage } from '@repo/ui/server';
 import { withBasePath } from '../../lib/base-path';
@@ -9,8 +10,10 @@ interface ImgProps {
 
 /**
  * A Markdown image. Root-relative sources are files under `public/`, shown at
- * their intrinsic size and served under the base path; a missing file renders
- * nothing. Images hosted elsewhere are shown as they are.
+ * their intrinsic size and served under the base path. A file that is not in
+ * `public/` yet renders as a plain `<img>`, so the page shows a broken image
+ * where it belongs until the file is added; the content tests keep published
+ * guides from referencing one. Images hosted elsewhere are shown as they are.
  */
 export function Img({ src, alt }: ImgProps) {
   if (!src) return null;
@@ -20,11 +23,11 @@ export function Img({ src, alt }: ImgProps) {
     return <img alt={alt ?? ''} src={src} />;
   }
 
-  return (
-    <LocalImage
-      alt={alt}
-      filePath={path.join(process.cwd(), 'public', src)}
-      src={withBasePath(src)}
-    />
-  );
+  const filePath = path.join(process.cwd(), 'public', src);
+  if (!existsSync(filePath)) {
+    // eslint-disable-next-line @next/next/no-img-element -- A missing file has no dimensions
+    return <img alt={alt ?? ''} src={withBasePath(src)} />;
+  }
+
+  return <LocalImage alt={alt} filePath={filePath} src={withBasePath(src)} />;
 }

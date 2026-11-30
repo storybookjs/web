@@ -90,7 +90,7 @@ This app serves its `public/` directory under a base path, which no other app in
 3. a video, for example `/tutorials/intro-to-storybook/inprogress-task-states-9-0.mp4`;
 4. the sitemap, `/tutorials/sitemap/sitemap-0.xml`.
 
-All four must return the file, not a 404. A deploy preview builds draft guides, so the AI guide is in the sitemap there and not in production. If the page loads but the image and video do not, the host is not serving `public/` under the base path. Any remedy must leave `public/` where it is during `next build`: Markdown images read their dimensions from the files there while the pages are generated, and an image whose file is missing renders nothing without failing the build. Files can therefore only be copied to where the host serves them from after the build.
+All four must return the file, not a 404. A deploy preview builds draft guides, so the AI guide is in the sitemap there and not in production. If the page loads but the image and video do not, the host is not serving `public/` under the base path. Any remedy must leave `public/` where it is during `next build`: Markdown images read their dimensions from the files there while the pages are generated, and an image whose file is missing is shown as a broken image without failing the build. Files can therefore only be copied to where the host serves them from after the build.
 
 ## Content
 
@@ -339,7 +339,7 @@ The row of technologies in a guide's "What you'll build" section. Each `Badge` h
 
 ### Drafts and author notes
 
-A guide with `draft: true` in its frontmatter is built in development and on deploy previews, and left out of production entirely: no card on the index page, no guide or chapter pages, no sitemap entries. In a draft guide a missing image is reported by the tests instead of failing them, and renders nothing on the page.
+A guide with `draft: true` in its frontmatter is built in development and on deploy previews, and left out of production entirely: no card on the index page, no guide or chapter pages, no sitemap entries. In a draft guide a missing image is reported by the tests instead of failing them, and shows on the page as a broken image, with its alt text, until the file is added.
 
 `<Todo>` holds a note for authors. It is shown, as a warning, only where drafts are built, so it never reaches production, whatever guide it is in.
 

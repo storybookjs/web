@@ -183,7 +183,7 @@ test('the overrides serve root-relative URLs under the base path', async () => {
   const elements = await elementsOf(`
 [Setup](/intro-to-storybook/react/en/get-started#setup), [the image](/intro-to-storybook/task.png), [the docs](https://storybook.js.org/docs)
 
-![A task](/intro-to-storybook/task.png)
+![A task](/intro-to-storybook/task-states-learnstorybook.png)
 
 <Video src="/intro-to-storybook/demo.mp4" />
 
@@ -209,8 +209,11 @@ test('the overrides serve root-relative URLs under the base path', async () => {
   const localImage = Img(image.props as ComponentProps<typeof Img>);
   expect(localImage?.type).toBe(LocalImage);
   expect(localImage?.props).toMatchObject({
-    src: '/tutorials/intro-to-storybook/task.png',
-    filePath: path.join(process.cwd(), 'public/intro-to-storybook/task.png'),
+    src: '/tutorials/intro-to-storybook/task-states-learnstorybook.png',
+    filePath: path.join(
+      process.cwd(),
+      'public/intro-to-storybook/task-states-learnstorybook.png',
+    ),
     alt: 'A task',
   });
 
