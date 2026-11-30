@@ -150,7 +150,7 @@ Until this app, storybook.js.org/tutorials was a Gatsby site in [`chromaui/learn
 
 **Gatsby site:** built on those packages, styled with emotion.
 
-**Follows:** the tutorials and the main site share one design language and one implementation of each component they both use. Changes to shared components in `@repo/ui` affect both sites and are reviewed in its Storybook.
+**Follows:** the tutorials and the main site share one design language and one implementation of each component they both use. Changes to shared components in `@repo/ui` affect both sites and are reviewed in its Storybook; the app's own components are reviewed in the app's Storybook.
 
 ### 18. Content history and "Edit on GitHub"
 
@@ -228,3 +228,4 @@ Until this app, storybook.js.org/tutorials was a Gatsby site in [`chromaui/learn
 13. **Faults shared with the other apps.** Found while building this app; they live outside it:
     - `fetchGithubCount` in `@repo/utils` parses the GitHub response as JSON before checking its status, and does not catch a failed request. An error response that is not JSON, or a network failure, throws in every page that awaits it: the main site's home, AI, community, recipe, release, docs and 404 pages, and the addon catalog's layout. The tutorials' header catches the error and passes a count of 0, as `fetchGithubCount` itself does for an error response it can parse.
     - The docs' "Copy markdown" button (`apps/frontpage/components/docs/copy-markdown-button.tsx`) copies whatever its request returns, an error page included, and never reports a failure. It also writes to the clipboard only after an awaited `fetch`, which Safari and iOS reject outside the click itself. Passing `ClipboardItem` a promise of the text starts the write inside the click, and a request that fails can then be reported instead of copied.
+14. **Visual tests for the app's own components.** The app's Storybook is not published to Chromatic: `.github/workflows/chromatic.yml` publishes the ones of `packages/ui` and `apps/frontpage`, each to its own Chromatic project. Until this app has a project, its token among the repository's secrets and a step in that workflow, a change to how a component in `components/` looks is caught only by what its stories assert.

@@ -26,9 +26,21 @@ Other scripts, run with `npm run <script> -w tutorials`:
 | `start`     | Serves the last build on port 3002                                        |
 | `lint`      | ESLint on `app`, `components`, `lib` and the test files at the app's root |
 | `typecheck` | `tsc --noEmit`                                                            |
-| `test`      | Unit tests and content tests (see below)                                  |
+| `test`      | Unit tests, content tests and the component stories, run as tests         |
+| `storybook` | Storybook for the app's own components, on port 6003                      |
 
 `npm run build:tutorials` at the root builds `@repo/ui` and then the app through Turborepo. This is the command the deployment runs.
+
+### Components and their Storybook
+
+Components that other apps use too come from `@repo/ui`. Components that only the tutorials use live in `components/`, written with the app's own Tailwind classes, without the `ui-` prefix of `@repo/ui`. Those with a `*.stories.tsx` file next to them are shown in the app's Storybook:
+
+```sh
+npm run build:ui                  # the stories load the @repo/ui stylesheet too
+npm run storybook -w tutorials    # http://localhost:6003
+```
+
+The Storybook reads the app's Next config, so a link in a story carries the `/tutorials` base path and its trailing slash, as it does on the site, and it serves `public/`. The toolbar's theme switch sets the `dark` class that the app's dark styles follow. `npm run test -w tutorials` runs every story as a test in headless Chromium, next to the unit and content tests; it needs the `@repo/ui` stylesheet built as well.
 
 ### Environment variables
 

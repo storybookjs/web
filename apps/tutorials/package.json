@@ -8,7 +8,9 @@
     "start": "next start --port 3002",
     "lint": "next lint --dir app --dir components --dir lib --file cache-headers.test.ts --file content.test.ts --file markdown.test.ts --file next-config.test.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "storybook": "storybook dev -p 6003",
+    "build-storybook": "storybook build"
   },
   "dependencies": {
     "@docsearch/css": "^3.6.0",
@@ -36,6 +38,11 @@
   },
   "devDependencies": {
     "@repo/tailwind-config": "*",
+    "@storybook/addon-a11y": "^10.4.0-alpha.15",
+    "@storybook/addon-mcp": "^0.6.0",
+    "@storybook/addon-themes": "10.4.0-alpha.15",
+    "@storybook/addon-vitest": "^10.4.0-alpha.15",
+    "@storybook/nextjs-vite": "10.4.0-alpha.15",
     "@types/mdast": "^4.0.4",
     "@types/mdx": "^2.0.13",
     "@types/node": "^20",
@@ -44,9 +51,11 @@
     "eslint": "^8",
     "eslint-config-next": "14.2.4",
     "postcss": "^8",
+    "storybook": "^10.4.0-alpha.15",
     "tailwindcss": "^3.4.1",
     "tailwindcss-animate": "^1.0.7",
     "typescript": "^5.3.3",
+    "vite": "^8.0.10",
     "vitest": "^4.1.5"
   }
 }
