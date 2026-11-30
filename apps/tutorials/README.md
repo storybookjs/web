@@ -79,6 +79,8 @@ The main site also reads this app's sitemap, `/tutorials/sitemap/sitemap-0.xml`,
 
 The build output is Next's `.next` directory, not a static export: the redirects defined in `next.config.mjs` (`/` to `/tutorials/`, and `/tutorials/create-an-addon` to the docs page on writing addons) are served by Next.
 
+The index, guide and chapter page URLs answer with HTML or, to a request that asks for Markdown and not HTML, with the page's Markdown. Their responses therefore carry `Netlify-Vary: header=Accept`, so Netlify's CDN caches the two apart; the Markdown responses also send `Vary: Accept` for other caches. A new page that answers by `Accept` must be added to `negotiatedPages` in `next.config.mjs`, which drives both the rewrites and that header.
+
 The site goes live when the `storybook-tutorials` Netlify site is pointed at this repository with these settings, or when a new site is created and the host in the proxy rule above is changed to it.
 
 ### Checking a deploy preview

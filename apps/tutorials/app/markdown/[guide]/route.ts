@@ -23,6 +23,9 @@ export function GET(_request: Request, { params }: { params: Params }) {
   if (!guide) notFound();
 
   return new Response(guideMarkdown(index, guide), {
-    headers: { 'Content-Type': 'text/markdown; charset=utf-8' },
+    headers: {
+      'Content-Type': 'text/markdown; charset=utf-8',
+      Vary: 'Accept',
+    },
   });
 }

@@ -12,6 +12,21 @@ const acceptsMarkdownOnly = {
   missing: [{ type: 'header', key: 'accept', value: '.*text/html.*' }],
 };
 
+/**
+ * Page URLs that answer with the page's Markdown when asked for Markdown only,
+ * each with the route that serves it. Their responses depend on `Accept`, so
+ * the same list drives the rewrites and the cache headers; any new negotiated
+ * page belongs here.
+ */
+const negotiatedPages = [
+  { source: '/', destination: '/llms.txt' },
+  { source: `/${guide}/`, destination: '/markdown/:guide' },
+  {
+    source: `/${guide}/${framework}/${language}/${chapter}/`,
+    destination: '/markdown/:guide/:framework/:language/:chapter',
+  },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = withPlausibleProxy()({
   basePath: '/tutorials',
@@ -33,20 +48,18 @@ const nextConfig = withPlausibleProxy()({
           source: `/${guide}/${framework}/${language}/${chapter}.md`,
           destination: '/markdown/:guide/:framework/:language/:chapter',
         },
-        // A page's URL asked for as Markdown answers with the page's Markdown
-        { source: '/', destination: '/llms.txt', ...acceptsMarkdownOnly },
-        {
-          source: `/${guide}/`,
-          destination: '/markdown/:guide',
-          ...acceptsMarkdownOnly,
-        },
-        {
-          source: `/${guide}/${framework}/${language}/${chapter}/`,
-          destination: '/markdown/:guide/:framework/:language/:chapter',
-          ...acceptsMarkdownOnly,
-        },
+        ...negotiatedPages.map((page) => ({ ...page, ...acceptsMarkdownOnly })),
       ],
     };
+  },
+  async headers() {
+    // Netlify's CDN caches a page by its URL unless told to vary. Next
+    // replaces a page's `Vary` with its own, so `Accept` goes in the CDN's
+    // own header, which Netlify's Next runtime merges with its list.
+    return negotiatedPages.map(({ source }) => ({
+      source,
+      headers: [{ key: 'Netlify-Vary', value: 'header=Accept' }],
+    }));
   },
   async redirects() {
     return [

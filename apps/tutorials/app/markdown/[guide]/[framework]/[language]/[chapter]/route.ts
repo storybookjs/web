@@ -44,6 +44,7 @@ export function GET(_request: Request, { params }: { params: Params }) {
     headers: {
       'Content-Type': 'text/markdown; charset=utf-8',
       'Content-Language': language,
+      Vary: 'Accept',
     },
   });
 }

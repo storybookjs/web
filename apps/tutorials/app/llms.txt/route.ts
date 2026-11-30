@@ -7,6 +7,9 @@ export const dynamic = 'force-static';
 /** The index of the tutorials' Markdown, in the llms.txt format */
 export function GET(): Response {
   return new Response(llmsTxt(loadContent(), { includeDrafts: showDrafts() }), {
-    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+      Vary: 'Accept',
+    },
   });
 }
