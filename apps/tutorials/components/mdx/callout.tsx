@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react';
 import { mdxComponents } from '@repo/ui';
+import { isSafeUrl } from '../../lib/mdx/safe-url';
 import { textContent } from './text-content';
 
 type CalloutProps = ComponentProps<typeof mdxComponents.Callout>;
@@ -23,7 +24,8 @@ const isText = (value: unknown): value is string =>
 /**
  * The action `Callout` renders for an author's action: exactly the fields of
  * a copy or a link action, with the tutorials' event. Content is not
- * type-checked, so an action that could not work throws, naming the problem.
+ * type-checked, so an action that could not work, or a link that could run
+ * script, throws, naming the problem.
  */
 function toCalloutAction(action: TutorialCalloutAction): CalloutAction {
   const { label, copy, href, labelOnSuccess } = action as Partial<
@@ -38,12 +40,12 @@ function toCalloutAction(action: TutorialCalloutAction): CalloutAction {
         return { label, copy, labelOnSuccess, event: calloutEvent };
       }
     }
-    if (isText(href) && copy === undefined) {
+    if (isText(href) && copy === undefined && isSafeUrl(href)) {
       return { label, href, event: calloutEvent };
     }
   }
   throw new Error(
-    `Callout action needs a non-empty label and exactly one of copy or href, and labelOnSuccess, if given, must be text; got ${JSON.stringify(action)}`,
+    `Callout action needs a non-empty label and exactly one of copy or href; labelOnSuccess, if given, must be text, and href must be a path or an http:, https: or mailto: URL; got ${JSON.stringify(action)}`,
   );
 }
 

@@ -490,6 +490,13 @@ test.each([
   ['{}', 'no fields'],
   ["{ copy: 'x' }", 'no label'],
   ["{ label: '', href: '/docs' }", 'an empty label'],
+  ["{ label: 'Go', href: 'javascript:alert(1)' }", 'a javascript: href'],
+  [
+    "{ label: 'Go', href: ' JavaScript:alert(1)' }",
+    'a padded javascript: href',
+  ],
+  ["{ label: 'Go', href: 'data:text/html,x' }", 'a data: href'],
+  ["{ label: 'Go', href: 'vbscript:msgbox' }", 'a vbscript: href'],
 ])('an action %s is rejected (%s)', async (action) => {
   await expect(
     calloutsOf(`<Callout action={${action}}>Text.</Callout>`),

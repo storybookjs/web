@@ -3,6 +3,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Root, RootContent } from 'mdast';
 import { serialize } from 'next-mdx-remote/serialize';
+import remarkGfm from 'remark-gfm';
+import remarkParse from 'remark-parse';
 import {
   type ComponentProps,
   isValidElement,
@@ -11,6 +13,7 @@ import {
 } from 'react';
 import { visit } from 'unist-util-visit';
 import { MDXRemoteOptionsWithDiffCopy } from '@repo/ui';
+import { unified } from 'unified';
 import { beforeAll, expect, onTestFinished, test, vi } from 'vitest';
 import { TutorialCallout } from './components/mdx/callout';
 import { textContent } from './components/mdx/text-content';
@@ -24,6 +27,7 @@ import {
   type SnippetBlock,
 } from './lib/mdx/remark-snippet-groups';
 import { resolveHref } from './lib/mdx/resolve-href';
+import { isSafeUrl } from './lib/mdx/safe-url';
 
 const appRoot = path.dirname(fileURLToPath(import.meta.url));
 const publicRoot = path.join(appRoot, 'public');
@@ -811,6 +815,157 @@ test('no callout title contains HTML', () => {
   );
 
   expect(titles).toEqual([]);
+});
+
+/** The string value of a literal expression, such as `{'/a.png'}` */
+function literalString(
+  program: Program | null | undefined,
+): string | undefined {
+  const [statement] = program?.body ?? [];
+  return statement?.type === 'ExpressionStatement' &&
+    statement.expression.type === 'Literal' &&
+    typeof statement.expression.value === 'string'
+    ? statement.expression.value
+    : undefined;
+}
+
+/** The `href` of a callout action written as a literal object */
+function actionHref(program: Program | null | undefined): string | undefined {
+  const [statement] = program?.body ?? [];
+  if (
+    statement?.type !== 'ExpressionStatement' ||
+    statement.expression.type !== 'ObjectExpression'
+  ) {
+    return undefined;
+  }
+  for (const property of statement.expression.properties) {
+    if (
+      property.type === 'Property' &&
+      ((property.key.type === 'Identifier' && property.key.name === 'href') ||
+        (property.key.type === 'Literal' && property.key.value === 'href')) &&
+      property.value.type === 'Literal' &&
+      typeof property.value.value === 'string'
+    ) {
+      return property.value.value;
+    }
+  }
+  return undefined;
+}
+
+/** The link, image and definition URLs of Markdown, as a callout title has it */
+function markdownUrlsOf(markdown: string): string[] {
+  const urls: string[] = [];
+  visit(unified().use(remarkParse).use(remarkGfm).parse(markdown), (node) => {
+    if (
+      node.type === 'link' ||
+      node.type === 'image' ||
+      node.type === 'definition'
+    ) {
+      urls.push(node.url);
+    }
+  });
+  return urls;
+}
+
+/**
+ * Every URL a tree gives a reader to follow or load: Markdown links, images
+ * and definitions, `src`, `poster` and `href` attributes written as strings
+ * or literal expressions, callout action `href`s, and the links and images in
+ * callout titles
+ */
+function urlsOf(tree: Root): Reference[] {
+  const references = referencesOf(tree);
+  visit(tree, (node) => {
+    if (!isJsx(node) || !node.name) return;
+    for (const attribute of node.attributes) {
+      if (
+        attribute.type !== 'mdxJsxAttribute' ||
+        typeof attribute.value !== 'object' ||
+        !attribute.value
+      ) {
+        continue;
+      }
+      const program = attribute.value.data?.estree;
+      let url: string | undefined;
+      if (['src', 'poster', 'href'].includes(attribute.name)) {
+        url = literalString(program);
+      } else if (node.name === 'Callout' && attribute.name === 'action') {
+        url = actionHref(program);
+      }
+      if (url !== undefined) {
+        references.push({ url, kind: `<${node.name} ${attribute.name}>` });
+      }
+    }
+  });
+  for (const title of calloutTitlesOf(tree)) {
+    for (const url of markdownUrlsOf(title)) {
+      references.push({ url, kind: '<Callout title>' });
+    }
+  }
+  return references;
+}
+
+test('URLs with a scheme other than http, https or mailto are found everywhere', async () => {
+  const tree = await parse(`
+[Docs](https://storybook.js.org/docs/), [mail](mailto:a@example.com), [a chapter](/a/react/en/one/), [relative](two) and [a hash](#top). ![An image](/a.png)
+
+[Run](javascript:alert(1)), ![Data](data:image/png;base64,AAAA) and [a reference][r].
+
+[r]: VBScript:msgbox
+
+<a href=" JavaScript:alert(1)">Padded</a> <a href="&#9;javascript:alert(1)">Tab</a>
+
+<img src={'data:text/html,x'} alt="" />
+
+<Callout title="See [this](javascript:alert(1))" action={{ label: 'Go', href: 'javascript:alert(2)' }}>Text.</Callout>
+
+<Callout title="See [the docs](https://storybook.js.org/docs/)" action={{ label: 'Go', href: '/docs/' }}>Text.</Callout>
+`);
+
+  expect(
+    urlsOf(tree)
+      .filter(({ url }) => !isSafeUrl(url))
+      .map(({ kind, url }) => `${kind}: ${url}`),
+  ).toEqual([
+    'Markdown link: javascript:alert(1)',
+    'Markdown image: data:image/png;base64,AAAA',
+    'Markdown definition: VBScript:msgbox',
+    '<a href>:  JavaScript:alert(1)',
+    '<a href>: \tjavascript:alert(1)',
+    '<img src>: data:text/html,x',
+    '<Callout action>: javascript:alert(2)',
+    '<Callout title>: javascript:alert(1)',
+  ]);
+  expect(
+    urlsOf(tree)
+      .filter(({ url }) => isSafeUrl(url))
+      .map(({ url }) => url),
+  ).toEqual([
+    'https://storybook.js.org/docs/',
+    'mailto:a@example.com',
+    '/a/react/en/one/',
+    'two',
+    '#top',
+    '/a.png',
+    '/docs/',
+    'https://storybook.js.org/docs/',
+  ]);
+});
+
+test('content stays inert: every URL is http, https, mailto or has no scheme', () => {
+  const urls = files.flatMap((file) =>
+    urlsOf(treeOf(file)).map((reference) => ({
+      ...reference,
+      filePath: file.filePath,
+    })),
+  );
+
+  expect(urls.length).toBeGreaterThan(1000);
+  expect(
+    urls
+      .filter(({ url }) => !isSafeUrl(url))
+      .map(({ filePath, kind, url }) => `${filePath}: ${kind} ${url}`),
+  ).toEqual([]);
 });
 
 /**
