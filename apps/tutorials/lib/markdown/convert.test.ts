@@ -454,6 +454,25 @@ test('links to tutorial pages written as absolute URLs point at their Markdown',
   );
 });
 
+test('raw link and image URLs are trimmed, and an empty href keeps only the text', () => {
+  const source = lines(
+    '<a href=" https://example.com/x ">Padded</a>, <a href="">empty</a> and <a href="  ">blank</a>.',
+    '',
+    '<img src=" /a/raw.png " alt="Raw" />',
+    '',
+    '<img src="" alt="Nothing" />',
+  );
+
+  expect(mdxToMarkdown(source)).toBe(
+    lines(
+      '[Padded](https://example.com/x), empty and blank.',
+      '',
+      '![Raw](https://storybook.js.org/tutorials/a/raw.png)',
+      '',
+    ),
+  );
+});
+
 test('images and files are absolute', () => {
   const source = lines(
     '![Alt](/a/image.png)',

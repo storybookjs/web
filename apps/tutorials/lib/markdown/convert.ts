@@ -370,9 +370,9 @@ function convertElement(node: JsxElement): RootContent[] {
       return text ? [{ type: 'text', value: text }] : [];
     }
     case 'a': {
-      const href = attribute(node, 'href');
+      const href = attribute(node, 'href')?.trim();
       const content = phrasing(node.children);
-      return href === undefined
+      return !href
         ? content
         : around(content, (children) => ({
             type: 'link',
@@ -381,8 +381,8 @@ function convertElement(node: JsxElement): RootContent[] {
           }));
     }
     case 'img': {
-      const src = attribute(node, 'src');
-      return src === undefined
+      const src = attribute(node, 'src')?.trim();
+      return !src
         ? []
         : [
             {
