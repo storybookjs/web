@@ -1,0 +1,195 @@
+# Differences from the Gatsby site
+
+Until this app, storybook.js.org/tutorials was a Gatsby site in [`chromaui/learnstorybook.com`](https://github.com/chromaui/learnstorybook.com), styled with `@storybook/design-system` and `@storybook/components-marketing`. This app serves the same pages at the same URLs, with the same text, from the same content converted to MDX. This file lists where it behaves differently, and what follows from each difference. How to run the app and write content is in the [README](./README.md).
+
+## Code blocks
+
+### 1. Copying a `diff` block copies the resulting file
+
+**Now:** the copy button of a `diff` block copies the file as it is after the step: lines starting with `-` are left out, and the leading `+` is removed from added lines. This happens in `@repo/ui` (`packages/ui/src/mdx/copy-text.ts`, applied by `MDXRemoteOptions`), so `diff` blocks in the docs copy the same way.
+
+**Gatsby site:** the same behaviour, from the `gatsby-remark-code-buttons-with-diff-support` plugin.
+
+**Follows:** readers keep getting a file they can paste. Any line of a `diff` block that starts with `-` is dropped from the copied text, so unchanged lines must not start with `-` or `+`, in the docs too.
+
+### 2. Every code block has a copy button
+
+**Now:** every fenced code block has a copy button.
+
+**Gatsby site:** `shell:clipboard=false` hid it, on 110 blocks.
+
+**Follows:** there is no way to hide the button, and `clipboard=false` is not part of the fence syntax. Terminal output that used to have no button now has one.
+
+### 3. Code titles use `title="…"`
+
+**Now:** a title is written as fence meta, `js title="src/Task.js"`, and shown in the code block's header, as in the docs.
+
+**Gatsby site:** `js:title=src/Task.js`, from `gatsby-remark-code-titles`.
+
+**Follows:** the tutorials and the docs share one fence syntax. The old form is not recognised: in a fence written that way, `js:title=src/Task.js` would be taken as the language.
+
+### 4. Tabbed snippets are the docs' `CodeSnippets`
+
+**Now:** adjacent fences with `packageManager="…"` meta become one `CodeSnippets` element from `@repo/ui`, the component the docs use. The reader's package manager is kept in the docs' `sb-docs-package-manager` cookie.
+
+**Gatsby site:** a code-tabs plugin grouped adjacent fences with any `key=value` meta (`packageManager=npm`, `framework=vue`) and remembered each group's choice in `localStorage` under `learnstorybook.codeTabs.<key>`.
+
+**Follows:** a package manager chosen in the docs applies in the tutorials and the other way round. Only `packageManager` groups exist, with the values `npm`, `npx`, `yarn` and `pnpm`; an unknown value fails the build, and fences with any other key are shown one after another as separate blocks. Choices readers saved on the Gatsby site are not read.
+
+## Media and embeds
+
+### 5. Images are not resized and have no blur-up placeholder
+
+**Now:** a Markdown image renders `next/image` with the file's own dimensions, served unchanged from `public/` (`images.unoptimized`), scaled down to fit the column.
+
+**Gatsby site:** `gatsby-remark-images` produced resized copies up to 800px wide and showed a blurred placeholder while each loaded.
+
+**Follows:** readers download the original files. Images should be exported at the size they are shown and compressed before they are added.
+
+### 6. The mailing-list embed is `NewsletterForm`
+
+**Now:** `<NewsletterForm />` from `@repo/ui`, the form the main site uses. Signups go to Storybook's Mailchimp list.
+
+**Gatsby site:** an `upscri.be` iframe in each of the 33 `conclusion` chapters.
+
+**Follows:** tutorial readers join the same list as the main site's subscribers, and the Upscribe form no longer receives signups from the tutorials. The form matches the site's styles and theme.
+
+### 7. Asides are `Callout`s
+
+**Now:** `<Callout>` from `@repo/ui`, styled like the docs' callouts, with the neutral variant. A leading emoji stays part of the text.
+
+**Gatsby site:** `<div class="aside">` and `<p class="aside">`, styled by the site's global CSS.
+
+**Follows:** asides look like the docs' callouts, in light and dark themes. Content inside a `Callout` is Markdown. `class="aside"` has no styles any more.
+
+### 8. Videos with a fixed width are a maximum width
+
+**Now:** `<Video src="…" width={480} />` (77 videos) and `width={520}` (25) are centred and no wider than that width, and shrink on narrower screens. The seven videos that had controls keep them and play once instead of looping (`<Video … controls />`). All others autoplay silently on a loop, as before.
+
+**Gatsby site:** the same 102 videos had a fixed CSS width of 480px or 520px, which did not shrink on narrow screens. The controls and looping were the same.
+
+**Follows:** these videos fit phone screens. A new video takes `width` only when it should be shown smaller than the column.
+
+### 9. Raw images in a chapter are centred, and shrink to fit
+
+**Now:** an `<img>` written as raw HTML directly in a chapter's text is centred with space above and below it. One with an inline `max-width` is no wider than that and shrinks on narrow screens instead of overflowing; one with a `height` attribute scales without distortion.
+
+**Gatsby site:** raw images were centred with no space above or below them, and an inline `max-width` replaced the site's 100% limit, so such an image could overflow a narrow screen.
+
+**Follows:** raw images are spaced like the text around them and fit phone screens. Images inside other raw elements, such as a `figure`, are laid out by those elements.
+
+### 10. Root-relative asset URLs use single slashes
+
+**Now:** every root-relative URL in content has single slashes. Nine chapters referred to `/intro-to-storybook//inprogress-task-states.mp4`; they now refer to `/intro-to-storybook/inprogress-task-states.mp4`.
+
+**Gatsby site:** the doubled slash was served as the same file.
+
+**Follows:** the content tests reject a repeated slash in a root-relative URL, so the URL does not depend on how a host treats `//`.
+
+## Content and markup
+
+### 11. Headings have anchor links
+
+**Now:** every Markdown heading in guides and chapters has an `id` and links to itself, as in the docs. The "What you'll build" heading of each guide, a raw `<h2>` in the source, is now a Markdown `##` heading, so it is styled and linked like the others.
+
+**Gatsby site:** headings had no anchors, and "What you'll build" was a raw `<h2>`.
+
+**Follows:** readers can link to a section of a chapter or guide. Changing a heading's text changes its anchor and breaks links to it.
+
+### 12. Raw HTML renders like Markdown where it has a Markdown equivalent
+
+**Now:** raw `a`, `p`, `h1` to `h5`, `ul`, `ol`, `li`, `code`, `hr` and table elements in content are rendered by the same components as the Markdown they stand for, so they are styled like the rest of the article; a raw link to a tutorial page navigates within the site. `img`, `video`, `figure`, `figcaption`, `div` and all other elements are rendered as written, with root-relative `src` and `poster` values served under `/tutorials`. A `code` inside a raw `pre` also stays as written.
+
+**Gatsby site:** raw HTML was passed through as written and picked up whatever the global styles gave each element.
+
+**Follows:** converted chapters, which contain a good deal of raw HTML, look consistent. The shared components set their own classes: most of them ignore attributes such as `className` on the listed elements, and a `className` on a heading replaces its size, so those elements cannot be styled one by one.
+
+### 13. Markdown characters in former HTML blocks are shown literally
+
+**Now:** text that sat inside raw HTML blocks in the source shows the same characters the Gatsby site showed. Where that text contained Markdown syntax, it is escaped in the MDX (`` \` ``, `\_`): six translated asides show literal backticks or underscores around words, as before. Content inside a `Callout` or another element is otherwise parsed as Markdown.
+
+**Gatsby site:** Markdown was not parsed inside HTML blocks, so those characters were shown as typed.
+
+**Follows:** the text is unchanged for readers. The escapes are listed under Follow-ups; removing them turns those words into code or emphasis, as their authors probably meant. New content can use Markdown inside `Callout`.
+
+### 14. Language handling
+
+**Now:**
+
+- URLs are unchanged: the language is the `<language>` segment of a chapter's path.
+- The header, footer, index page and guide pages are in English, and the document is `<html lang="en">`. A chapter's `<article>` carries its language's `lang` and `dir`; Arabic chapters are right to left, with code blocks left to right inside them.
+- Chapter-page strings come from per-language dictionaries in `lib/i18n/dictionaries`, falling back to English string by string. The "translation out of date" notices are translated for all twelve languages; the other strings are English until translated.
+- Chapter metadata lists every language the chapter exists in as `hreflang` alternates, with English as `x-default`.
+- Korean chapters show the Korean out-of-date notice. Three Portuguese `deploy` chapters show a description.
+
+**Gatsby site:** the same URLs and English chrome. Chapter content had no `lang`, there were no `hreflang` alternates, and Arabic chapters were wrapped in `<div style="direction: rtl">`. The Korean notice was stored under `kr` while Korean content lives under `ko`, so Korean chapters showed the English notice. The three Portuguese chapters spelt their frontmatter key `descrição:`, so they had no description.
+
+**Follows:** adding a language means listing it in `lib/i18n/locales.ts`; nothing in `@repo/ui` or `apps/frontpage` takes a locale. Translating the index, guide pages or chrome would need locale-aware URLs or strings, which this app does not have.
+
+### 15. Draft guides and author notes
+
+**Now:** a guide with `draft: true` is built everywhere except production (`CONTEXT=production` on Netlify): no index card, no pages and no sitemap entries there. `<Todo>` notes show only where drafts are built. The AI-ready Design Systems guide is a draft.
+
+**Gatsby site:** there were no drafts. The AI guide existed only on a branch, `project/ai-ready-ds-guide`, and its notes, in `<div class="TODO">`, showed wherever that branch was built.
+
+**Follows:** unfinished guides can be merged and reviewed on deploy previews without reaching readers. A guide is published by removing `draft: true`, after its `Todo`s are resolved.
+
+### 16. Every guide has a framework level
+
+**Now:** chapters live at `<guide>/<framework>/<language>/<chapter>.mdx`, and a language directory directly under a guide fails the build.
+
+**Gatsby site:** `/:guide/:language/:chapter/` was also supported, though no guide used it.
+
+**Follows:** a guide about a single framework, or none, still needs one framework directory, for example `react`.
+
+## Site
+
+### 17. No dependency on the design-system or marketing packages
+
+**Now:** pages are built with Tailwind and components from `@repo/ui`, on current React. No package in this repository depends on `@storybook/design-system`, `@storybook/components-marketing` or `@storybook/theming`, and neither this app nor `@repo/ui` uses emotion.
+
+**Gatsby site:** built on those packages, styled with emotion.
+
+**Follows:** the tutorials and the main site share one design language and one implementation of each component. Changes to shared components in `@repo/ui` affect both sites and are reviewed in its Storybook.
+
+### 18. Content history and "Edit on GitHub"
+
+**Now:** the content's history before this app is in `chromaui/learnstorybook.com`, branch `project/ai-ready-ds-guide`, at commit `dff446e`. "Edit on GitHub" on each chapter and the link in the out-of-date notice open the chapter's file in `storybookjs/web` (`apps/tutorials/content/…`), and "Help us translate" opens this app's README.
+
+**Gatsby site:** these links pointed at `chromaui/learnstorybook.com`.
+
+**Follows:** `git log` and `git blame` in this repository start at the import; earlier history is in the old repository. Pull requests to the content go to `storybookjs/web`.
+
+### 19. The share link uses the guide's canonical URL
+
+**Now:** the share link at the end of each chapter shares the guide's URL with its trailing slash, `https://storybook.js.org/tutorials/<guide>/`.
+
+**Gatsby site:** it shared `https://storybook.js.org/tutorials/<guide>`, without the slash.
+
+**Follows:** shared links use the same URL as the guide page's canonical link.
+
+### 20. Removed: the route-change spinner and the "Get support" links
+
+**Now:** moving between pages shows no loading indicator, and the sub-navigation has no "Get support" links.
+
+**Gatsby site:** a spinner appeared in the bottom-right corner when a page took a moment to load, and the sub-navigation of every page ended with "Get support:" links to GitHub, Discord and YouTube.
+
+**Follows:** the sub-navigation matches the main site's. The footer still links to Storybook's community channels.
+
+## Follow-ups
+
+1. **Issue tracker and translation thread.** The `contribute` chapters send readers to the issue tracker of `chromaui/learnstorybook.com` and to its issue #3, where translations are coordinated. Moving tutorial issues and that thread to a new home, and then updating the 56 links in those chapters, is still to do.
+2. **Netlify settings.** This repository has no Netlify configuration file, so the settings in the README come from Next's and Turborepo's standard behaviour. Confirm them with the deploy-preview check in the README before the proxy is pointed at the new site.
+3. **`droppy.png`.** `content/ai-ready-design-systems/index.mdx` references `/ai-ready-ds-guide/droppy.png`, which does not exist. The image appears once the file is added at `public/ai-ready-ds-guide/droppy.png`.
+4. **Contrast on two guide colours.** White small text on the Visual Testing guide's `#129F00` has a contrast ratio of 3.51:1, and on `#EA580C`, where the AI guide's `sunrise` gradient starts, 3.56:1: below the 4.5:1 that WCAG AA requires. The colours are the guides' own, unchanged from the Gatsby site. Fixing it means changing a theme colour or the size of the text on those backgrounds.
+5. **Language menu.** The language menu on a chapter lists every language of the guide. Choosing one that the current framework has no translation for lands on that framework's first English chapter, which can be the page the reader is already on. Listing only the current framework's languages would avoid this, at the cost of hiding that other translations exist.
+6. **`ChapterNav` direction and spacing.** `ChapterNav` in `@repo/ui` uses left-only borders and padding and sets no per-entry `lang` or `dir`. The chapter page compensates through `className` (its sticky offset, and each title's direction taken from its text). Moving that into the component would remove the override.
+7. **Known issues in the content.** These come from the source and are shown as the Gatsby site showed them:
+   - `intro-to-storybook/angular/es/composite-component.mdx`, `react/ar/composite-component.mdx`, `react/ar/simple-component.mdx`, `react/de/composite-component.mdx`, `react/nl/composite-component.mdx`, `svelte/es/get-started.mdx`: an aside shows literal backticks or underscores (escaped as `` \` `` and `\_`) around words meant as code or emphasis.
+   - `intro-to-storybook/react/nl/deploy.mdx`: the sentence fragment " niet moet hardcoden." stands in its own paragraph after the aside it belongs to.
+   - `intro-to-storybook/{angular/es,angular/ja}/data.mdx`: one `diff` block has no title; the source wrote it `diff:title= path`, so the Gatsby site showed none.
+   - `intro-to-storybook/react-native/es/using-addons.mdx`: a code title reads `omponents/Task.stories.js`, missing its first letter.
+   - `ui-testing-handbook/index.mdx`: a reviewer's avatar `src` is the relative `../reviewers/rob-snow.jpg`, the only relative asset path in content. It works from the guide page's URL; `/reviewers/rob-snow.jpg` would work anywhere.
+   - `ai-ready-design-systems/index.mdx`: the badges list "Jev" with `/logo-typesafe.png`, which looks like a placeholder, and whose icon is nearly invisible in dark mode; the `overview` is written in capitals.
+   - `ai-ready-design-systems/react/en/storybook-for-product-teams.mdx`: the description reads "XXX XXX XXX".
+   - Malformed HTML in the source that the MDX now writes well-formed, with no visible change: a stray `</p>` in `intro-to-storybook/{angular/pt,react-native/es,svelte/es,vue/pt}/get-started.mdx`, an unclosed `<p>` in an aside in `intro-to-storybook/{angular/es,angular/ja,vue/es}/using-addons.mdx`, a stray quote in a `<source>` in `intro-to-storybook/react/ko/composite-component.mdx`, and fences written `json::clipboard=false` in `intro-to-storybook/svelte/es/test.mdx` and `intro-to-storybook/vue/fr/deploy.mdx`. Nothing is left to fix in these files for this reason.

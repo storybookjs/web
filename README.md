@@ -8,6 +8,8 @@ Welcome to the new home for Storybook's main website and documentation. It is ma
 This project is structured around [Turborepo](https://turbo.build/repo). This doesn't include all projects just yet but we are importing all the pieces together slowly. Here are the main components of it:
 
 - `apps/frontpage` - Main website + Docs
+- `apps/addon-catalog` - Addon catalog, served at `/addons`
+- `apps/tutorials` - Tutorials, served at `/tutorials` (see [its README](apps/tutorials/README.md))
 - `packages/utils` - Any functions useful across apps
 - `packages/ui` - Component library across apps
 
