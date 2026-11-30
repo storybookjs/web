@@ -57,6 +57,9 @@ components `ffa7230` imitates.
 
 - The converter in the session scratchpad is extended rather than hand-editing MDX, so the
   differential check still covers the change.
+- `data-action-copy` without `data-action-label` copies the `data-action-copy` text, under the
+  label "Copy prompt". The source site ignores such a `data-action-copy` and copies the
+  callout's visible text; the attribute only makes sense if its text is what gets copied.
 - The copied text of an action-less prompt is plain text, as on the source site. Links keep
   their text, not their URL; authors who want a URL in a prompt write the URL itself or give
   the callout an explicit `action` copy text.
