@@ -76,14 +76,32 @@ export const WithCopyAction = meta.story({
     },
   },
   play: async ({ canvas, step, userEvent }) => {
-    await step('clicking swaps to labelOnSuccess', async () => {
-      await userEvent.click(
-        canvas.getByRole('button', { name: 'Copy prompt' }),
-      );
-      await expect(
-        await canvas.findByRole('button', { name: 'Copied!' }),
-      ).toBeInTheDocument();
-    });
+    await step(
+      'clicking swaps to labelOnSuccess without moving the text',
+      async () => {
+        const text = canvas.getByText(
+          'Use this prompt with your AI assistant to scaffold a Storybook.',
+        );
+        const button = canvas.getByRole('button', { name: 'Copy prompt' });
+        // A font arriving between the measurements would change the layout
+        await document.fonts.ready;
+        const textBefore = text.getBoundingClientRect();
+        const buttonBefore = button.getBoundingClientRect();
+        await userEvent.click(button);
+        await expect(
+          await canvas.findByRole('button', { name: 'Copied!' }),
+        ).toBe(button);
+        const textAfter = text.getBoundingClientRect();
+        const buttonAfter = button.getBoundingClientRect();
+        await expect([textAfter.x, textAfter.width]).toEqual([
+          textBefore.x,
+          textBefore.width,
+        ]);
+        await expect(buttonAfter.x).toBe(buttonBefore.x);
+        // The button fits its shorter label; its slot keeps the space
+        await expect(buttonAfter.width).toBeLessThan(buttonBefore.width);
+      },
+    );
     await step('label reverts after the success window', async () => {
       await waitFor(
         async () => {
@@ -134,6 +152,46 @@ export const WithCopyActionOverrides = meta.story({
         { timeout: 3000 },
       );
     });
+  },
+});
+
+export const WithLongerSuccessLabel = meta.story({
+  args: {
+    variant: 'prompt',
+    children: 'Paste this command in your terminal.',
+    action: {
+      label: 'Copy',
+      labelOnSuccess: 'Copied to your clipboard',
+      event: 'copy_command',
+      copy: 'npx storybook@latest init',
+    },
+  },
+  play: async ({ canvas, step, userEvent }) => {
+    await step(
+      'the slot is as wide as the longer label from the start',
+      async () => {
+        const text = canvas.getByText('Paste this command in your terminal.');
+        const button = canvas.getByRole('button', { name: 'Copy' });
+        // A font arriving between the measurements would change the layout
+        await document.fonts.ready;
+        const textBefore = text.getBoundingClientRect();
+        const buttonBefore = button.getBoundingClientRect();
+        await userEvent.click(button);
+        await expect(
+          await canvas.findByRole('button', {
+            name: 'Copied to your clipboard',
+          }),
+        ).toBe(button);
+        const textAfter = text.getBoundingClientRect();
+        const buttonAfter = button.getBoundingClientRect();
+        await expect([textAfter.x, textAfter.width]).toEqual([
+          textBefore.x,
+          textBefore.width,
+        ]);
+        await expect(buttonAfter.x).toBe(buttonBefore.x);
+        await expect(buttonAfter.width).toBeGreaterThan(buttonBefore.width);
+      },
+    );
   },
 });
 
