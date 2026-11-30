@@ -424,8 +424,6 @@ Every tutorial page is also served as Markdown, for agents and other tools that 
 
 A page's own URL answers with the same Markdown when the request's `Accept` header contains `text/markdown` and not `text/html`, the rule the docs follow; the index page answers such a request with `llms.txt`. Each chapter, guide and index page links its Markdown with `<link rel="alternate" type="text/markdown">`. Markdown is served as `text/markdown; charset=utf-8` and `llms.txt` as `text/plain; charset=utf-8`; chapter and whole-guide responses carry `Content-Language` with the chapter's language. Draft guides follow the same rule as their pages: their Markdown is not served in production, and `llms.txt` does not list them there. The sitemap lists only HTML pages.
 
-Each chapter page has a "Copy markdown" button under its title, which copies the chapter's Markdown. It reads "Copied!" for 2 seconds afterwards, or "Copy failed" when the Markdown could not be loaded or written to the clipboard.
-
 ### The whole-guide URL
 
 To point an agent at a whole guide, for example from a prompt in a chapter, cite its whole-guide URL:
