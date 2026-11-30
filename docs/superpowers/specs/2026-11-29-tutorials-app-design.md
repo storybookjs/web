@@ -322,8 +322,8 @@ package-manager cookie, so one choice applies on both sites.
 
 **Used from `@repo/ui` as they are:** `Header`, `Footer`, `Container`, `SubHeader`, `Button`,
 `DropdownMenu`, `Pill`, `GradientBadge`, `Callout`, `NewsletterForm`, `Search`, `mdxComponents`.
-`SubHeader` already covers the Gatsby site's sub-navigation: tabs on the index page, a back
-link with a right-hand slot on guide and chapter pages.
+`SubHeader` covers the Gatsby site's sub-navigation on guide and chapter pages: a back link
+with a right-hand slot. The index page has no sub-navigation.
 
 **New in `@repo/ui`,** each with stories, light and dark styles:
 
@@ -346,7 +346,7 @@ and the translation notice (`Callout`).
 
 ### Pages
 
-**Index.** `SubHeader` tabs (Documentation, Tutorials), the pitch, one `GuideCard` per
+**Index.** The pitch, one `GuideCard` per
 non-draft guide, the logo row, three testimonials, and the community avatars. The avatars are
 fetched in the browser from the GitHub contributors API of `chromaui/learnstorybook.com`, which
 remains the record of who wrote the content.

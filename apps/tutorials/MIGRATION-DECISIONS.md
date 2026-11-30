@@ -168,13 +168,13 @@ Until this app, storybook.js.org/tutorials was a Gatsby site in [`chromaui/learn
 
 **Follows:** shared links use the same URL as the guide page's canonical link.
 
-### 20. Removed: the route-change spinner and the "Get support" links
+### 20. Removed: the route-change spinner, the "Get support" links and the index tabs
 
-**Now:** moving between pages shows no loading indicator, and the sub-navigation has no "Get support" links.
+**Now:** moving between pages shows no loading indicator, and the sub-navigation of guide and chapter pages has no "Get support" links. The index page has no sub-navigation: it starts with its title.
 
-**Gatsby site:** a spinner appeared in the bottom-right corner when a page took a moment to load, and the sub-navigation of every page ended with "Get support:" links to GitHub, Discord and YouTube.
+**Gatsby site:** a spinner appeared in the bottom-right corner when a page took a moment to load, and the sub-navigation of every page ended with "Get support:" links to GitHub, Discord and YouTube. The index page's sub-navigation had two tabs, Documentation and Tutorials.
 
-**Follows:** the sub-navigation matches the main site's. The footer still links to Storybook's community channels.
+**Follows:** the sub-navigation matches the main site's. The header's Docs link and the footer's Tutorials link connect the documentation and the tutorials, and the footer still links to Storybook's community channels.
 
 ### 21. Analytics load on every deploy
 

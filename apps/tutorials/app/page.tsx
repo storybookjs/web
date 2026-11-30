@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { SubHeader } from '@repo/ui';
 import { Community } from '../components/index/community';
 import { Guides } from '../components/index/guides';
 import { Logos } from '../components/index/logos';
@@ -13,11 +12,6 @@ export const metadata: Metadata = {
   alternates: { canonical: absoluteUrl('/') },
 };
 
-const tabs = [
-  { label: 'Documentation', href: 'https://storybook.js.org/docs' },
-  { label: 'Tutorials', href: '/' },
-];
-
 function Divider() {
   return <hr className="my-12 border-zinc-200 dark:border-slate-800" />;
 }
@@ -28,7 +22,6 @@ export default function Page() {
 
   return (
     <>
-      <SubHeader tabs={tabs} activeHref="/" label="Storybook resources" />
       <Pitch />
       <Guides guides={guides} index={index} />
       <Logos />
