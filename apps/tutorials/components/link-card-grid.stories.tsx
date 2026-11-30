@@ -7,7 +7,7 @@ import { LinkCardGrid } from './link-card-grid';
 const branchCard = (
   <LinkCard
     description="Keep your code in sync with this chapter. View the chapter-2 branch on GitHub."
-    href="https://github.com/chromaui/learnstorybook-code/tree/chapter-2"
+    href="https://github.com/storybookjs/droppy-ds/tree/chapter-2"
     icon={<RepoIcon size={24} />}
   />
 );
