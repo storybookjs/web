@@ -75,9 +75,13 @@ export const Default = meta.story({
       const item = within(items[index]);
       const link = item.getByRole('link');
       await expect(link).toHaveAttribute('href', renderedHref(entry.href));
-      await expect(link).toHaveAttribute('lang', 'en');
-      await expect(item.getByText(entry.title)).toBeVisible();
-      await expect(item.getByText(entry.description ?? '')).toBeVisible();
+      // The entry's title and description carry its language
+      for (const text of [entry.title, entry.description ?? '']) {
+        const element = item.getByText(text);
+        await expect(element).toBeVisible();
+        await expect(element).toHaveAttribute('lang', 'en');
+        await expect(element).toHaveAttribute('dir', 'auto');
+      }
     }
   },
 });
@@ -95,6 +99,8 @@ export const WithoutDescriptions = meta.story({
       renderedHref('/intro-to-storybook/react/en/get-started/'),
     );
     // Without a language, the entry takes the page's
-    await expect(link).not.toHaveAttribute('lang');
+    await expect(within(link).getByText('Get started')).not.toHaveAttribute(
+      'lang',
+    );
   },
 });

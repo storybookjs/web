@@ -10,7 +10,12 @@ export interface LinkCardProps {
   icon?: ReactNode;
   /** Label of a button rendered at the end of the card */
   action?: string;
-  /** Language of the card's text, when it may differ from the page's */
+  /**
+   * Language of the title and description, when it may differ from the
+   * page's. They take their direction from their text, so right-to-left text
+   * reads correctly in a left-to-right card. The icon and action keep the
+   * page's language.
+   */
   lang?: string;
   className?: string;
 }
@@ -31,6 +36,9 @@ export function LinkCard({
     className,
   );
 
+  // Text in a language of its own takes its direction from its content
+  const dir = lang ? 'auto' : undefined;
+
   const content = (
     <>
       <div className="ui-flex ui-min-w-0 ui-flex-1 ui-items-center ui-gap-4">
@@ -44,7 +52,11 @@ export function LinkCard({
         ) : null}
         <div className="ui-min-w-0">
           {title ? (
-            <div className="ui-font-bold ui-text-black dark:ui-text-white">
+            <div
+              className="ui-font-bold ui-text-black dark:ui-text-white"
+              dir={dir}
+              lang={lang}
+            >
               {title}
             </div>
           ) : null}
@@ -56,6 +68,8 @@ export function LinkCard({
                   ? 'ui-mt-1 ui-text-zinc-600 dark:ui-text-slate-400'
                   : 'ui-text-black dark:ui-text-white',
               )}
+              dir={dir}
+              lang={lang}
             >
               {description}
             </div>
@@ -77,20 +91,14 @@ export function LinkCard({
 
   if (isExternal(href)) {
     return (
-      <a
-        className={classes}
-        href={href}
-        lang={lang}
-        rel="noopener"
-        target="_blank"
-      >
+      <a className={classes} href={href} rel="noopener" target="_blank">
         {content}
       </a>
     );
   }
 
   return (
-    <Link className={classes} href={href} lang={lang}>
+    <Link className={classes} href={href}>
       {content}
     </Link>
   );

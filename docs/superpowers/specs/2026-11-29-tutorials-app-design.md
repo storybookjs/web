@@ -292,7 +292,8 @@ tutorial's example-code repositories are also left alone.
 - The document stays `<html lang="en">`, because the chrome is English. In the chapter's
   `<article>`, an element around the title, description, out-of-date notice and body carries
   `lang` and `dir` for its language; the cards and edit link after it, whose strings fall back
-  to English, are outside it. Chapter list entries carry their chapter's `lang`, and the guide
+  to English, are outside it, except that the next-chapter card's title and description carry
+  the chapter's `lang`. Chapter list entries carry their chapter's `lang`, and the guide
   page's language links carry `lang` and `hrefLang`. Code blocks stay left-to-right inside
   right-to-left text.
 - Chapter metadata lists every language the chapter exists in as `hreflang` alternates, with

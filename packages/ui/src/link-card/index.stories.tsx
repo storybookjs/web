@@ -24,7 +24,10 @@ export const Default = meta.story({
       renderedHref('/intro-to-storybook/react/en/simple-component/'),
     );
     await expect(links[0]).not.toHaveAttribute('target');
-    await expect(links[0]).not.toHaveAttribute('lang');
+    // Without a language, the text takes the page's
+    const title = within(links[0]).getByText('Build a simple component');
+    await expect(title).not.toHaveAttribute('lang');
+    await expect(title).not.toHaveAttribute('dir');
     await expect(
       within(links[0]).getByText('Build a simple component'),
     ).toBeVisible();
@@ -36,16 +39,31 @@ export const Default = meta.story({
 
 export const InAnotherLanguage = meta.story({
   args: {
-    href: '/intro-to-storybook/react/es/simple-component/',
-    title: 'Construye un componente simple',
-    description: 'Construye un componente simple en aislamiento',
-    lang: 'es',
+    href: '/intro-to-storybook/react/ar/simple-component/',
+    title: 'قم ببناء مكون بسيط',
+    description: 'قم ببناء مكون بسيط بشكل منعزل',
+    action: 'Next chapter',
+    lang: 'ar',
   },
   play: async ({ canvas }) => {
-    const link = canvas.getByRole('link', {
-      name: /Construye un componente simple/,
-    });
-    await expect(link).toHaveAttribute('lang', 'es');
+    const link = canvas.getByRole('link');
+    await expect(link).not.toHaveAttribute('lang');
+
+    // The title and description are marked as Arabic and read right to left
+    for (const text of [
+      'قم ببناء مكون بسيط',
+      'قم ببناء مكون بسيط بشكل منعزل',
+    ]) {
+      const element = within(link).getByText(text);
+      await expect(element).toHaveAttribute('lang', 'ar');
+      await expect(element).toHaveAttribute('dir', 'auto');
+      await expect(getComputedStyle(element).direction).toBe('rtl');
+    }
+
+    // The action label keeps the page's language and direction
+    const action = within(link).getByText('Next chapter');
+    await expect(action.closest('[lang="ar"]')).toBeNull();
+    await expect(getComputedStyle(action).direction).toBe('ltr');
   },
 });
 

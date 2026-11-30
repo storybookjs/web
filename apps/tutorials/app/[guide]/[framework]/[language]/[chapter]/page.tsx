@@ -129,9 +129,10 @@ export default async function Page({ params }: PageProps) {
         />
         <article className="mx-auto w-full min-w-0 max-w-[720px] flex-1">
           {/*
-            Only the chapter's own text carries its language. The cards and
-            the edit link after it are labelled with dictionary strings,
-            which fall back to English.
+            The chapter's own text carries its language. The cards and the
+            edit link after it are labelled with dictionary strings, which
+            fall back to English; the next-chapter card marks only its
+            title and description with the chapter's language.
           */}
           <div {...getLanguageAttributes(language)}>
             <h1 className="mb-4 text-4xl font-bold text-black dark:text-white">
@@ -160,6 +161,7 @@ export default async function Page({ params }: PageProps) {
               className="mt-12"
               description={nextChapter.frontmatter.description}
               href={nextChapter.href}
+              lang={language}
               title={nextChapter.frontmatter.title}
             />
           ) : null}
