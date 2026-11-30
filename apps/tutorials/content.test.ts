@@ -3,9 +3,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Root, RootContent } from 'mdast';
 import { serialize } from 'next-mdx-remote/serialize';
+import {
+  type ComponentProps,
+  isValidElement,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import { visit } from 'unist-util-visit';
 import { MDXRemoteOptionsWithDiffCopy } from '@repo/ui';
 import { beforeAll, expect, onTestFinished, test, vi } from 'vitest';
+import { TutorialCallout } from './components/mdx/callout';
 import { getChapters, getGuides, loadContent } from './lib/content';
 import { getFrameworkLogo } from './lib/frameworks';
 import { isTranslationUpToDate } from './lib/content/translation-status';
@@ -207,10 +214,27 @@ test('there are 4 guides and 319 chapters', () => {
   expect([...draftGuides]).toEqual(['ai-ready-design-systems']);
 });
 
+/** The elements in `node`, in document order, without rendering any */
+function elementsIn(node: ReactNode): ReactElement<{ children?: ReactNode }>[] {
+  if (Array.isArray(node)) return node.flatMap(elementsIn);
+  if (!isValidElement<{ children?: ReactNode }>(node)) return [];
+  return [node, ...elementsIn(node.props.children)];
+}
+
 test.each(files.map((file) => file.filePath))(
-  '%s compiles',
+  '%s compiles, with callouts that render',
   async (filePath) => {
-    await expect(compileTutorialMdx(bodyOf(filePath))).resolves.toBeDefined();
+    const content = await compileTutorialMdx(bodyOf(filePath));
+    const Content = content.type as (props: unknown) => ReactNode;
+    // A callout checks its action when it renders, not when MDX compiles
+    for (const callout of elementsIn(Content(content.props))) {
+      if (callout.type !== TutorialCallout) continue;
+      expect(() =>
+        TutorialCallout(
+          callout.props as ComponentProps<typeof TutorialCallout>,
+        ),
+      ).not.toThrow();
+    }
   },
   30_000,
 );

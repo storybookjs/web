@@ -3,6 +3,7 @@ import { mdxComponents } from '@repo/ui';
 import { textContent } from './text-content';
 
 type CalloutProps = ComponentProps<typeof mdxComponents.Callout>;
+type CalloutAction = NonNullable<CalloutProps['action']>;
 
 /** The analytics event every callout action in tutorial content sends */
 export const calloutEvent = 'TutorialCalloutAction';
@@ -16,6 +17,36 @@ type TutorialCalloutProps = Omit<CalloutProps, 'action'> & {
   action?: TutorialCalloutAction;
 };
 
+const isText = (value: unknown): value is string =>
+  typeof value === 'string' && value !== '';
+
+/**
+ * The action `Callout` renders for an author's action: exactly the fields of
+ * a copy or a link action, with the tutorials' event. Content is not
+ * type-checked, so an action that could not work throws, naming the problem.
+ */
+function toCalloutAction(action: TutorialCalloutAction): CalloutAction {
+  const { label, copy, href, labelOnSuccess } = action as Partial<
+    Record<'label' | 'copy' | 'href' | 'labelOnSuccess', unknown>
+  >;
+  if (isText(label)) {
+    if (isText(copy) && href === undefined) {
+      if (labelOnSuccess === undefined) {
+        return { label, copy, event: calloutEvent };
+      }
+      if (typeof labelOnSuccess === 'string' || labelOnSuccess === null) {
+        return { label, copy, labelOnSuccess, event: calloutEvent };
+      }
+    }
+    if (isText(href) && copy === undefined) {
+      return { label, href, event: calloutEvent };
+    }
+  }
+  throw new Error(
+    `Callout action needs a non-empty label and exactly one of copy or href, and labelOnSuccess, if given, must be text; got ${JSON.stringify(action)}`,
+  );
+}
+
 /**
  * A callout in tutorial content. Its action, if any, sends the tutorials'
  * callout event. A `prompt` callout without an action gets a "Copy prompt"
@@ -26,9 +57,9 @@ export function TutorialCallout({
   children,
   ...rest
 }: TutorialCalloutProps) {
-  let resolved: CalloutProps['action'];
+  let resolved: CalloutAction | undefined;
   if (action) {
-    resolved = { ...action, event: calloutEvent };
+    resolved = toCalloutAction(action);
   } else if (rest.variant === 'prompt') {
     resolved = {
       label: 'Copy prompt',

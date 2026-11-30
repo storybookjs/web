@@ -460,6 +460,50 @@ test('a neutral callout without an action has none', async () => {
   ]);
 });
 
+test('a prompt callout copies the words of adjacent blocks apart', async () => {
+  const [paragraphs, list] = await calloutsOf(`
+<Callout variant="prompt">
+One
+
+Two
+</Callout>
+
+<Callout variant="prompt">
+- Three
+- Four
+</Callout>
+`);
+  expect(paragraphs.action).toMatchObject({ copy: 'One Two' });
+  expect(list.action).toMatchObject({ copy: 'Three Four' });
+});
+
+const invalidAction =
+  'Callout action needs a non-empty label and exactly one of copy or href';
+
+test.each([
+  ["{ label: 'Go', copy: 'x', href: '/docs' }", 'both copy and href'],
+  ["{ label: 'Go' }", 'neither copy nor href'],
+  ["{ label: 'Go', copy: '' }", 'an empty copy'],
+  ['{}', 'no fields'],
+  ["{ copy: 'x' }", 'no label'],
+  ["{ label: '', href: '/docs' }", 'an empty label'],
+])('an action %s is rejected (%s)', async (action) => {
+  await expect(
+    calloutsOf(`<Callout action={${action}}>Text.</Callout>`),
+  ).rejects.toThrow(invalidAction);
+});
+
+test('an action keeps only the fields Callout uses', async () => {
+  const [callout] = await calloutsOf(
+    "<Callout action={{ label: 'Go', href: '/docs', event: 'Other', labelOnSuccess: 'Done' }}>Text.</Callout>",
+  );
+  expect(callout.action).toEqual({
+    label: 'Go',
+    href: '/docs',
+    event: 'TutorialCalloutAction',
+  });
+});
+
 const originalContext = process.env.CONTEXT;
 afterEach(() => {
   if (originalContext === undefined) delete process.env.CONTEXT;
