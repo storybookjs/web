@@ -1,6 +1,6 @@
-/** @type {import('next').NextConfig} */
 import { withPlausibleProxy } from 'next-plausible';
 
+/** @type {import('next').NextConfig} */
 const nextConfig = withPlausibleProxy()({
   basePath: '/tutorials',
   trailingSlash: true,

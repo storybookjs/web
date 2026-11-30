@@ -47,6 +47,11 @@ const isJsx = (node: Root | RootContent): node is JsxElement =>
  * A `code` inside a raw `pre` stays a plain tag, as do all other elements:
  * `img`, `video` and `source` keep their attributes, and `figure` and
  * `figcaption` in the map belong to code blocks, where the caption is hidden.
+ *
+ * The step relies on `_mdxExplicitJsx`, a marker internal to MDX rather than
+ * part of its API. The compile tests in `compile.test.tsx`, which check that
+ * raw elements render as their components, are what detect a change in that
+ * behaviour when `@mdx-js/mdx` or `next-mdx-remote` is upgraded.
  */
 export function remarkRawElements(): (tree: Root) => void {
   const walk = (node: Root | RootContent, inPre: boolean): void => {

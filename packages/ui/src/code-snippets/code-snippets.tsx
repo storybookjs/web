@@ -29,7 +29,11 @@ export interface CodeSnippetsViewProps {
   preferences: SnippetPreferences;
   onLanguageChange: (id: string) => void;
   onPackageManagerChange: (id: string) => void;
-  /** Called when the reader picks a tab. The snippet switches to that tab itself. */
+  /**
+   * Called when the reader picks a tab. The snippet shows that tab, and the caller must put
+   * `id` at the front of `preferences.tabs`: otherwise a remembered tab that matches one of
+   * the snippet's tabs takes over again.
+   */
   onTabChange: (id: string) => void;
   /** Rendered below the code, for the tab that is showing */
   renderBottom?: (activeTab: string | null) => ReactNode;

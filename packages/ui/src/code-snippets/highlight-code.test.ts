@@ -6,6 +6,7 @@ test('highlights a known language', async () => {
 });
 test('renders an unknown language as plain text', async () => {
   const html = await highlightCode('hello world', 'not-a-language');
+  expect(html).toContain('<pre');
   expect(html).toContain('hello world');
 });
 test('renders a missing language as plain text', async () => {

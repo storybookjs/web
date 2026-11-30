@@ -30,7 +30,7 @@ export function GuideCard({
   return (
     <Link
       className={cn(
-        'ui-relative ui-flex ui-h-full ui-flex-col ui-gap-6 ui-rounded-lg ui-p-6 ui-text-white ui-shadow-md ui-ring-offset-white ui-transition-all ui-duration-300 hover:-ui-translate-y-0.5 hover:ui-shadow-xl focus-visible:ui-outline-none focus-visible:ui-ring-2 focus-visible:ui-ring-blue-800 focus-visible:ui-ring-offset-2 dark:ui-shadow-none dark:ui-ring-offset-slate-950 dark:focus-visible:ui-ring-slate-300',
+        'ui-relative ui-flex ui-h-full ui-flex-col ui-gap-6 ui-rounded-lg ui-p-6 ui-text-white ui-shadow-md ui-ring-offset-white ui-transition-all ui-duration-300 hover:-ui-translate-y-0.5 motion-reduce:hover:ui-translate-y-0 hover:ui-shadow-xl focus-visible:ui-outline-none focus-visible:ui-ring-2 focus-visible:ui-ring-blue-800 focus-visible:ui-ring-offset-2 dark:ui-shadow-none dark:ui-ring-offset-slate-950 dark:focus-visible:ui-ring-slate-300',
         className,
       )}
       href={href}

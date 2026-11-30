@@ -44,10 +44,12 @@ Run `npm run test -w tutorials` before opening a pull request that changes conte
 - every guide and chapter compiles through the site's MDX pipeline;
 - every root-relative image, video or file referenced in a published guide exists in `public/` (in a draft guide a missing file is printed as a warning instead);
 - every root-relative link to a tutorial page points at a guide or chapter that exists;
-- every framework and language directory has an entry in the translation-status file;
+- every framework and language directory has an entry in the translation-status file, and every framework has a logo in `public/frameworks/`;
 - every entry in a guide's `toc` exists in at least one framework and language of that guide;
 - every guide's `coverImagePath`, `thumbImagePath` and `public/<guide>/opengraph-cover.jpg` exist;
-- every `packageManager` fence meta is quoted, and every component used in content is one the site provides.
+- every `packageManager` fence meta is quoted, and every component used in content is one the site provides;
+- content runs no code: there is no `import` or `export`, and every expression outside code is a comment or a literal attribute value, such as `width={480}` or a `style` object;
+- no raw `p`, `ul`, `ol`, `li`, `hr`, `table`, `tr`, `td` or `th` element has attributes.
 
 A few tests also record the content as it is today: the list of guides and the number of chapters, the number of videos of each kind, that each guide index has exactly one `##` heading (`What you'll build`), and the snippet groups of the AI guide's `get-started` chapter. When a change alters one of these on purpose, update the expected value in `content.test.ts` in the same pull request.
 
@@ -123,7 +125,7 @@ The guide page's table of contents, chapter count and "Get started" button use t
 3. Add the slug to the guide's `toc` where the chapter belongs. `toc` sets the order of chapters in the table of contents, in the chapter list beside each chapter, and for "Next chapter". A translation that has no file for a `toc` entry skips it. A chapter file whose slug is not in `toc` is still built, but no list links to it.
 4. Open `http://localhost:3002/tutorials/<guide>/<framework>/<language>/<chapter>/`.
 
-A new framework directory also needs a logo at `public/frameworks/logo-<framework>.svg` for the framework menu. Its name is shown capitalised (`vue` is "Vue"); add names that capitalise differently to `lib/frameworks.ts`.
+A new framework directory also needs a logo at `public/frameworks/logo-<framework>.svg` for the framework menu; the content tests check that it exists. Its name is shown capitalised (`vue` is "Vue"); add names that capitalise differently to `lib/frameworks.ts`.
 
 ### Add a translation
 
@@ -205,18 +207,18 @@ authors:
 
 ### Chapter frontmatter
 
-| Field         | Required | Used for                                                                                                                                                                                                                 |
-| ------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `title`       | yes      | The chapter's heading and page title                                                                                                                                                                                     |
-| `description` | yes      | Shown under the title, in the guide's table of contents, on the "Next chapter" link and as the page description                                                                                                          |
-| `tocTitle`    | no       | A shorter title for the chapter lists                                                                                                                                                                                    |
-| `commit`      | no       | The short hash of the commit in the guide's `codeGithubUrl` repository that matches the end of the chapter. Quote it (`commit: '1e576c5'`): unquoted, YAML reads some hashes, such as `1234567` or `1e57605`, as numbers |
+| Field         | Required | Used for                                                                                                                                                                                                                                      |
+| ------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`       | yes      | The chapter's heading and page title                                                                                                                                                                                                          |
+| `description` | yes      | Shown under the title, in the guide's table of contents, on the "Next chapter" link and as the page description                                                                                                                               |
+| `tocTitle`    | no       | A shorter title for the chapter lists                                                                                                                                                                                                         |
+| `commit`      | no       | The short hash of the commit in the guide's `codeGithubUrl` repository that matches the end of the chapter. Quote it (`commit: '1e576c5'`): unquoted, YAML reads some hashes, such as `1234567` or `1e57605`, as numbers, and the build fails |
 
 ## Writing MDX
 
 Chapters and guide bodies are [MDX](https://mdxjs.com/): Markdown with JSX. Markdown works as usual, including GitHub-flavoured tables and task lists. Headings get an anchor link. A few things differ from plain Markdown:
 
-- `{` and `}` start a JavaScript expression. Write them as `\{` and `\}` in prose (inside code spans and code blocks they are literal).
+- `{` and `}` start a JavaScript expression. Write them as `\{` and `\}` in prose (inside code spans and code blocks they are literal). Content uses expressions only for comments and literal attribute values (`width={480}`, `style={{ maxWidth: '400px' }}`), and has no `import` or `export`; the content tests reject anything else, so content never runs code.
 - `<` followed by a letter starts a JSX element. Write `\<` in prose.
 - Comments are `{/* … */}`, not `<!-- … -->`.
 - Indented code blocks do not exist; use fenced code blocks.
@@ -276,7 +278,7 @@ An aside, set off from the text. The content is Markdown.
 </Callout>
 ```
 
-`Callout` also takes `variant` (`neutral`, the default, `positive`, `info`, `warning` or `prompt`), `title` and `icon`.
+`Callout` also takes `variant` (`neutral`, the default, `positive`, `info`, `warning` or `prompt`), `title`, `icon` and `action`: a button at the end of the callout that copies a text, `action={{ label: 'Copy prompt', copy: '…', event: '…' }}`, or opens a link, `action={{ label: 'Read more', href: '…', event: '…' }}`, sending the analytics event `event` when clicked.
 
 ### Video
 
@@ -340,6 +342,6 @@ HTML in MDX is JSX, so it follows JSX's rules:
 
 Write a block element either with its opening and closing tags on lines of their own and the content between them, or with tag, content and closing tag on one line.
 
-Raw `a`, `p`, `h1` to `h5`, `ul`, `ol`, `li`, `code`, `hr` and table elements are rendered by the same components as their Markdown equivalents, so they look the same; a raw link to a tutorial page behaves like a Markdown one. Other elements (`img`, `video`, `source`, `figure`, `figcaption`, `div`, `details` and so on) are rendered as written. On raw `img`, `source` and `video` elements, root-relative `src` and `poster` values are served under the base path; on other elements they are left as written. A raw `img` directly in a chapter is centred with space around it, and one with an inline `max-width` shrinks on narrow screens. Prefer Markdown and the components above wherever they will do.
+Raw `a`, `p`, `h1` to `h5`, `ul`, `ol`, `li`, `code`, `hr` and table elements are rendered by the same components as their Markdown equivalents, so they look the same; a raw link to a tutorial page behaves like a Markdown one. The components for `p`, `ul`, `ol`, `li`, `hr` and table elements render only their content, so the content tests reject attributes on those elements. Other elements (`img`, `video`, `source`, `figure`, `figcaption`, `div`, `details` and so on) are rendered as written. On raw `img`, `source` and `video` elements, root-relative `src` and `poster` values are served under the base path; on other elements they are left as written. A raw `img` directly in a chapter is centred with space around it, and one with an inline `max-width` shrinks on narrow screens. Prefer Markdown and the components above wherever they will do.
 
 In right-to-left chapters, wrap left-to-right passages such as English terminal output in `<div dir="ltr">`. Code blocks are always left to right.

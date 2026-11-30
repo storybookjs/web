@@ -1,11 +1,17 @@
+import type { Metadata } from 'next';
 import { SubHeader } from '@repo/ui';
 import { Community } from '../components/index/community';
 import { Guides } from '../components/index/guides';
 import { Logos } from '../components/index/logos';
 import { Pitch } from '../components/index/pitch';
 import { Testimonials } from '../components/index/testimonials';
+import { absoluteUrl } from '../lib/base-path';
 import { getGuides, loadContent } from '../lib/content';
 import { showDrafts } from '../lib/content/drafts';
+
+export const metadata: Metadata = {
+  alternates: { canonical: absoluteUrl('/') },
+};
 
 const tabs = [
   { label: 'Documentation', href: 'https://storybook.js.org/docs' },

@@ -24,6 +24,7 @@ const fixture = (name: string) =>
 const root = fixture('content');
 const invalidRoot = fixture('invalid');
 const unknownLanguageRoot = fixture('unknown-language');
+const numericCommitRoot = fixture('numeric-commit');
 
 const index = loadContent(root);
 
@@ -197,6 +198,12 @@ test('invalid frontmatter names the file and the key', () => {
     /alpha\/react\/en\/one\.mdx[\s\S]*title/,
   );
   expect(() => loadContent(invalidRoot)).toThrow(/titel/);
+});
+
+test('a commit that YAML reads as a number is rejected, naming the file', () => {
+  expect(() => loadContent(numericCommitRoot)).toThrow(
+    /alpha\/react\/en\/one\.mdx[\s\S]*commit: Expected string, received number/,
+  );
 });
 
 test('an unknown language directory is rejected', () => {

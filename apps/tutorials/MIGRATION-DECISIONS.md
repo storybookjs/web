@@ -102,7 +102,7 @@ Until this app, storybook.js.org/tutorials was a Gatsby site in [`chromaui/learn
 
 **Gatsby site:** raw HTML was passed through as written and picked up whatever the global styles gave each element.
 
-**Follows:** converted chapters, which contain a good deal of raw HTML, look consistent. The shared components set their own classes: most of them ignore attributes such as `className` on the listed elements, and a `className` on a heading replaces its size, so those elements cannot be styled one by one.
+**Follows:** converted chapters, which contain a good deal of raw HTML, look consistent. The shared components set their own classes: most of them ignore attributes such as `className` on the listed elements, and a `className` on a heading replaces its size, so those elements cannot be styled one by one. The components for `p`, `ul`, `ol`, `li`, `hr` and table elements render only their content, and the content tests reject attributes on those elements.
 
 ### 13. Markdown characters in former HTML blocks are shown literally
 
@@ -175,6 +175,14 @@ Until this app, storybook.js.org/tutorials was a Gatsby site in [`chromaui/learn
 **Gatsby site:** a spinner appeared in the bottom-right corner when a page took a moment to load, and the sub-navigation of every page ended with "Get support:" links to GitHub, Discord and YouTube.
 
 **Follows:** the sub-navigation matches the main site's. The footer still links to Storybook's community channels.
+
+### 21. Analytics load on every deploy
+
+**Now:** Plausible (domain `storybook.js.org`, with the main site's tagged events and page-view properties) is loaded by every production build of the app, deploy previews and branch deploys included; only `next dev` leaves it out. Google Analytics is loaded on every build and in development, with the main site's measurement id, `G-MN8NJ34M7T`. Both are set up as in `apps/addon-catalog` (`app/providers.tsx` and `app/layout.tsx`).
+
+**Gatsby site:** Plausible was loaded only on production deploys (`CONTEXT=production`), and Google Analytics only when the `GOOGLE_TAG_TRACKING_ID` environment variable was set and the build was not a deploy preview, with that variable's tracking id (`gatsby-config.js`).
+
+**Follows:** deploy previews and branch deploys report page views to both services, as production does, and the tutorials' page views are recorded in the main site's Google Analytics property. `GOOGLE_TAG_TRACKING_ID` is no longer read. Leaving previews out would mean checking `CONTEXT`, as draft guides do.
 
 ## Follow-ups
 

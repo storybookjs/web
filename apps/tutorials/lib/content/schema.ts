@@ -42,11 +42,13 @@ export const chapterFrontmatterSchema = z
     description: z.string(),
     /** Shorter title for the table of contents */
     tocTitle: z.string().optional(),
-    /** Commit of the guide's code repository that matches the end of the chapter */
-    commit: z
-      .union([z.string(), z.number()])
-      .transform((value) => String(value))
-      .optional(),
+    /**
+     * Commit of the guide's code repository that matches the end of the
+     * chapter. It must be quoted: YAML reads some hashes, such as `1234567`
+     * or `1e57605`, as numbers, which are rejected rather than turned back
+     * into a string that may not be the hash.
+     */
+    commit: z.string().optional(),
   })
   .strict();
 

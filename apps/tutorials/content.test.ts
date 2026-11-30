@@ -7,6 +7,7 @@ import { visit } from 'unist-util-visit';
 import { MDXRemoteOptionsWithDiffCopy } from '@repo/ui';
 import { beforeAll, expect, onTestFinished, test, vi } from 'vitest';
 import { getChapters, getGuides, loadContent } from './lib/content';
+import { getFrameworkLogo } from './lib/frameworks';
 import { isTranslationUpToDate } from './lib/content/translation-status';
 import { compileTutorialMdx, tutorialMdxComponents } from './lib/mdx/compile';
 import {
@@ -46,11 +47,14 @@ const files: ContentFile[] = [
 const bodyOf = (filePath: string): string =>
   files.find((file) => file.filePath === filePath)?.body ?? '';
 
-/** The syntax tree of an MDX body, as the site's MDX options parse it */
+/**
+ * The syntax tree of an MDX body, as the site's MDX options parse it. It is
+ * copied before next-mdx-remote removes ESM from it, so it keeps any.
+ */
 async function parse(body: string): Promise<Root> {
   let tree: Root | undefined;
   const keepTree = () => (parsed: Root) => {
-    tree = parsed;
+    tree = structuredClone(parsed);
   };
   await serialize(body, {
     mdxOptions: {
@@ -389,6 +393,15 @@ test('frontmatter cover, thumbnail and Open Graph images exist', () => {
   expect(images.filter((image) => !isPublicFile(image))).toEqual([]);
 });
 
+test('every framework has a logo for the framework menu', () => {
+  const frameworks = [...new Set(chapters.map((chapter) => chapter.framework))];
+
+  expect(frameworks.length).toBeGreaterThan(0);
+  expect(
+    frameworks.map(getFrameworkLogo).filter((logo) => !isPublicFile(logo)),
+  ).toEqual([]);
+});
+
 test('no fence has an unquoted packageManager meta', () => {
   const unquoted = files.flatMap((file) => {
     const found: string[] = [];
@@ -498,4 +511,189 @@ test('the AI guide’s get-started chapter has 4 snippet groups of 3', async () 
     ['npm', 'pnpm', 'yarn'],
     ['npm', 'pnpm', 'yarn'],
   ]);
+});
+
+type ExpressionNode = Extract<
+  RootContent,
+  { type: 'mdxFlowExpression' | 'mdxTextExpression' }
+>;
+/** The JavaScript of an MDX expression, as MDX parses it */
+type Program = NonNullable<NonNullable<ExpressionNode['data']>['estree']>;
+
+/** Whether a program holds only comments, as an MDX comment does */
+const isComment = (program: Program | null | undefined): boolean =>
+  program?.body.length === 0 && (program.comments ?? []).length > 0;
+
+/**
+ * Whether a program is a literal value: a string or number, or an object
+ * whose properties are plain keys with such values, as a `style` object is
+ */
+function isLiteral(program: Program | null | undefined): boolean {
+  if (program?.body.length !== 1) return false;
+  const [statement] = program.body;
+  if (statement.type !== 'ExpressionStatement') return false;
+  const { expression } = statement;
+  if (expression.type === 'Literal') return true;
+  return (
+    expression.type === 'ObjectExpression' &&
+    expression.properties.every(
+      (property) =>
+        property.type === 'Property' &&
+        property.kind === 'init' &&
+        !property.computed &&
+        !property.method &&
+        property.value.type === 'Literal',
+    )
+  );
+}
+
+interface Script {
+  /**
+   * `comment` and `literal` (an attribute value) run nothing; `ESM`,
+   * `expression`, `spread` (of attributes) and `attribute` (any other
+   * attribute value) run when the MDX is compiled or rendered
+   */
+  kind: string;
+  /** As written, e.g. `{1 + 1}` or `<Video width={480}>` */
+  source: string;
+}
+
+/**
+ * The ESM and the expressions of a tree, in document order. Code blocks and
+ * inline code hold none.
+ */
+function scriptsOf(tree: Root): Script[] {
+  const scripts: Script[] = [];
+  visit(tree, (node) => {
+    if (node.type === 'mdxjsEsm') {
+      scripts.push({ kind: 'ESM', source: node.value });
+    } else if (
+      node.type === 'mdxFlowExpression' ||
+      node.type === 'mdxTextExpression'
+    ) {
+      scripts.push({
+        kind: isComment(node.data?.estree) ? 'comment' : 'expression',
+        source: `{${node.value}}`,
+      });
+    } else if (isJsx(node)) {
+      const name = node.name ?? '';
+      for (const attribute of node.attributes) {
+        if (attribute.type === 'mdxJsxExpressionAttribute') {
+          scripts.push({
+            kind: 'spread',
+            source: `<${name} {${attribute.value}}>`,
+          });
+        } else if (attribute.value && typeof attribute.value === 'object') {
+          scripts.push({
+            kind: isLiteral(attribute.value.data?.estree)
+              ? 'literal'
+              : 'attribute',
+            source: `<${name} ${attribute.name}={${attribute.value.value}}>`,
+          });
+        }
+      }
+    }
+  });
+  return scripts;
+}
+
+const runsNothing = ({ kind }: Script): boolean =>
+  kind === 'comment' || kind === 'literal';
+
+test('ESM and expressions are told apart from comments and literal values', async () => {
+  const tree = await parse(`
+import { a } from './a';
+
+export const b = 1;
+
+{/* A note */}
+
+Text {1 + 1} and {/* another note */}.
+
+<Video src="/a.mp4" width={480} />
+
+<img style={{ maxWidth: '400px' }} src="/a.png" />
+
+<Video src="/b.mp4" width={a} />
+
+<img style={{ ...b }} src="/b.png" />
+
+<div {...b} />
+
+\`\`\`js
+export const c = {d};
+\`\`\`
+
+Inline \`{e}\`.
+`);
+
+  expect(scriptsOf(tree)).toEqual([
+    { kind: 'ESM', source: "import { a } from './a';" },
+    { kind: 'ESM', source: 'export const b = 1;' },
+    { kind: 'comment', source: '{/* A note */}' },
+    { kind: 'expression', source: '{1 + 1}' },
+    { kind: 'comment', source: '{/* another note */}' },
+    { kind: 'literal', source: '<Video width={480}>' },
+    { kind: 'literal', source: "<img style={{ maxWidth: '400px' }}>" },
+    { kind: 'attribute', source: '<Video width={a}>' },
+    { kind: 'attribute', source: '<img style={{ ...b }}>' },
+    { kind: 'spread', source: '<div {...b}>' },
+  ]);
+});
+
+test('content runs no code: no ESM, and only comments and literal attribute values', () => {
+  const scripts = files.flatMap((file) =>
+    scriptsOf(treeOf(file)).map((script) => ({
+      ...script,
+      filePath: file.filePath,
+    })),
+  );
+
+  // Content uses comments, numeric widths and style objects
+  expect(scripts.map(({ kind }) => kind)).toEqual(
+    expect.arrayContaining(['comment', 'literal']),
+  );
+  expect(
+    scripts
+      .filter((script) => !runsNothing(script))
+      .map(({ filePath, kind, source }) => `${filePath}: ${kind} ${source}`),
+  ).toEqual([]);
+});
+
+/**
+ * Raw elements that render as a shared Markdown component, which renders
+ * only their children and so drops their attributes
+ */
+const elementsWithoutAttributes = new Set([
+  'p',
+  'ul',
+  'ol',
+  'li',
+  'hr',
+  'table',
+  'tr',
+  'td',
+  'th',
+]);
+
+test('no raw p, list, rule or table element carries attributes', () => {
+  const found = files.flatMap((file) => {
+    const elements: string[] = [];
+    visit(treeOf(file), (node) => {
+      if (
+        isJsx(node) &&
+        node.name &&
+        elementsWithoutAttributes.has(node.name) &&
+        node.attributes.length > 0
+      ) {
+        const names = node.attributes.map((attribute) =>
+          attribute.type === 'mdxJsxAttribute' ? attribute.name : '{…}',
+        );
+        elements.push(`${file.filePath}: <${node.name} ${names.join(' ')}>`);
+      }
+    });
+    return elements;
+  });
+
+  expect(found).toEqual([]);
 });

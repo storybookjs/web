@@ -27,7 +27,7 @@ export function LinkCard({
   className,
 }: LinkCardProps): ReactNode {
   const classes = cn(
-    'ui-group ui-flex ui-flex-col ui-gap-4 ui-rounded ui-border ui-border-zinc-300 ui-bg-white ui-p-6 ui-ring-offset-white ui-transition-all ui-duration-300 hover:-ui-translate-y-0.5 hover:ui-border-blue-500 focus-visible:ui-outline-none focus-visible:ui-ring-2 focus-visible:ui-ring-blue-800 focus-visible:ui-ring-offset-2 sm:ui-flex-row sm:ui-items-center sm:ui-gap-6 dark:ui-border-slate-700 dark:ui-bg-slate-950 dark:ui-ring-offset-slate-950 dark:hover:ui-border-blue-500 dark:focus-visible:ui-ring-slate-300',
+    'ui-group ui-flex ui-flex-col ui-gap-4 ui-rounded ui-border ui-border-zinc-300 ui-bg-white ui-p-6 ui-ring-offset-white ui-transition-all ui-duration-300 hover:-ui-translate-y-0.5 motion-reduce:hover:ui-translate-y-0 hover:ui-border-blue-500 focus-visible:ui-outline-none focus-visible:ui-ring-2 focus-visible:ui-ring-blue-800 focus-visible:ui-ring-offset-2 sm:ui-flex-row sm:ui-items-center sm:ui-gap-6 dark:ui-border-slate-700 dark:ui-bg-slate-950 dark:ui-ring-offset-slate-950 dark:hover:ui-border-blue-500 dark:focus-visible:ui-ring-slate-300',
     className,
   );
 

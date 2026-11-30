@@ -388,9 +388,10 @@ test('a raw img inside a Badge ends up with one base-path prefix', async () => {
   expect(img.props.src).toBe('/tutorials/frameworks/logo-react.svg');
 });
 
-const context = process.env.CONTEXT;
+const originalContext = process.env.CONTEXT;
 afterEach(() => {
-  process.env.CONTEXT = context;
+  if (originalContext === undefined) delete process.env.CONTEXT;
+  else process.env.CONTEXT = originalContext;
 });
 
 test('author notes render only where drafts do', () => {
