@@ -66,6 +66,11 @@ export const tutorialStatus: Record<
       ko: 6.5,
     },
   },
+  'ai-ready-design-systems': {
+    react: {
+      en: 10,
+    },
+  },
 };
 
 /**

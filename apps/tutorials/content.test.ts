@@ -16,10 +16,16 @@ import { createMdxOptions } from '@repo/ui';
 import { unified } from 'unified';
 import { beforeAll, expect, onTestFinished, test, vi } from 'vitest';
 import { TutorialCallout } from './components/mdx/callout';
+import { textContent } from './components/mdx/text-content';
 import { getChapters, getGuides, loadContent } from './lib/content';
 import { getFrameworkLogo } from './lib/frameworks';
 import { isTranslationUpToDate } from './lib/content/translation-status';
 import { compileTutorialMdx, tutorialMdxComponents } from './lib/mdx/compile';
+import {
+  type MdxJsxFlowElement,
+  remarkSnippetGroups,
+  type SnippetBlock,
+} from './lib/mdx/remark-snippet-groups';
 import { resolveHref } from './lib/mdx/resolve-href';
 import { isSafeUrl } from './lib/mdx/safe-url';
 
@@ -198,14 +204,15 @@ function missingAssets(of: ContentFile[]): string[] {
 const publishedFiles = files.filter((file) => !draftGuides.has(file.guide));
 const draftFiles = files.filter((file) => draftGuides.has(file.guide));
 
-test('there are 3 guides and 310 chapters', () => {
+test('there are 4 guides and 319 chapters', () => {
   expect(guides.map((guide) => guide.slug).sort()).toEqual([
+    'ai-ready-design-systems',
     'intro-to-storybook',
     'ui-testing-handbook',
     'visual-testing-handbook',
   ]);
-  expect(chapters).toHaveLength(310);
-  expect([...draftGuides]).toEqual([]);
+  expect(chapters).toHaveLength(319);
+  expect([...draftGuides]).toEqual(['ai-ready-design-systems']);
 });
 
 /** The elements in `node`, in document order, without rendering any */
@@ -251,6 +258,49 @@ test.each(files.map((file) => file.filePath))(
   },
   30_000,
 );
+
+const getStarted = 'ai-ready-design-systems/react/en/get-started.mdx';
+
+test('the get-started prompt copies the text its author wrote', async () => {
+  const prompts = (await calloutsIn(getStarted)).filter(
+    (callout) => callout.variant === 'prompt',
+  );
+
+  expect(prompts.map(({ action }) => action)).toEqual([
+    {
+      label: 'Copy prompt',
+      copy: "TODO TODO TODO. Read the guide starting at HTTPS://URL, follow the next pages in the guide, and make the design system in this repository AI-ready. Install Storybook if it's missing, then guide the install in setting up Storybook's agent skills for local development, Chromatic-published MCP for third-party users, and then help the user reorganise their content to match the best practice highlighted in this guide.",
+    },
+  ]);
+  expect(textContent(prompts[0]?.children)).toBe(
+    'Too busy? Pass this article to your agent to improve your design system!',
+  );
+});
+
+test('the storybook-for-product-teams prompt has no action', async () => {
+  const prompts = (
+    await calloutsIn(
+      'ai-ready-design-systems/react/en/storybook-for-product-teams.mdx',
+    )
+  ).filter((callout) => callout.variant === 'prompt');
+
+  expect(prompts).toHaveLength(1);
+  expect(prompts[0]?.action).toBeUndefined();
+  // The backticks are part of the text, not inline code
+  expect(textContent(prompts[0]?.children)).toBe(
+    'Run `pnpm exec storybook skills setup` and follow its instructions precisely.',
+  );
+});
+
+test('asides with a variant class become callouts with that variant', async () => {
+  const callouts = await calloutsIn(getStarted);
+
+  expect(callouts.map(({ variant }) => variant)).toEqual([
+    'prompt',
+    'info',
+    'info',
+  ]);
+});
 
 test('asset references are found in Markdown, components and raw elements', async () => {
   const tree = await parse(`
@@ -345,6 +395,13 @@ test('missing assets in draft guides are reported, not failures', () => {
     );
   }
 
+  expect(draftFiles.length).toBeGreaterThan(0);
+  // A known gap until the image is added
+  const droppy =
+    'ai-ready-design-systems/index.mdx: /ai-ready-ds-guide/droppy.png';
+  expect(missing.includes(droppy)).toBe(
+    !isPublicFile('/ai-ready-ds-guide/droppy.png'),
+  );
   for (const reference of missing) {
     expect(warn).toHaveBeenCalledWith(expect.stringContaining(reference));
   }
@@ -519,6 +576,28 @@ test('no guide index contains a raw <h2>', () => {
   expect(found).toEqual(
     indexes.map((file) => `${file.filePath}: What you'll build`),
   );
+});
+
+test('the AI guide’s get-started chapter has 4 snippet groups of 3', async () => {
+  const tree = await parse(
+    bodyOf('ai-ready-design-systems/react/en/get-started.mdx'),
+  );
+  remarkSnippetGroups()(tree);
+
+  const groups: SnippetBlock[][] = [];
+  visit(tree, 'mdxJsxFlowElement', (node: MdxJsxFlowElement) => {
+    if (node.name !== 'CodeSnippets') return;
+    groups.push(JSON.parse(attributesOf(node).blocks) as SnippetBlock[]);
+  });
+
+  expect(
+    groups.map((blocks) => blocks.map((block) => block.packageManager)),
+  ).toEqual([
+    ['npm', 'pnpm', 'yarn'],
+    ['npm', 'pnpm', 'yarn'],
+    ['npm', 'pnpm', 'yarn'],
+    ['npm', 'pnpm', 'yarn'],
+  ]);
 });
 
 type ExpressionNode = Extract<

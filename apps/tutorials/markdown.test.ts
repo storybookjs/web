@@ -134,6 +134,7 @@ test(
 test(
   'draft guides’ documents convert without JSX',
   () => {
+    expect(draftGuides.length).toBeGreaterThan(0);
     expect(jsxFailures(documentsOf(draftGuides))).toEqual([]);
   },
   timeout,
