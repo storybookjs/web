@@ -44,3 +44,14 @@ export function getLocaleName(locale: Locale): string {
 export function getLocaleDirection(locale: Locale): 'ltr' | 'rtl' {
   return locale === 'ar' ? 'rtl' : 'ltr';
 }
+
+/**
+ * The `lang` and `dir` attributes of an element holding content in that
+ * language, within a page whose interface is in English.
+ */
+export function getLanguageAttributes(locale: Locale): {
+  lang: Locale;
+  dir: 'ltr' | 'rtl';
+} {
+  return { lang: locale, dir: getLocaleDirection(locale) };
+}
