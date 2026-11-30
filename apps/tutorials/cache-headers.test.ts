@@ -1,9 +1,12 @@
+import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 import { describe, expect, test } from 'vitest';
 import { GET as guideGET } from './app/markdown/[guide]/route';
 import { GET as wholeGuideGET } from './app/markdown/[guide]/[framework]/[language]/route';
 import { GET as chapterGET } from './app/markdown/[guide]/[framework]/[language]/[chapter]/route';
 import { GET as llmsTxtGET } from './app/llms.txt/route';
-import nextConfig from './next.config.mjs';
+import createNextConfig from './next.config.mjs';
+
+const nextConfig = createNextConfig(PHASE_PRODUCTION_BUILD);
 
 /**
  * Page URLs answer HTML or Markdown depending on `Accept`, so every cache in

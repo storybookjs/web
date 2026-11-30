@@ -16,15 +16,17 @@ npm run dev -w tutorials    # http://localhost:3002/tutorials/
 
 Run `npm run build:ui` again after changing classes in `packages/ui`.
 
+In the development server, pages refresh by themselves when a file under `content/` changes, keeping their scroll position. Next does not watch these files, because pages read them from disk rather than importing them. Instead the app watches `content/` itself and tells open pages through server-sent events from `app/dev/content-changes/route.dev.ts`. Route files named `route.dev.ts` exist only in the development server (see `pageExtensions` in `next.config.mjs`), and the component that listens is imported only in development, so production builds contain neither. Refreshing needs recursive file watching, which Node.js 18 lacks on Linux; there, pages read the content again on every request but do not refresh by themselves.
+
 Other scripts, run with `npm run <script> -w tutorials`:
 
-| Script      | What it does                                                                                            |
-| ----------- | ------------------------------------------------------------------------------------------------------- |
-| `build`     | `next build`: generates every page                                                                      |
-| `start`     | Serves the last build on port 3002                                                                      |
-| `lint`      | ESLint on `app`, `components`, `lib`, `content.test.ts`, `markdown.test.ts` and `cache-headers.test.ts` |
-| `typecheck` | `tsc --noEmit`                                                                                          |
-| `test`      | Unit tests and content tests (see below)                                                                |
+| Script      | What it does                                                              |
+| ----------- | ------------------------------------------------------------------------- |
+| `build`     | `next build`: generates every page                                        |
+| `start`     | Serves the last build on port 3002                                        |
+| `lint`      | ESLint on `app`, `components`, `lib` and the test files at the app's root |
+| `typecheck` | `tsc --noEmit`                                                            |
+| `test`      | Unit tests and content tests (see below)                                  |
 
 `npm run build:tutorials` at the root builds `@repo/ui` and then the app through Turborepo. This is the command the deployment runs.
 
@@ -54,10 +56,11 @@ Run `npm run test -w tutorials` before opening a pull request that changes conte
 
 A few tests also record the content as it is today: the list of guides and the number of chapters, the number of videos of each kind, that each guide index has exactly one `##` heading (`What you'll build`), the snippet groups and callouts of the AI guide's `get-started` chapter, and the prompt in its `storybook-for-product-teams` chapter. When a change alters one of these on purpose, update the expected value in `content.test.ts` in the same pull request.
 
-Two more tests cover the whole site:
+Three more tests cover the whole site:
 
 - `markdown.test.ts` generates the Markdown of every guide, whole guide and chapter in the content tree, and `llms.txt` (see [Markdown for agents](#markdown-for-agents)). It checks that no JSX or MDX comment is left outside code and, in published guides, that every link and image URL is absolute or a hash, that every link to tutorial Markdown names a published document, and that titles appear as written. A content change can fail it, as it can fail `content.test.ts`.
 - `cache-headers.test.ts` checks that the page URLs answering HTML or Markdown by `Accept` are exactly the URLs that carry `Netlify-Vary: header=Accept`, and that every Markdown response sends `Vary: Accept`, so that no cache serves a browser the Markdown of a page or an agent its HTML.
+- `next-config.test.ts` checks that `route.dev.ts` files are routes in the development server and in no production phase.
 
 ## Deploying
 

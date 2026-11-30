@@ -49,11 +49,17 @@ export const metadata: Metadata = {
  * The site header is left to the pages: the `(site)` layout and the 404 page
  * show the sticky one, and the guide page puts its own on the hero band.
  */
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Imported only in development, so production bundles leave it out
+  const { ContentRefresh } =
+    process.env.NODE_ENV === 'development'
+      ? await import('../components/content-refresh')
+      : { ContentRefresh: null };
+
   return (
     <html lang="en" suppressHydrationWarning>
       <body
@@ -66,6 +72,7 @@ export default function RootLayout({
           <SnippetPreferencesProvider>{children}</SnippetPreferencesProvider>
         </Providers>
         <Footer />
+        {ContentRefresh ? <ContentRefresh /> : null}
       </body>
       <GoogleAnalytics gaId="G-MN8NJ34M7T" />
     </html>
