@@ -18,13 +18,13 @@ Run `npm run build:ui` again after changing classes in `packages/ui`.
 
 Other scripts, run with `npm run <script> -w tutorials`:
 
-| Script      | What it does                                               |
-| ----------- | ---------------------------------------------------------- |
-| `build`     | `next build`: generates every page                         |
-| `start`     | Serves the last build on port 3002                         |
-| `lint`      | ESLint on `app`, `components`, `lib` and `content.test.ts` |
-| `typecheck` | `tsc --noEmit`                                             |
-| `test`      | Unit tests and content tests (see below)                   |
+| Script      | What it does                                                                                            |
+| ----------- | ------------------------------------------------------------------------------------------------------- |
+| `build`     | `next build`: generates every page                                                                      |
+| `start`     | Serves the last build on port 3002                                                                      |
+| `lint`      | ESLint on `app`, `components`, `lib`, `content.test.ts`, `markdown.test.ts` and `cache-headers.test.ts` |
+| `typecheck` | `tsc --noEmit`                                                                                          |
+| `test`      | Unit tests and content tests (see below)                                                                |
 
 `npm run build:tutorials` at the root builds `@repo/ui` and then the app through Turborepo. This is the command the deployment runs.
 
@@ -49,9 +49,15 @@ Run `npm run test -w tutorials` before opening a pull request that changes conte
 - every guide's `coverImagePath`, `thumbImagePath` and `public/<guide>/opengraph-cover.jpg` exist;
 - every `packageManager` fence meta is quoted, and every component used in content is one the site provides;
 - content runs no code: there is no `import` or `export`, and every expression outside code is a comment or a literal attribute value, such as `width={480}` or a `style` object, and no `Callout` title contains `<` or `>`;
+- every URL in content (Markdown links and images, raw `href`, `src` and `poster` attributes, a `Callout` action's `href` and links in a `Callout` title) is an `http:`, `https:` or `mailto:` URL, or has no scheme: a root-relative or relative path or a hash. Any other scheme, such as `javascript:` or `data:`, fails;
 - no raw `p`, `ul`, `ol`, `li`, `hr`, `table`, `tr`, `td` or `th` element has attributes.
 
 A few tests also record the content as it is today: the list of guides and the number of chapters, the number of videos of each kind, that each guide index has exactly one `##` heading (`What you'll build`), the snippet groups and callouts of the AI guide's `get-started` chapter, and the prompt in its `storybook-for-product-teams` chapter. When a change alters one of these on purpose, update the expected value in `content.test.ts` in the same pull request.
+
+Two more tests cover the whole site:
+
+- `markdown.test.ts` generates the Markdown of every guide, whole guide and chapter in the content tree, and `llms.txt` (see [Markdown for agents](#markdown-for-agents)). It checks that no JSX or MDX comment is left outside code and, in published guides, that every link and image URL is absolute or a hash, that every link to tutorial Markdown names a published document, and that titles appear as written. A content change can fail it, as it can fail `content.test.ts`.
+- `cache-headers.test.ts` checks that the page URLs answering HTML or Markdown by `Accept` are exactly the URLs that carry `Netlify-Vary: header=Accept`, and that every Markdown response sends `Vary: Accept`, so that no cache serves a browser the Markdown of a page or an agent its HTML.
 
 ## Deploying
 
@@ -93,6 +99,44 @@ This app serves its `public/` directory under a base path, which no other app in
 4. the sitemap, `/tutorials/sitemap/sitemap-0.xml`.
 
 All four must return the file, not a 404. A deploy preview builds draft guides, so the AI guide is in the sitemap there and not in production. If the page loads but the image and video do not, the host is not serving `public/` under the base path. Any remedy must leave `public/` where it is during `next build`: Markdown images read their dimensions from the files there while the pages are generated, and an image whose file is missing is shown as a broken image without failing the build. Files can therefore only be copied to where the host serves them from after the build.
+
+### Checking Markdown and caching
+
+Run this check on every deploy preview that changes how pages or their Markdown are served, and on the live site after each such deploy. A page URL answers with HTML or with Markdown depending on the request's `Accept` header, and two Netlify caches sit in front of it: the tutorials site's own CDN, and storybook.js.org's, which proxies `/tutorials/*`. If either cache stored one answer for both, browsers would be served a chapter's raw Markdown.
+
+Set `SITE` to the deploy preview's origin, for example:
+
+```bash
+SITE=https://deploy-preview-123--storybook-tutorials.netlify.app
+```
+
+1. Fetch a chapter's Markdown, a whole guide and `llms.txt`. Each must answer `200`, the first two with `text/markdown; charset=utf-8` and `llms.txt` with `text/plain; charset=utf-8`.
+
+   ```bash
+   curl -s -o /dev/null -w '%{http_code} %{content_type}\n' "$SITE/tutorials/intro-to-storybook/react/en/simple-component.md"
+   ```
+
+   ```bash
+   curl -s -o /dev/null -w '%{http_code} %{content_type}\n' "$SITE/tutorials/intro-to-storybook/react/en.md"
+   ```
+
+   ```bash
+   curl -s -o /dev/null -w '%{http_code} %{content_type}\n' "$SITE/tutorials/llms.txt"
+   ```
+
+2. Request one chapter page's URL four times, alternately asking for Markdown and as a browser does, so that the third and fourth requests can be answered from the cache. Every Markdown request must answer `text/markdown; charset=utf-8` and every browser request `text/html; charset=utf-8`. The last column is Netlify's `Cache-Status` header, which shows whether the cache answered.
+
+   ```bash
+   for accept in 'text/markdown' 'text/html,application/xhtml+xml,*/*;q=0.8' 'text/markdown' 'text/html,application/xhtml+xml,*/*;q=0.8'; do curl -s -o /dev/null -H "Accept: $accept" -w "$accept: %{http_code} %{content_type} | %header{cache-status}\n" "$SITE/tutorials/intro-to-storybook/react/en/simple-component/"; done
+   ```
+
+3. Once storybook.js.org's proxy points at the deployed site, repeat step 2 through it:
+
+   ```bash
+   for accept in 'text/markdown' 'text/html,application/xhtml+xml,*/*;q=0.8' 'text/markdown' 'text/html,application/xhtml+xml,*/*;q=0.8'; do curl -s -o /dev/null -H "Accept: $accept" -w "$accept: %{http_code} %{content_type} | %header{cache-status}\n" "https://storybook.js.org/tutorials/intro-to-storybook/react/en/simple-component/"; done
+   ```
+
+A browser request answered with Markdown, or a Markdown request answered with HTML, means a cache is not keeping the two apart. The headers that should keep them apart are described under [Deploying](#deploying); `cache-headers.test.ts` checks that the app sends them, so the cause is in a cache in front of it.
 
 ## Content
 
@@ -285,7 +329,7 @@ An aside, set off from the text. The content is Markdown.
 - `variant`: `neutral` (the default), `positive`, `info`, `warning` or `prompt`. `info`, `warning` and `prompt` come with an icon.
 - `title`: a line above the text, in the text's weight. It takes inline Markdown, such as `**Breaking change**` for a bold title or a link, not HTML: the content tests reject `<` and `>` in a title.
 - `icon`: an emoji that sets or replaces the variant's icon, e.g. `icon="✅"`.
-- `action`: a button at the end of the callout. It either copies a text, `action={{ label: 'Copy prompt', copy: '…' }}`, or opens a link, `action={{ label: 'Read more', href: 'https://…' }}`. A copy button reads "Copied!" for a moment after it is clicked; `labelOnSuccess: '…'` changes that text, and `labelOnSuccess: null` keeps the label. Write the values as quoted strings (or `null` for `labelOnSuccess`): the content tests reject anything else. The site sends the same analytics event for every callout action, so `action` takes no `event`. A link's `href` is used as written: unlike a [link](#links) in the text, a root-relative `href` does not get `/tutorials` and is not checked, so write a full URL.
+- `action`: a button at the end of the callout. It either copies a text, `action={{ label: 'Copy prompt', copy: '…' }}`, or opens a link, `action={{ label: 'Read more', href: 'https://…' }}`. A copy button reads "Copied!" for a moment after it is clicked; `labelOnSuccess: '…'` changes that text, and `labelOnSuccess: null` keeps the label. Write the values as quoted strings (or `null` for `labelOnSuccess`): the content tests reject anything else. The site sends the same analytics event for every callout action, so `action` takes no `event`. A link's `href` is used as written: unlike a [link](#links) in the text, a root-relative `href` does not get `/tutorials` and its target is not checked, so write a full URL. It must be an `http:`, `https:` or `mailto:` URL or a path; any other scheme, such as `javascript:`, fails the content tests and the build.
 
 <!-- prettier-ignore -->
 ```mdx
@@ -377,7 +421,7 @@ Every tutorial page is also served as Markdown, for agents and other tools that 
 
 A page's own URL answers with the same Markdown when the request's `Accept` header contains `text/markdown` and not `text/html`, the rule the docs follow; the index page answers such a request with `llms.txt`. Each chapter, guide and index page links its Markdown with `<link rel="alternate" type="text/markdown">`. Markdown is served as `text/markdown; charset=utf-8` and `llms.txt` as `text/plain; charset=utf-8`; chapter and whole-guide responses carry `Content-Language` with the chapter's language. Draft guides follow the same rule as their pages: their Markdown is not served in production, and `llms.txt` does not list them there. The sitemap lists only HTML pages.
 
-Each chapter page has a "Copy markdown" button under its title, which copies the chapter's Markdown.
+Each chapter page has a "Copy markdown" button under its title, which copies the chapter's Markdown. It reads "Copied!" for 2 seconds afterwards, or "Copy failed" when the Markdown could not be loaded or written to the clipboard.
 
 ### The whole-guide URL
 
@@ -394,13 +438,15 @@ For example, `https://storybook.js.org/tutorials/intro-to-storybook/react/en.md`
 - **Chapter:** the title as a `#` heading and the description, then a quoted line naming the guide, framework and language, with links to the chapter's page and to the whole guide's Markdown. Then the chapter's text, and a link to the next chapter's Markdown when there is one.
 - **Guide overview:** the title, the hero description, the overview, the guide page's text, the table of contents (chapter titles linking their Markdown, with descriptions) in React and English where the guide has them, else in its first translation, and a list of translations, each linking its whole-guide Markdown.
 - **Whole guide:** the title, a quoted line naming the framework and language with links to the guide's page and its overview's Markdown, and the overview. Then every chapter of that translation in table-of-contents order, each under a `##` heading with its title and its description; the chapters' own headings move down one level.
-- **`llms.txt`:** the site's title and description, then for each guide its overview's Markdown, its whole-guide Markdown in every translation, and its chapters' Markdown in React and English where the guide has them.
+- **`llms.txt`:** the site's title and description, then for each guide its overview's Markdown, its whole-guide Markdown in every translation, and its chapters' Markdown in React and English where the guide has them, else in its first translation.
+
+Titles, descriptions, overviews and hero descriptions come from the frontmatter as plain text, as the pages show them: Markdown syntax in them is escaped.
 
 Chapter and guide text is converted from the MDX:
 
 - Markdown stays as written. Code fences keep their language and info string (`title="…"`, `packageManager="…"`), so every package-manager variant of a snippet is there, labelled.
-- A `Callout` becomes a blockquote of its content, with its `title` as a bold first line. Its `action`, and the text a "Copy prompt" button copies, are left out.
+- A `Callout` becomes a blockquote of its content, with its `title` as a bold first line. The title is inline Markdown, as on the page, and its links convert like links in the text. Its `action`, and the text a "Copy prompt" button copies, are left out.
 - `Badges` becomes a line of the badges' text, separated by commas.
-- Raw HTML with a Markdown equivalent becomes that Markdown (`p`, `a`, `img`, headings, lists, `code`, `pre`, `strong`/`b`, `em`/`i`, `br`, `hr`, tables). Other elements, such as `div`, `span`, `figure`, `details` and `summary`, are replaced by their content, and a `figcaption` becomes a paragraph.
+- Raw HTML with a Markdown equivalent becomes that Markdown (`p`, `a`, `img`, headings, lists, `code`, `pre`, `strong`/`b`, `em`/`i`, `br`, `hr`, tables). A `pre`, with or without a `code` inside, becomes a code block of its text exactly as written, with its line breaks and indentation, and with the language of a `language-…` class on the `code`. Other elements, such as `div`, `span`, `figure`, `details` and `summary`, are replaced by their content, and a `figcaption` becomes a paragraph.
 - Left out: `Video`, `NewsletterForm`, `Todo`, `iframe`, `video` and comments. No JSX remains outside code.
-- Links and images are absolute URLs on `https://storybook.js.org`, wherever the site is built. Links to tutorial pages point at their Markdown, keeping any hash.
+- Root-relative links and images become absolute URLs on `https://storybook.js.org`, wherever the site is built; links to other sites, relative links and hashes are kept as written. Links to tutorial pages, root-relative or written as `https://storybook.js.org/tutorials/…` URLs, point at their Markdown, keeping any query and hash.

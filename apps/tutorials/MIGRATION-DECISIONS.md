@@ -60,7 +60,7 @@ Until this app, storybook.js.org/tutorials was a Gatsby site in [`chromaui/learn
 
 **Gatsby site:** `<div class="aside">` and `<p class="aside">`, with the variant (`neutral`, `positive`, `info`, `warning` or `prompt`) as a second class and the options as `data-title`, `data-icon`, `data-action-label`, `data-action-copy` and `data-action-href`. An aside with `data-action-copy` but no `data-action-label` showed the variant's own button, which copied the visible text.
 
-**Follows:** asides look like the docs' callouts, in light and dark themes. Content inside a `Callout` is Markdown. `class="aside"` has no styles any more. A `data-action-copy` without a label became `action={{ label: 'Copy prompt', copy: '…' }}`, so the button copies the text the author wrote for it. Callout actions are not told apart in analytics. A title is shown in the text's weight, as in the docs, where the Gatsby site set it bold; `**…**` in the title makes it bold. A title takes inline Markdown, not HTML.
+**Follows:** asides look like the docs' callouts, in light and dark themes. Content inside a `Callout` is Markdown. `class="aside"` has no styles any more. A `data-action-copy` without a label became `action={{ label: 'Copy prompt', copy: '…' }}`, so the button copies the text the author wrote for it. Callout actions are not told apart in analytics. A title is shown in the text's weight, as in the docs, where the Gatsby site set it bold; `**…**` in the title makes it bold. A title takes inline Markdown, not HTML. An action's `href` must be an `http:`, `https:` or `mailto:` URL or a path; any other scheme fails the build.
 
 ### 8. Videos with a fixed width are a maximum width
 
@@ -186,7 +186,7 @@ Until this app, storybook.js.org/tutorials was a Gatsby site in [`chromaui/learn
 
 ### 22. Every page is also served as Markdown
 
-**Now:** each chapter and guide page has a Markdown twin at its URL with `.md` in place of the trailing slash, each translation of a guide is served as one Markdown document at `/tutorials/<guide>/<framework>/<language>.md`, and `/tutorials/llms.txt` lists them all. A page's own URL answers with its Markdown when the request accepts `text/markdown` and not `text/html`, and each page links its twin with `<link rel="alternate" type="text/markdown">`. Chapter pages have a "Copy markdown" button under the title. The README's "Markdown for agents" section describes the URLs and what each document contains.
+**Now:** each chapter and guide page has a Markdown twin at its URL with `.md` in place of the trailing slash, each translation of a guide is served as one Markdown document at `/tutorials/<guide>/<framework>/<language>.md`, and `/tutorials/llms.txt` lists each guide's overview, its whole guide in every translation, and its chapters in React and English, or in its first translation where it has no React English chapters. A page's own URL answers with its Markdown when the request accepts `text/markdown` and not `text/html`, and each page links its twin with `<link rel="alternate" type="text/markdown">`. Chapter pages have a "Copy markdown" button under the title. The README's "Markdown for agents" section describes the URLs and what each document contains.
 
 **Gatsby site:** served HTML only.
 
