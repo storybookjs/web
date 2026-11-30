@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import type { Root, RootContent } from 'mdast';
 import { serialize } from 'next-mdx-remote/serialize';
 import { visit } from 'unist-util-visit';
-import { MDXRemoteOptions } from '@repo/ui';
+import { MDXRemoteOptionsWithDiffCopy } from '@repo/ui';
 import { beforeAll, expect, onTestFinished, test, vi } from 'vitest';
 import { getChapters, getGuides, loadContent } from './lib/content';
 import { isTranslationUpToDate } from './lib/content/translation-status';
@@ -54,9 +54,9 @@ async function parse(body: string): Promise<Root> {
   };
   await serialize(body, {
     mdxOptions: {
-      ...MDXRemoteOptions?.mdxOptions,
+      ...MDXRemoteOptionsWithDiffCopy?.mdxOptions,
       remarkPlugins: [
-        ...(MDXRemoteOptions?.mdxOptions?.remarkPlugins ?? []),
+        ...(MDXRemoteOptionsWithDiffCopy?.mdxOptions?.remarkPlugins ?? []),
         keepTree,
       ],
       rehypePlugins: [],

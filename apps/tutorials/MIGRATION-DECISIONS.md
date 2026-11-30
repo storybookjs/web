@@ -6,11 +6,11 @@ Until this app, storybook.js.org/tutorials was a Gatsby site in [`chromaui/learn
 
 ### 1. Copying a `diff` block copies the resulting file
 
-**Now:** the copy button of a `diff` block copies the file as it is after the step: lines starting with `-` are left out, and the leading `+` is removed from added lines. This happens in `@repo/ui` (`packages/ui/src/mdx/copy-text.ts`, applied by `MDXRemoteOptions`), so `diff` blocks in the docs copy the same way.
+**Now:** in the tutorials, the copy button of a `diff` block copies the file as it is after the step: lines starting with `-` are left out, and the leading `+` is removed from added lines. The transform is in `@repo/ui` (`packages/ui/src/mdx/copy-text.ts`), applied by `MDXRemoteOptionsWithDiffCopy`, which this app compiles with. Other apps can use it through `@repo/ui`, but the docs do not: they compile with `MDXRemoteOptions`, and their `diff` blocks copy as written, `+` and `-` included.
 
 **Gatsby site:** the same behaviour, from the `gatsby-remark-code-buttons-with-diff-support` plugin.
 
-**Follows:** readers keep getting a file they can paste. Any line of a `diff` block that starts with `-` is dropped from the copied text, so unchanged lines must not start with `-` or `+`, in the docs too.
+**Follows:** readers keep getting a file they can paste. Any line of a tutorial's `diff` block that starts with `-` is dropped from the copied text, so unchanged lines must not start with `-` or `+`.
 
 ### 2. Every code block has a copy button
 

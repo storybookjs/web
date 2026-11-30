@@ -14,4 +14,5 @@ test('diff: handles CRLF line endings', () => {
 });
 test('no language behaves like non-diff', () => {
   expect(getCopyText('-x', undefined)).toBe('-x');
+  expect(getCopyText('-x', null)).toBe('-x');
 });

@@ -213,8 +213,10 @@ overrides below.
 20 lines, about a fifth of them marked; 54 blocks contain removed lines). A reader copies them
 to get the file as it should be after the step. The text a `diff` block copies therefore omits
 lines starting with `-` and drops the leading `+` from added lines, as the Gatsby plugin did.
-This is implemented where `MDXRemoteOptions` captures a block's raw text in `@repo/ui`, so the
-docs get the same behaviour.
+This is implemented in `@repo/ui`, where the MDX options capture a block's raw text, and is
+opt-in: the tutorials compile with `MDXRemoteOptionsWithDiffCopy`, while `MDXRemoteOptions`,
+which the docs use, copies every block as written. The docs' `diff` blocks do not follow the
+whole-file convention, so they keep copying verbatim, `+` and `-` included.
 
 **Snippet groups.** The remark plugin replaces a run of adjacent fences that carry
 `packageManager="…"` meta with one `CodeSnippets` element. The app's server-side wrapper
@@ -389,8 +391,8 @@ the Gatsby repository's README.
 `apps/tutorials/MIGRATION-DECISIONS.md` lists what behaves differently from the Gatsby site.
 Each entry states the behaviour now, what it was, and what follows from it. Entries:
 
-1. Copying a `diff` block yields the resulting file. Kept from the Gatsby site; now part of the
-   shared code block, so the docs do it too.
+1. Copying a `diff` block yields the resulting file. Kept from the Gatsby site; it applies in the
+   tutorials. It is available to other apps through `@repo/ui`, but the docs do not use it.
 2. Every code block has a copy button; `clipboard=false` no longer exists.
 3. Code titles use `title="…"` fence meta.
 4. Tabbed snippets are the docs' `CodeSnippets`. The package-manager choice is shared with the

@@ -247,6 +247,8 @@ const config: StorybookConfig = {
 
 This copies `  stories: ['../src/components/**/*.stories.@(ts|tsx)'],` with its two spaces of indentation. A line written `+ import '../src/index.css';` copies with a leading space. Do not start an unchanged line with `-` or `+`.
 
+This copy behaviour applies in the tutorials: the app compiles MDX with `MDXRemoteOptionsWithDiffCopy` from `@repo/ui`. Other apps can use it through `@repo/ui`, but the docs do not; their `diff` blocks copy as written, `+` and `-` included.
+
 The same command for several package managers goes in adjacent fences with `packageManager="…"`. They are shown as one snippet with a package-manager menu, as in the docs; the reader's choice applies to every such snippet on this site and in the docs. The value must be quoted and be one of `npm`, `npx`, `yarn` or `pnpm`; any other value fails the build. Blank lines between the fences are fine; any other content between them starts a new snippet.
 
 ````md

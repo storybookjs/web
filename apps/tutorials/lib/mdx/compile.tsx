@@ -1,7 +1,11 @@
 import type { MDXComponents } from 'mdx/types';
 import { compileMDX } from 'next-mdx-remote/rsc';
 import type { ReactElement } from 'react';
-import { mdxComponents, MDXRemoteOptions, NewsletterForm } from '@repo/ui';
+import {
+  mdxComponents,
+  MDXRemoteOptionsWithDiffCopy,
+  NewsletterForm,
+} from '@repo/ui';
 import { A } from '../../components/mdx/a';
 import { Badge, Badges } from '../../components/mdx/badges';
 import { CodeSnippets } from '../../components/mdx/code-snippets';
@@ -13,12 +17,12 @@ import { remarkRawElements } from './remark-raw-elements';
 import { remarkSnippetGroups } from './remark-snippet-groups';
 
 const options = {
-  ...MDXRemoteOptions,
+  ...MDXRemoteOptionsWithDiffCopy,
   parseFrontmatter: false,
   mdxOptions: {
-    ...MDXRemoteOptions?.mdxOptions,
+    ...MDXRemoteOptionsWithDiffCopy?.mdxOptions,
     remarkPlugins: [
-      ...(MDXRemoteOptions?.mdxOptions?.remarkPlugins ?? []),
+      ...(MDXRemoteOptionsWithDiffCopy?.mdxOptions?.remarkPlugins ?? []),
       remarkSnippetGroups,
       remarkBasePath,
       remarkRawElements,
@@ -45,7 +49,8 @@ export const tutorialMdxComponents: MDXComponents = {
 
 /**
  * Compiles the MDX body of a guide or chapter, with the docs' code
- * highlighting and the tutorials' element overrides.
+ * highlighting and the tutorials' element overrides. A `diff` block copies
+ * as the file it results in.
  *
  * @param source - MDX without frontmatter
  */
