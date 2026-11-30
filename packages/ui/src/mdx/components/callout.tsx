@@ -5,7 +5,7 @@ import { CheckIcon, CopyIcon, WandIcon } from '@storybook/icons';
 import copyToClipboard from 'copy-to-clipboard';
 import { type FC, type ReactNode, useEffect, useRef, useState } from 'react';
 import snarkdown from 'snarkdown';
-import { Button } from '../../button';
+import { Button, buttonVariants } from '../../button';
 import { cn } from '../../cn';
 
 export type ActionIconName = 'copy' | 'check';
@@ -94,31 +94,10 @@ const ActionButton: FC<{ action: CalloutAction }> = ({ action }) => {
     flashSuccess();
   };
 
-  // Both labels share one grid cell, the inactive one hidden, so the button
-  // is always as wide as the longer label and does not resize when they swap.
-  // They align to the start so the shorter one stays next to the icon.
-  const buttonLabel = resolvedLabelOnSuccess ? (
-    <span className="ui-inline-grid ui-text-start">
-      <span
-        className={cn(
-          'ui-col-start-1 ui-row-start-1',
-          showSuccess && 'ui-invisible',
-        )}
-      >
-        {action.label}
-      </span>
-      <span
-        className={cn(
-          'ui-col-start-1 ui-row-start-1',
-          !showSuccess && 'ui-invisible',
-        )}
-      >
-        {resolvedLabelOnSuccess}
-      </span>
-    </span>
-  ) : (
-    action.label
-  );
+  const buttonLabel =
+    showSuccess && resolvedLabelOnSuccess
+      ? resolvedLabelOnSuccess
+      : action.label;
   const buttonIconName =
     showSuccess && resolvedIconOnSuccess ? resolvedIconOnSuccess : resolvedIcon;
   const buttonIcon = buttonIconName ? ACTION_ICONS[buttonIconName] : null;
@@ -140,17 +119,42 @@ const ActionButton: FC<{ action: CalloutAction }> = ({ action }) => {
     );
   }
 
-  return (
+  const button = (
     <Button
       variant="ghost"
       size="md"
-      className="dark:ui-text-blue-400"
+      className="ui-col-start-1 ui-row-start-1 dark:ui-text-blue-400"
       onClick={handleClick}
       type="button"
     >
       {buttonIcon}
       {buttonLabel}
     </Button>
+  );
+
+  if (!resolvedLabelOnSuccess) return button;
+
+  // The button shares a grid cell with a hidden copy of itself in its other
+  // state, so the cell keeps the width of the wider state and the callout's
+  // text does not move when the label changes. The button fits its current
+  // label and stays at the start of the cell.
+  const otherIconName = showSuccess
+    ? resolvedIcon
+    : (resolvedIconOnSuccess ?? resolvedIcon);
+  return (
+    <div className="ui-grid ui-justify-items-start">
+      {button}
+      <span
+        aria-hidden
+        className={cn(
+          buttonVariants({ variant: 'ghost', size: 'md' }),
+          'ui-invisible ui-col-start-1 ui-row-start-1',
+        )}
+      >
+        {otherIconName ? ACTION_ICONS[otherIconName] : null}
+        {showSuccess ? action.label : resolvedLabelOnSuccess}
+      </span>
+    </div>
   );
 };
 
@@ -170,7 +174,7 @@ export const Callout: FC<CalloutProps> = ({
   action,
 }) => {
   const appliedIcon = icon ?? VARIANT_DEFAULT_ICON[variant];
-  const actionKey = action ? action.copy ?? action.href : undefined;
+  const actionKey = action ? (action.copy ?? action.href) : undefined;
 
   return (
     <div
