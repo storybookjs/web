@@ -9,6 +9,7 @@ import { Img } from '../../components/mdx/img';
 import { Todo } from '../../components/mdx/todo';
 import { Video } from '../../components/mdx/video';
 import { remarkBasePath } from './remark-base-path';
+import { remarkRawElements } from './remark-raw-elements';
 import { remarkSnippetGroups } from './remark-snippet-groups';
 
 const options = {
@@ -20,11 +21,16 @@ const options = {
       ...(MDXRemoteOptions?.mdxOptions?.remarkPlugins ?? []),
       remarkSnippetGroups,
       remarkBasePath,
+      remarkRawElements,
     ],
   },
 };
 
-const components: MDXComponents = {
+/**
+ * The components tutorial MDX renders with: the docs' elements, the
+ * tutorials' overrides, and every component content may use by name.
+ */
+export const tutorialMdxComponents: MDXComponents = {
   ...(mdxComponents as MDXComponents),
   a: A,
   img: Img,
@@ -46,6 +52,10 @@ const components: MDXComponents = {
 export async function compileTutorialMdx(
   source: string,
 ): Promise<ReactElement> {
-  const { content } = await compileMDX({ source, options, components });
+  const { content } = await compileMDX({
+    source,
+    options,
+    components: tutorialMdxComponents,
+  });
   return content;
 }

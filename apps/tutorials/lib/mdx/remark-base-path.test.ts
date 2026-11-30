@@ -38,25 +38,22 @@ test('serves a raw img under the base path', () => {
   expect(attribute(img, 'alt')).toBe('B');
 });
 
-test('a raw link to a page gets the base path and its trailing slash', () => {
-  const [link] = run(jsx('a', { href: '/guide/react/en/chapter#x' }));
-  expect(attribute(link, 'href')).toBe('/tutorials/guide/react/en/chapter/#x');
+test('raw links are left to the link override', () => {
+  const [page, file] = run(
+    jsx('a', { href: '/guide/react/en/chapter#x' }),
+    jsx('a', { href: '/guide/cover.png' }),
+  );
+  expect(attribute(page, 'href')).toBe('/guide/react/en/chapter#x');
+  expect(attribute(file, 'href')).toBe('/guide/cover.png');
 });
 
-test('a raw link to a file gets the base path', () => {
-  const [link] = run(jsx('a', { href: '/guide/cover.png' }));
-  expect(attribute(link, 'href')).toBe('/tutorials/guide/cover.png');
-});
-
-test('external links, hashes and prefixed paths are unchanged', () => {
-  const [external, hash, img] = run(
-    jsx('a', { href: 'https://example.com' }),
-    jsx('a', { href: '#top' }),
+test('remote and prefixed sources are unchanged', () => {
+  const [remote, prefixed] = run(
+    jsx('img', { src: 'https://example.com/a.png' }),
     jsx('img', { src: '/tutorials/a.png' }),
   );
-  expect(attribute(external, 'href')).toBe('https://example.com');
-  expect(attribute(hash, 'href')).toBe('#top');
-  expect(attribute(img, 'src')).toBe('/tutorials/a.png');
+  expect(attribute(remote, 'src')).toBe('https://example.com/a.png');
+  expect(attribute(prefixed, 'src')).toBe('/tutorials/a.png');
 });
 
 test('a raw video and its source are both served under the base path', () => {

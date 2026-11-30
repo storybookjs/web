@@ -2,6 +2,7 @@ import path from 'node:path';
 import Link from 'next/link';
 import {
   type ComponentProps,
+  Fragment,
   isValidElement,
   type ReactElement,
   type ReactNode,
@@ -51,6 +52,10 @@ const textOf = (node: ReactNode): string => {
 
 const ofType = (elements: ReactElement<ElementProps>[], type: unknown) =>
   elements.filter((element) => element.type === type);
+
+/** The element types, without the fragment MDX wraps several elements in */
+const typesOf = (elements: ReactElement<ElementProps>[]) =>
+  elements.map((element) => element.type).filter((type) => type !== Fragment);
 
 const fixture = `
 \`\`\`js title="src/Task.js"
@@ -255,22 +260,121 @@ test('a video keeps its width or its controls', async () => {
   );
 });
 
-test('raw img and a elements compile with base-path URLs', async () => {
-  const elements = await elementsOf(`
-<img style={{ maxWidth: '400px' }} src="/ui-testing-handbook/component-testing.gif" alt="Hierarchy" />
-
-Read <a href="/intro-to-storybook/react/en/get-started#setup">the setup</a> or <a href="https://storybook.js.org/docs">the docs</a>.
-`);
+test('a raw img compiles with a base-path URL', async () => {
+  const elements = await elementsOf(
+    `<img style={{ maxWidth: '400px' }} src="/ui-testing-handbook/component-testing.gif" alt="Hierarchy" />`,
+  );
   const [img] = ofType(elements, 'img');
   expect(img.props).toEqual({
     style: { maxWidth: '400px' },
     src: '/tutorials/ui-testing-handbook/component-testing.gif',
     alt: 'Hierarchy',
   });
-  expect(ofType(elements, 'a').map((link) => link.props.href)).toEqual([
-    '/tutorials/intro-to-storybook/react/en/get-started/#setup',
-    'https://storybook.js.org/docs',
+});
+
+test('raw links compile to the link override, with one base path', async () => {
+  const elements = await elementsOf(`
+Read <a href="https://example.com">x</a>, <a href="/guide/react/en/chapter#x">the chapter</a> and <a href="/guide/a.png">the image</a>.
+`);
+  expect(ofType(elements, 'a')).toEqual([]);
+  const links = ofType(elements, A);
+  expect(links.map(textOf)).toEqual(['x', 'the chapter', 'the image']);
+
+  const rendered = links.map(
+    (link): ReactElement<ElementProps> =>
+      A(link.props as ComponentProps<typeof A>),
+  );
+  // next/link adds the base path itself
+  expect(rendered.map((link) => [link.type, link.props.href])).toEqual([
+    [mdxComponents.a, 'https://example.com'],
+    [Link, '/guide/react/en/chapter/#x'],
+    [mdxComponents.a, '/tutorials/guide/a.png'],
   ]);
+});
+
+test('raw elements with a Markdown equivalent compile to its component, with their attributes', async () => {
+  const elements = await elementsOf(`
+<p title="Intro">Some <code className="inline">code</code>.</p>
+
+<h3 className="x">A heading</h3>
+
+<ul className="steps">
+  <li id="first">One</li>
+</ul>
+`);
+  expect(typesOf(elements).filter((type) => typeof type === 'string')).toEqual(
+    [],
+  );
+
+  const [p] = ofType(elements, mdxComponents.p);
+  expect(p.props).toMatchObject({ title: 'Intro' });
+  expect(textOf(p)).toBe('Some code.');
+  const [code] = ofType(elements, mdxComponents.code);
+  expect(code.props).toEqual({ className: 'inline', children: 'code' });
+  const [ul] = ofType(elements, mdxComponents.ul);
+  expect(ul.props).toMatchObject({ className: 'steps' });
+  const [li] = ofType(elements, mdxComponents.li);
+  expect(li.props).toEqual({ id: 'first', children: 'One' });
+
+  // Only Markdown headings get an id; the heading renders without one
+  const [h3] = ofType(elements, mdxComponents.h3);
+  expect(h3.props).toEqual({ className: 'x', children: 'A heading' });
+  const heading = renderToStaticMarkup(h3);
+  expect(heading).toMatch(/^<h3 class="[^"]* x" data-docs-heading="true">/);
+  expect(heading).not.toContain(' id=');
+  expect(heading).toContain('A heading');
+});
+
+test('raw code inside a raw pre stays a plain tag', async () => {
+  const elements = await elementsOf(
+    '<pre><code>npm run storybook</code></pre>',
+  );
+  expect(typesOf(elements)).toEqual(['pre', 'code']);
+});
+
+test('raw img, figure, figcaption, div and video stay plain tags', async () => {
+  const elements = await elementsOf(`
+<figure>
+  <img src="/a.png" alt="A" />
+  <figcaption>A caption</figcaption>
+</figure>
+
+<div dir="ltr">Text</div>
+
+<video src="/v.mp4" />
+`);
+  expect(typesOf(elements)).toEqual([
+    'figure',
+    'img',
+    'figcaption',
+    'div',
+    'video',
+  ]);
+  const [img] = ofType(elements, 'img');
+  expect(img.props.src).toBe('/tutorials/a.png');
+  const [video] = ofType(elements, 'video');
+  expect(video.props.src).toBe('/tutorials/v.mp4');
+});
+
+test('Markdown links, headings and lists are unaffected', async () => {
+  const elements = await elementsOf(`
+## A heading
+
+- [A link](/guide/react/en/chapter)
+`);
+  expect(typesOf(elements)).toEqual([
+    mdxComponents.h2,
+    mdxComponents.ul,
+    mdxComponents.li,
+    A,
+  ]);
+  const [h2] = ofType(elements, mdxComponents.h2);
+  expect(h2.props).toEqual({ id: 'a-heading', children: 'A heading' });
+  const [link] = ofType(elements, A);
+  expect(link.props).toEqual({
+    href: '/guide/react/en/chapter',
+    children: 'A link',
+  });
 });
 
 test('a raw img inside a Badge ends up with one base-path prefix', async () => {

@@ -8,7 +8,7 @@ import { MDXRemoteOptions } from '@repo/ui';
 import { beforeAll, expect, onTestFinished, test, vi } from 'vitest';
 import { getChapters, getGuides, loadContent } from './lib/content';
 import { isTranslationUpToDate } from './lib/content/translation-status';
-import { compileTutorialMdx } from './lib/mdx/compile';
+import { compileTutorialMdx, tutorialMdxComponents } from './lib/mdx/compile';
 import {
   type MdxJsxFlowElement,
   remarkSnippetGroups,
@@ -95,6 +95,13 @@ type JsxElement = Extract<
 const isJsx = (node: { type: string }): node is JsxElement =>
   node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement';
 
+/** The text of a node and its descendants */
+function textOf(node: Root | RootContent): string {
+  if (node.type === 'text') return node.value;
+  if (!('children' in node)) return '';
+  return (node.children as RootContent[]).map(textOf).join('');
+}
+
 /** String attributes of a JSX element, by name */
 function attributesOf(node: JsxElement): Record<string, string> {
   const attributes: Record<string, string> = {};
@@ -148,10 +155,19 @@ function referencesOf(tree: Root): Reference[] {
   return references;
 }
 
-/** The file a root-relative URL with a file extension points to, under `public/` */
-function assetPath(url: string): string | null {
+/**
+ * The file a root-relative URL with a file extension points to, under
+ * `public/`, or null for any other URL. A URL whose escapes do not decode
+ * throws, naming the content file it was found in.
+ */
+function assetPath(url: string, filePath: string): string | null {
   if (!url.startsWith('/') || url.startsWith('//')) return null;
-  const pathname = decodeURI(url.replace(/[?#].*$/, ''));
+  let pathname: string;
+  try {
+    pathname = decodeURI(url.replace(/[?#].*$/, ''));
+  } catch (error) {
+    throw new Error(`${filePath}: malformed URL ${url}`, { cause: error });
+  }
   const lastSegment = pathname.slice(pathname.lastIndexOf('/') + 1);
   return lastSegment.includes('.') ? pathname : null;
 }
@@ -165,7 +181,7 @@ const isPublicFile = (pathname: string): boolean => {
 function missingAssets(of: ContentFile[]): string[] {
   return of.flatMap((file) =>
     referencesOf(treeOf(file)).flatMap(({ url }) => {
-      const pathname = assetPath(url);
+      const pathname = assetPath(url, file.filePath);
       return pathname && !isPublicFile(pathname)
         ? [`${file.filePath}: ${url}`]
         : [];
@@ -215,7 +231,10 @@ test('asset references are found in Markdown, components and raw elements', asyn
 `);
 
   expect(
-    referencesOf(tree).map(({ url, kind }) => [assetPath(url), kind]),
+    referencesOf(tree).map(({ url, kind }) => [
+      assetPath(url, 'fixture.mdx'),
+      kind,
+    ]),
   ).toEqual([
     ['/a/image.png', 'Markdown image'],
     ['/a/recording.mp4', '<Video src>'],
@@ -227,11 +246,17 @@ test('asset references are found in Markdown, components and raw elements', asyn
   ]);
 });
 
+test('a malformed asset URL fails, naming the file and the URL', () => {
+  expect(() => assetPath('/a/%E0%A4%A.png', 'guide/index.mdx')).toThrow(
+    new Error('guide/index.mdx: malformed URL /a/%E0%A4%A.png'),
+  );
+});
+
 test('asset references in published guides resolve to files in public/', () => {
   const kinds = new Set(
     publishedFiles.flatMap((file) =>
       referencesOf(treeOf(file))
-        .filter(({ url }) => assetPath(url))
+        .filter(({ url }) => assetPath(url, file.filePath))
         .map(({ kind }) => kind),
     ),
   );
@@ -393,6 +418,47 @@ test('videos keep their width or their controls', () => {
     'width={520}': 25,
     controls: 7,
   });
+});
+
+test('every component content uses is in the component map', () => {
+  const used = new Set<string>();
+  const unknown = files.flatMap((file) => {
+    const names = new Set<string>();
+    visit(treeOf(file), (node) => {
+      if (isJsx(node) && node.name && /^[A-Z]/.test(node.name)) {
+        names.add(node.name);
+      }
+    });
+    for (const name of names) used.add(name);
+    return [...names]
+      .filter((name) => !Object.hasOwn(tutorialMdxComponents, name))
+      .map((name) => `${file.filePath}: <${name}>`);
+  });
+
+  expect(used.size).toBeGreaterThan(0);
+  expect(unknown).toEqual([]);
+});
+
+test('no guide index contains a raw <h2>', () => {
+  const indexes = files.filter((file) =>
+    guides.some((guide) => guide.filePath === file.filePath),
+  );
+  const found = indexes.flatMap((file) => {
+    const headings: string[] = [];
+    visit(treeOf(file), (node) => {
+      if (isJsx(node) && node.name === 'h2') {
+        headings.push(`${file.filePath}: raw <h2>`);
+      } else if (node.type === 'heading' && node.depth === 2) {
+        headings.push(`${file.filePath}: ${textOf(node)}`);
+      }
+    });
+    return headings;
+  });
+
+  // Each index has one h2, a Markdown heading
+  expect(found).toEqual(
+    indexes.map((file) => `${file.filePath}: What you'll build`),
+  );
 });
 
 test('the AI guide’s get-started chapter has 4 snippet groups of 3', async () => {
