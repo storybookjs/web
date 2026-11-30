@@ -2,11 +2,11 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ChapterNav, LinkCard, SubHeader } from '@repo/ui';
 import { cn } from '@repo/utils';
-import { ChapterLinks } from '../../../../../components/chapter/chapter-links';
-import { EditLink } from '../../../../../components/chapter/edit-link';
-import { FrameworkSelector } from '../../../../../components/chapter/framework-selector';
-import { LanguageSelector } from '../../../../../components/chapter/language-selector';
-import { TranslationNotice } from '../../../../../components/chapter/translation-notice';
+import { ChapterLinks } from '../../../../../../components/chapter/chapter-links';
+import { EditLink } from '../../../../../../components/chapter/edit-link';
+import { FrameworkSelector } from '../../../../../../components/chapter/framework-selector';
+import { LanguageSelector } from '../../../../../../components/chapter/language-selector';
+import { TranslationNotice } from '../../../../../../components/chapter/translation-notice';
 import {
   type ContentIndex,
   getChapter,
@@ -15,17 +15,17 @@ import {
   getNextChapter,
   getTocEntries,
   loadContent,
-} from '../../../../../lib/content';
-import { showDrafts } from '../../../../../lib/content/drafts';
-import { isTranslationUpToDate } from '../../../../../lib/content/translation-status';
-import { getDictionary } from '../../../../../lib/i18n/get-dictionary';
+} from '../../../../../../lib/content';
+import { showDrafts } from '../../../../../../lib/content/drafts';
+import { isTranslationUpToDate } from '../../../../../../lib/content/translation-status';
+import { getDictionary } from '../../../../../../lib/i18n/get-dictionary';
 import {
   getLanguageAttributes,
   isLocale,
-} from '../../../../../lib/i18n/locales';
-import { compileTutorialMdx } from '../../../../../lib/mdx/compile';
-import { chapterMetadata } from '../../../../../lib/metadata';
-import { site } from '../../../../../lib/site';
+} from '../../../../../../lib/i18n/locales';
+import { compileTutorialMdx } from '../../../../../../lib/mdx/compile';
+import { chapterMetadata } from '../../../../../../lib/metadata';
+import { site } from '../../../../../../lib/site';
 
 interface PageProps {
   params: {

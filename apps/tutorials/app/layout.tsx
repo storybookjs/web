@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import { cn, fetchGithubCount } from '@repo/utils';
+import { cn } from '@repo/utils';
 import { Nunito_Sans as nunitoSans } from 'next/font/google';
-import { Header, Footer, Container } from '@repo/ui';
+import { Footer } from '@repo/ui';
 import { GoogleAnalytics } from '@next/third-parties/google';
 import { site } from '../lib/site';
 import { absoluteUrl } from '../lib/base-path';
@@ -45,23 +45,15 @@ export const metadata: Metadata = {
   },
 };
 
-/** The star count shown in the header, or 0 (which hides it) when GitHub can't be reached */
-async function getGithubCount(): Promise<number> {
-  try {
-    const { number } = await fetchGithubCount();
-    return number;
-  } catch {
-    return 0;
-  }
-}
-
-export default async function RootLayout({
+/**
+ * The site header is left to the pages: the `(site)` layout and the 404 page
+ * show the sticky one, and the guide page puts its own on the hero band.
+ */
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const githubCount = await getGithubCount();
-
   return (
     <html lang="en" suppressHydrationWarning>
       <body
@@ -70,14 +62,8 @@ export default async function RootLayout({
           fontSans.variable,
         )}
       >
-        <Header
-          algoliaApiKey={process.env.NEXT_PUBLIC_ALGOLIA_API_KEY!}
-          githubCount={githubCount}
-        />
         <Providers>
-          <SnippetPreferencesProvider>
-            <Container>{children}</Container>
-          </SnippetPreferencesProvider>
+          <SnippetPreferencesProvider>{children}</SnippetPreferencesProvider>
         </Providers>
         <Footer />
       </body>

@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ChapterList, GuideHero, SubHeader } from '@repo/ui';
+import { ChapterList, Container, GuideHero } from '@repo/ui';
+import { BackLink } from '../../components/guide/back-link';
 import { Contributors } from '../../components/guide/contributors';
+import { SiteHeader } from '../../components/site-header';
 import { withBasePath } from '../../lib/base-path';
 import {
   getGuide,
@@ -72,9 +74,7 @@ export default async function Page({ params }: PageProps) {
 
   return (
     <>
-      <SubHeader leftHref="/" leftLabel="Back to tutorials" />
       <GuideHero
-        className="-mx-4 sm:mx-0 sm:rounded-xl"
         ctaHref={entries[0]?.href}
         ctaLabel="Get started"
         description={heroDescription}
@@ -85,8 +85,16 @@ export default async function Page({ params }: PageProps) {
         themeColor={themeColor}
         themeGradientName={themeGradientName}
         title={title}
+        top={
+          <>
+            <SiteHeader variant="home" />
+            <Container>
+              <BackLink />
+            </Container>
+          </>
+        }
       />
-      <div className="grid grid-cols-1 gap-16 py-16 lg:grid-cols-2 lg:gap-20">
+      <Container className="grid grid-cols-1 gap-16 py-16 lg:grid-cols-2 lg:gap-20">
         <section>
           <h2 className="mb-3 text-2xl font-bold">Overview</h2>
           <p className="text-lg leading-8 text-zinc-700 dark:text-slate-300">
@@ -114,7 +122,7 @@ export default async function Page({ params }: PageProps) {
           {body}
           <Contributors authors={authors} contributors={contributors} />
         </div>
-      </div>
+      </Container>
     </>
   );
 }

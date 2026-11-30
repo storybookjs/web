@@ -42,6 +42,10 @@ const languages = [
   lang,
 }));
 
+/** The element carrying the theme background, around the hero's content */
+const themeBand = (element: HTMLElement): HTMLElement =>
+  element.closest<HTMLElement>('[style*="background"]')!;
+
 const meta = preview.meta({
   title: 'Guide/GuideHero',
   component: GuideHero,
@@ -118,9 +122,9 @@ export const SunriseGradient = meta.story({
       { label: 'Chapters', value: 7 },
     ],
   },
-  play: async ({ canvas, canvasElement }) => {
+  play: async ({ canvas }) => {
     await expect(
-      canvasElement.querySelector('section')!.style.background,
+      themeBand(canvas.getByRole('heading', { level: 1 })).style.background,
     ).toContain(
       'linear-gradient(135deg, rgb(234, 88, 12) 0%, rgb(219, 39, 119) 100%)',
     );
@@ -158,9 +162,9 @@ export const AiAuroraGradient = meta.story({
     ...SunriseGradient.input.args,
     themeGradientName: 'aiAurora',
   },
-  play: async ({ canvasElement }) => {
+  play: async ({ canvas }) => {
     await expect(
-      canvasElement.querySelector('section')!.style.background,
+      themeBand(canvas.getByRole('heading', { level: 1 })).style.background,
     ).toContain('radial-gradient');
   },
 });
@@ -207,6 +211,36 @@ export const NoLanguages = meta.story({
     ).not.toBeInTheDocument();
     await expect(canvas.queryByText(/Languages/)).not.toBeInTheDocument();
     await expect(canvas.getAllByRole('link')).toHaveLength(1);
+  },
+});
+
+export const WithTop = meta.story({
+  args: {
+    top: (
+      <header className="ui-border-b ui-border-white/20 ui-px-8 ui-py-4">
+        <a href="/">Back to tutorials</a>
+      </header>
+    ),
+  },
+  play: async ({ canvas }) => {
+    // The top content sits on the themed band, before the hero's content,
+    // and spans the band's full width.
+    const band = themeBand(canvas.getByRole('heading', { level: 1 }));
+    await expect(band.style.background).toContain('rgb(111, 44, 172)');
+    // A site header there is still the page's banner landmark, which a
+    // header inside sectioning content would not be.
+    const top = canvas.getByRole('banner');
+    await expect(band).toContainElement(top);
+    await expect(top.closest('article, aside, main, nav, section')).toBeNull();
+    await expect(top.getBoundingClientRect().width).toBe(
+      band.getBoundingClientRect().width,
+    );
+    await expect(
+      top.compareDocumentPosition(canvas.getByRole('heading', { level: 1 })),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    await expect(
+      canvas.getByRole('link', { name: 'Back to tutorials' }),
+    ).toBeVisible();
   },
 });
 

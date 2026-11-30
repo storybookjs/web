@@ -22,6 +22,11 @@ export interface GuideHeroProps {
    */
   languages: { name: string; href: string; lang?: string }[];
   stats: { label: string; value: string | number }[];
+  /**
+   * Content on the band above the hero's content, such as a site header.
+   * It spans the band's full width, so it aligns its own content.
+   */
+  top?: ReactNode;
   className?: string;
 }
 
@@ -36,6 +41,7 @@ export function GuideHero({
   themeGradientName,
   languages,
   stats,
+  top,
   className,
 }: GuideHeroProps): ReactNode {
   const languagesLabelId = useId();
@@ -44,12 +50,14 @@ export function GuideHero({
   const inlineStats = stats.length === 1;
 
   return (
-    <section
+    // Not a <section>: a site header in `top` stays the page's banner landmark
+    <div
       className={cn('ui-text-white', className)}
       style={{
         background: getThemeBackground({ themeColor, themeGradientName }),
       }}
     >
+      {top}
       <Container className="ui-flex ui-flex-col-reverse ui-items-center ui-gap-8 ui-py-12 md:ui-py-16 lg:ui-flex-row lg:ui-gap-16 lg:ui-py-24">
         <div className="ui-flex ui-min-w-0 ui-flex-col ui-items-center ui-text-center lg:ui-flex-[0_1_55%] lg:ui-items-start lg:ui-text-left">
           <h1 className="ui-text-4xl ui-font-bold md:ui-text-[56px]/[70px]">
@@ -141,6 +149,6 @@ export function GuideHero({
           </div>
         ) : null}
       </Container>
-    </section>
+    </div>
   );
 }
