@@ -361,3 +361,44 @@ Write a block element either with its opening and closing tags on lines of their
 Raw `a`, `p`, `h1` to `h5`, `ul`, `ol`, `li`, `code`, `hr` and table elements are rendered by the same components as their Markdown equivalents, so they look the same; a raw link to a tutorial page behaves like a Markdown one. The components for `p`, `ul`, `ol`, `li`, `hr` and table elements render only their content, so the content tests reject attributes on those elements. Other elements (`img`, `video`, `source`, `figure`, `figcaption`, `div`, `details` and so on) are rendered as written. On raw `img`, `source` and `video` elements, root-relative `src` and `poster` values are served under the base path; on other elements they are left as written. A raw `img` directly in a chapter is centred with space around it, and one with an inline `max-width` shrinks on narrow screens. Prefer Markdown and the components above wherever they will do.
 
 In right-to-left chapters, wrap left-to-right passages such as English terminal output in `<div dir="ltr">`. Code blocks are always left to right.
+
+## Markdown for agents
+
+Every tutorial page is also served as Markdown, for agents and other tools that read text rather than HTML. All URLs are under `https://storybook.js.org/tutorials`:
+
+| Markdown                                | URL                                            | Page it mirrors  |
+| --------------------------------------- | ---------------------------------------------- | ---------------- |
+| Chapter                                 | `/<guide>/<framework>/<language>/<chapter>.md` | the chapter page |
+| Guide overview                          | `/<guide>.md`                                  | the guide page   |
+| Whole guide, one framework and language | `/<guide>/<framework>/<language>.md`           | none             |
+| Index                                   | `/llms.txt`                                    | the index page   |
+
+A page's own URL answers with the same Markdown when the request's `Accept` header contains `text/markdown` and not `text/html`, the rule the docs follow; the index page answers such a request with `llms.txt`. Each chapter, guide and index page links its Markdown with `<link rel="alternate" type="text/markdown">`. Markdown is served as `text/markdown; charset=utf-8` and `llms.txt` as `text/plain; charset=utf-8`; chapter and whole-guide responses carry `Content-Language` with the chapter's language. Draft guides follow the same rule as their pages: their Markdown is not served in production, and `llms.txt` does not list them there. The sitemap lists only HTML pages.
+
+Each chapter page has a "Copy markdown" button under its title, which copies the chapter's Markdown.
+
+### The whole-guide URL
+
+To point an agent at a whole guide, for example from a prompt in a chapter, cite its whole-guide URL:
+
+```
+https://storybook.js.org/tutorials/<guide>/<framework>/<language>.md
+```
+
+For example, `https://storybook.js.org/tutorials/intro-to-storybook/react/en.md` is every chapter of the React tutorial in English, in one document. The URL follows from the content's directories (`content/<guide>/<framework>/<language>/`), so it exists for every framework and language a guide has chapters in, and stays the same as chapters are added or renamed.
+
+### What each document contains
+
+- **Chapter:** the title as a `#` heading and the description, then a quoted line naming the guide, framework and language, with links to the chapter's page and to the whole guide's Markdown. Then the chapter's text, and a link to the next chapter's Markdown when there is one.
+- **Guide overview:** the title, the hero description, the overview, the guide page's text, the table of contents (chapter titles linking their Markdown, with descriptions) in React and English where the guide has them, else in its first translation, and a list of translations, each linking its whole-guide Markdown.
+- **Whole guide:** the title, a quoted line naming the framework and language with links to the guide's page and its overview's Markdown, and the overview. Then every chapter of that translation in table-of-contents order, each under a `##` heading with its title and its description; the chapters' own headings move down one level.
+- **`llms.txt`:** the site's title and description, then for each guide its overview's Markdown, its whole-guide Markdown in every translation, and its chapters' Markdown in React and English where the guide has them.
+
+Chapter and guide text is converted from the MDX:
+
+- Markdown stays as written. Code fences keep their language and info string (`title="…"`, `packageManager="…"`), so every package-manager variant of a snippet is there, labelled.
+- A `Callout` becomes a blockquote of its content, with its `title` as a bold first line. Its `action`, and the text a "Copy prompt" button copies, are left out.
+- `Badges` becomes a line of the badges' text, separated by commas.
+- Raw HTML with a Markdown equivalent becomes that Markdown (`p`, `a`, `img`, headings, lists, `code`, `pre`, `strong`/`b`, `em`/`i`, `br`, `hr`, tables). Other elements, such as `div`, `span`, `figure`, `details` and `summary`, are replaced by their content, and a `figcaption` becomes a paragraph.
+- Left out: `Video`, `NewsletterForm`, `Todo`, `iframe`, `video` and comments. No JSX remains outside code.
+- Links and images are absolute URLs on `https://storybook.js.org`, wherever the site is built. Links to tutorial pages point at their Markdown, keeping any hash.

@@ -184,6 +184,14 @@ Until this app, storybook.js.org/tutorials was a Gatsby site in [`chromaui/learn
 
 **Follows:** deploy previews and branch deploys report page views to both services, as production does, and the tutorials' page views are recorded in the main site's Google Analytics property. `GOOGLE_TAG_TRACKING_ID` is no longer read. Leaving previews out would mean checking `CONTEXT`, as draft guides do.
 
+### 22. Every page is also served as Markdown
+
+**Now:** each chapter and guide page has a Markdown twin at its URL with `.md` in place of the trailing slash, each translation of a guide is served as one Markdown document at `/tutorials/<guide>/<framework>/<language>.md`, and `/tutorials/llms.txt` lists them all. A page's own URL answers with its Markdown when the request accepts `text/markdown` and not `text/html`, and each page links its twin with `<link rel="alternate" type="text/markdown">`. Chapter pages have a "Copy markdown" button under the title. The README's "Markdown for agents" section describes the URLs and what each document contains.
+
+**Gatsby site:** served HTML only.
+
+**Follows:** agents can read a chapter, or a whole guide in one request, without parsing the page, and content can point an agent at a guide's whole-guide URL. The Markdown is built from the same MDX as the pages, so a new component or raw HTML element needs a rule in `lib/markdown/convert.ts` if it should become something other than its content; the URLs, like the pages', must not change once published.
+
 ## Follow-ups
 
 1. **Issue tracker and translation thread.** The `contribute` chapters send readers to the issue tracker of `chromaui/learnstorybook.com` and to its issue #3, where translations are coordinated. Moving tutorial issues and that thread to a new home, and then updating the 56 links in those chapters, is still to do.

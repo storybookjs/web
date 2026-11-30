@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { ChapterNav, LinkCard, SubHeader } from '@repo/ui';
 import { cn } from '@repo/utils';
 import { ChapterLinks } from '../../../../../../components/chapter/chapter-links';
+import { CopyMarkdownButton } from '../../../../../../components/chapter/copy-markdown-button';
 import { EditLink } from '../../../../../../components/chapter/edit-link';
 import { FrameworkSelector } from '../../../../../../components/chapter/framework-selector';
 import { LanguageSelector } from '../../../../../../components/chapter/language-selector';
@@ -129,15 +130,22 @@ export default async function Page({ params }: PageProps) {
         />
         <article className="mx-auto w-full min-w-0 max-w-[720px] flex-1">
           {/*
-            The chapter's own text carries its language. The cards and the
-            edit link after it are labelled with dictionary strings, which
-            fall back to English; the next-chapter card marks only its
-            title and description with the chapter's language.
+            The chapter's own text carries its language. The copy button,
+            the cards and the edit link are labelled in English or with
+            dictionary strings, which fall back to English; the
+            next-chapter card marks only its title and description with
+            the chapter's language.
           */}
+          <h1
+            className="mb-4 text-4xl font-bold text-black dark:text-white"
+            {...getLanguageAttributes(language)}
+          >
+            {title}
+          </h1>
+          <div className="mb-6">
+            <CopyMarkdownButton href={chapter.href} />
+          </div>
           <div {...getLanguageAttributes(language)}>
-            <h1 className="mb-4 text-4xl font-bold text-black dark:text-white">
-              {title}
-            </h1>
             <p className="mb-10 text-xl leading-8 text-zinc-600 dark:text-slate-400">
               {description}
             </p>
