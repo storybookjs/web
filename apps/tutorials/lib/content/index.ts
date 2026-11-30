@@ -9,6 +9,7 @@ import {
   type GuideFrontmatter,
   guideFrontmatterSchema,
 } from './schema';
+import { type ContentWatch, watchContent } from './watch';
 
 export type { ChapterFrontmatter, GuideFrontmatter } from './schema';
 
@@ -54,25 +55,48 @@ const defaultFramework = 'react';
 /** Frameworks by popularity; any others follow alphabetically */
 const frameworkOrder = ['react', 'react-native', 'vue', 'angular', 'svelte'];
 
-const cache = new Map<string, ContentIndex>();
+/** The content tree the app serves */
+export function contentRoot(): string {
+  return path.join(process.cwd(), 'content');
+}
+
+interface CachedContent {
+  index: ContentIndex;
+  /** The watch and version the tree was read at, in development */
+  watch?: ContentWatch;
+  version?: number;
+}
+
+const cache = new Map<string, CachedContent>();
 
 /**
  * Reads and validates the content tree: `<guide>/index.mdx` for each guide and
  * `<guide>/<framework>/<language>/<chapter>.mdx` for each chapter. Throws,
  * naming the file, on invalid frontmatter or an unexpected file or directory.
- * The tree is read once per root.
  *
- * @param rootDir - Defaults to `content` in the working directory
+ * The tree is read once per root. In development it is read again after any
+ * file under the root changes, so edits show on the next render.
+ *
+ * @param rootDir - Defaults to {@link contentRoot}
  */
-export function loadContent(
-  rootDir = path.join(process.cwd(), 'content'),
-): ContentIndex {
+export function loadContent(rootDir = contentRoot()): ContentIndex {
   const root = path.resolve(rootDir);
-  let index = cache.get(root);
-  if (!index) {
-    index = readContent(root);
-    cache.set(root, index);
+  const cached = cache.get(root);
+
+  if (process.env.NODE_ENV !== 'development') {
+    if (cached) return cached.index;
+    const index = readContent(root);
+    cache.set(root, { index });
+    return index;
   }
+
+  const watch = watchContent(root);
+  if (watch && cached?.watch === watch && cached.version === watch.version) {
+    return cached.index;
+  }
+  const version = watch?.version;
+  const index = readContent(root);
+  cache.set(root, { index, watch, version });
   return index;
 }
 

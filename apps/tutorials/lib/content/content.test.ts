@@ -1,5 +1,8 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { showDrafts } from './drafts';
 import { isTranslationUpToDate } from './translation-status';
 import {
@@ -172,6 +175,41 @@ test('frontmatter, body and file path are read from the file', () => {
 
 test('content is read once per root', () => {
   expect(loadContent(root)).toBe(index);
+});
+
+test('in development, content is read again after a file under the root changes', async () => {
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'tutorials-content-'));
+  fs.cpSync(root, copy, { recursive: true });
+  const ref: ChapterRef = {
+    guide: 'alpha',
+    framework: 'react',
+    language: 'en',
+    chapter: 'one',
+  };
+  vi.stubEnv('NODE_ENV', 'development');
+  try {
+    const first = loadContent(copy);
+    expect(loadContent(copy)).toBe(first);
+
+    const file = path.join(copy, 'alpha', 'react', 'en', 'one.mdx');
+    fs.writeFileSync(
+      file,
+      fs
+        .readFileSync(file, 'utf8')
+        .replace("title: 'One'", "title: 'One, edited'"),
+    );
+
+    await vi.waitFor(
+      () => {
+        expect(getChapter(loadContent(copy), ref)?.frontmatter.title).toBe(
+          'One, edited',
+        );
+      },
+      { timeout: 2000 },
+    );
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });
 
 test('translation status', () => {
