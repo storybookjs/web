@@ -18,13 +18,13 @@ test('an existing file renders LocalImage with its path', () => {
 
 test('a missing file renders a plain img in its place', () => {
   const element = Img({
-    src: '/ai-ready-ds-guide/droppy.png',
-    alt: 'Droppy DS',
+    src: '/missing/never-added.png',
+    alt: 'Not added yet',
   }) as Element;
 
   expect(element.type).toBe('img');
-  expect(element.props.src).toBe('/tutorials/ai-ready-ds-guide/droppy.png');
-  expect(element.props.alt).toBe('Droppy DS');
+  expect(element.props.src).toBe('/tutorials/missing/never-added.png');
+  expect(element.props.alt).toBe('Not added yet');
 });
 
 test('remote images are unchanged', () => {
