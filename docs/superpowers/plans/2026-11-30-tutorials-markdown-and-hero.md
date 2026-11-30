@@ -32,7 +32,7 @@
 
 ## Before you start
 
-- Read `.superpowers/sdd/2026-11-29-tutorials-app/conventions.md` (repository, Storybook MCP, ports, commits).
+- Read `/home/user/web/.superpowers/sdd/2026-11-30-tutorials-markdown-and-hero/conventions.md` (repository, Storybook MCP, ports, commits).
 - The source checkout `/home/user/chromaui/learnstorybook.com` is at `272c50c` (`SRC/` below). The converter and the differential check are in `/tmp/claude-0/-home-user-web/7fb5ce08-8d3c-5caf-9b2d-764c026a74ab/scratchpad/content-migration/` (`node convert.mjs`, `npx tsx check.mjs`); they are not committed.
 
 ## File Structure
