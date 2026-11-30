@@ -15,6 +15,17 @@ test('hash and query stay after .md', () => {
   expect(markdownHref('/#top')).toBe('/llms.txt#top');
 });
 
+test('hashes, protocol-relative and absolute URLs are returned unchanged', () => {
+  for (const href of [
+    '#setup',
+    '//cdn.example.com/a/',
+    'https://example.com/a/',
+  ]) {
+    expect(markdownHref(href)).toBe(href);
+    expect(markdownUrl(href)).toBe(href);
+  }
+});
+
 test('a whole guide has one Markdown file per framework and language', () => {
   expect(wholeGuideHref('a', 'react', 'en')).toBe('/a/react/en.md');
 });

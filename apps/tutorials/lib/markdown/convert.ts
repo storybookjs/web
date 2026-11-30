@@ -17,6 +17,7 @@ import { unified } from 'unified';
 import { visit } from 'unist-util-visit';
 import { absoluteUrl } from '../base-path';
 import { resolveHref } from '../mdx/resolve-href';
+import { site } from '../site';
 import { markdownUrl } from './urls';
 
 export interface ConvertOptions {
@@ -47,7 +48,8 @@ const ampersand = {
 const serializer = unified()
   .use(remarkStringify, {
     bullet: '-',
-    emphasis: '_',
+    // `_` cannot open or close emphasis inside a word, as CJK text has it
+    emphasis: '*',
     fence: '`',
     fences: true,
     rule: '-',
@@ -488,12 +490,27 @@ function attribute(node: JsxElement, name: string): string | undefined {
   return undefined;
 }
 
+const escapeRegExp = (value: string): string =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** The tutorials' own absolute URLs, over HTTP or HTTPS, with or without `www.` */
+const tutorialsUrl = new RegExp(
+  `^https?://(?:www\\.)?${escapeRegExp(new URL(site.origin).host)}${escapeRegExp(site.basePath)}(?=[/?#]|$)`,
+  'i',
+);
+
 /**
  * A link's URL for a reader of the Markdown: a tutorial page's Markdown, or
- * any other root-relative URL as an absolute one
+ * any other root-relative URL as an absolute one. A link to the tutorials
+ * written as an absolute URL is read as the path after the base path.
  */
 function linkUrl(url: string): string {
-  const { href, internal } = resolveHref(url);
+  const prefix = tutorialsUrl.exec(url)?.[0];
+  const path =
+    prefix === undefined
+      ? url
+      : `/${url.slice(prefix.length).replace(/^\//, '')}`;
+  const { href, internal } = resolveHref(path);
   return internal ? markdownUrl(href) : fileUrl(href);
 }
 

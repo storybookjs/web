@@ -2,11 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
-import type { Root } from 'mdast';
+import type { Root, RootContent } from 'mdast';
+import { toString } from 'mdast-util-to-string';
 import remarkGfm from 'remark-gfm';
+import remarkMdx from 'remark-mdx';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
-import { visit } from 'unist-util-visit';
+import { SKIP, visit } from 'unist-util-visit';
 import { expect, test } from 'vitest';
 import { mdxToMarkdown } from './convert';
 
@@ -15,12 +17,82 @@ const contentRoot = path.resolve(
   '../../content',
 );
 
+/** Every content file, relative to the content root, with its MDX body */
+const contentFiles = fs
+  .readdirSync(contentRoot, { recursive: true, encoding: 'utf8' })
+  .filter((file) => file.endsWith('.mdx'))
+  .map((file) => ({
+    file,
+    body: matter(fs.readFileSync(path.join(contentRoot, file), 'utf8')).content,
+  }));
+
 /** Lines joined into one MDX or Markdown document */
 const lines = (...text: string[]): string => text.join('\n');
 
 /** The tree a Markdown reader sees: CommonMark with GFM, no MDX */
 const parseMarkdown = (markdown: string): Root =>
   unified().use(remarkParse).use(remarkGfm).parse(markdown);
+
+/** The tree of an MDX body, as the site parses it */
+const parseMdx = (source: string): Root =>
+  unified().use(remarkParse).use(remarkMdx).use(remarkGfm).parse(source);
+
+type Attention = Record<'emphasis' | 'strong', number>;
+
+/** Content the Markdown leaves out, or keeps only as plain text */
+const withoutAttention = new Set([
+  'Video',
+  'NewsletterForm',
+  'Todo',
+  'iframe',
+  'video',
+  'Badges',
+  'Badge',
+]);
+
+/**
+ * The emphasis and strong a reader of a page sees: in Markdown, raw `em`,
+ * `i`, `strong` and `b` elements and callout titles
+ */
+function attentionInMdx(tree: Root): Attention {
+  const counts: Attention = { emphasis: 0, strong: 0 };
+  visit(tree, (node: Root | RootContent) => {
+    if (node.type === 'emphasis' || node.type === 'strong') {
+      counts[node.type]++;
+    }
+    if (
+      node.type !== 'mdxJsxFlowElement' &&
+      node.type !== 'mdxJsxTextElement'
+    ) {
+      return;
+    }
+    const name = node.name ?? '';
+    if (withoutAttention.has(name)) return SKIP;
+    if (name === 'em' || name === 'i') counts.emphasis++;
+    if (name === 'strong' || name === 'b') counts.strong++;
+    if (
+      name === 'Callout' &&
+      node.attributes.some(
+        (attribute) =>
+          attribute.type === 'mdxJsxAttribute' && attribute.name === 'title',
+      )
+    ) {
+      counts.strong++;
+    }
+  });
+  return counts;
+}
+
+/** The emphasis and strong a Markdown reader sees */
+function attentionInMarkdown(markdown: string): Attention {
+  const counts: Attention = { emphasis: 0, strong: 0 };
+  visit(parseMarkdown(markdown), (node) => {
+    if (node.type === 'emphasis' || node.type === 'strong') {
+      counts[node.type]++;
+    }
+  });
+  return counts;
+}
 
 /**
  * The Markdown outside code: fenced code blocks (also inside blockquotes and
@@ -204,7 +276,7 @@ test('raw html with markdown equivalents converts', () => {
 
   expect(mdxToMarkdown(source)).toBe(
     lines(
-      'A **bold**, **bold** and _italic_ or _italic_ word, `code` and [a link](https://example.com).',
+      'A **bold**, **bold** and *italic* or *italic* word, `code` and [a link](https://example.com).',
       '',
       '### A raw heading',
       '',
@@ -361,6 +433,27 @@ test('links to tutorial pages point at their Markdown', () => {
   );
 });
 
+test('links to tutorial pages written as absolute URLs point at their Markdown', () => {
+  const source = lines(
+    '[A guide](https://storybook.js.org/tutorials/visual-testing-handbook/), [no slash](https://storybook.js.org/tutorials/visual-testing-handbook), [www](https://www.storybook.js.org/tutorials/a/react/en/one/#h) and [http](http://storybook.js.org/tutorials/a/?ref=x).',
+    '',
+    '[The index](https://storybook.js.org/tutorials), [with a slash](https://storybook.js.org/tutorials/) and <a href="https://storybook.js.org/tutorials/ui-testing-handbook/">a raw link</a>.',
+    '',
+    '[A file](https://storybook.js.org/tutorials/a/file.zip), [the docs](https://storybook.js.org/docs/) and [another path](https://storybook.js.org/tutorialsx/).',
+  );
+
+  expect(mdxToMarkdown(source)).toBe(
+    lines(
+      '[A guide](https://storybook.js.org/tutorials/visual-testing-handbook.md), [no slash](https://storybook.js.org/tutorials/visual-testing-handbook.md), [www](https://storybook.js.org/tutorials/a/react/en/one.md#h) and [http](https://storybook.js.org/tutorials/a.md?ref=x).',
+      '',
+      '[The index](https://storybook.js.org/tutorials/llms.txt), [with a slash](https://storybook.js.org/tutorials/llms.txt) and [a raw link](https://storybook.js.org/tutorials/ui-testing-handbook.md).',
+      '',
+      '[A file](https://storybook.js.org/tutorials/a/file.zip), [the docs](https://storybook.js.org/docs/) and [another path](https://storybook.js.org/tutorialsx/).',
+      '',
+    ),
+  );
+});
+
 test('images and files are absolute', () => {
   const source = lines(
     '![Alt](/a/image.png)',
@@ -407,6 +500,30 @@ test('headings shift by headingOffset and cap at 6', () => {
   expect(mdxToMarkdown(source, { headingOffset: 2 })).toBe(
     lines('### One', '', '#### Two', '', '###### Four', '', '###### Five', ''),
   );
+});
+
+test('emphasis and strong inside a word stay emphasis and strong', () => {
+  const source = lines(
+    'パラメータを*いじって*コンポーネント',
+    '',
+    'パラメータを**いじって**コンポーネント',
+    '',
+    'パラメータを<em>いじって</em>コンポーネント',
+  );
+
+  const tree = parseMarkdown(mdxToMarkdown(source));
+  const found: string[] = [];
+  visit(tree, (node) => {
+    if (node.type === 'emphasis' || node.type === 'strong') {
+      found.push(`${node.type}: ${toString(node)}`);
+    }
+  });
+
+  expect(found).toEqual([
+    'emphasis: いじって',
+    'strong: いじって',
+    'emphasis: いじって',
+  ]);
 });
 
 test('markdown characters in text stay escaped', () => {
@@ -499,16 +616,10 @@ test('no JSX remains outside code', () => {
 });
 
 test('every content file converts, with no JSX left outside code', () => {
-  const files = fs
-    .readdirSync(contentRoot, { recursive: true, encoding: 'utf8' })
-    .filter((file) => file.endsWith('.mdx'));
-  const problems = files.flatMap((file) => {
-    const { content } = matter(
-      fs.readFileSync(path.join(contentRoot, file), 'utf8'),
-    );
+  const problems = contentFiles.flatMap(({ file, body }) => {
     let markdown: string;
     try {
-      markdown = mdxToMarkdown(content);
+      markdown = mdxToMarkdown(body);
     } catch (error) {
       return [`${file}: ${String(error)}`];
     }
@@ -521,6 +632,24 @@ test('every content file converts, with no JSX left outside code', () => {
     );
   });
 
-  expect(files).toHaveLength(323);
+  expect(contentFiles).toHaveLength(323);
+  expect(problems).toEqual([]);
+}, 60_000);
+
+test('every content file keeps its emphasis and strong', () => {
+  let total = 0;
+  const problems = contentFiles.flatMap(({ file, body }) => {
+    const expected = attentionInMdx(parseMdx(body));
+    const actual = attentionInMarkdown(mdxToMarkdown(body));
+    total += expected.emphasis + expected.strong;
+    return actual.emphasis === expected.emphasis &&
+      actual.strong === expected.strong
+      ? []
+      : [
+          `${file}: ${JSON.stringify(expected)} became ${JSON.stringify(actual)}`,
+        ];
+  });
+
+  expect(total).toBeGreaterThan(0);
   expect(problems).toEqual([]);
 }, 60_000);
