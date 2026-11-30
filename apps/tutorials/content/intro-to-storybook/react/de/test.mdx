@@ -18,7 +18,7 @@ Leider reichen die zuvor erwähnten Arten von Tests nicht aus, um UI-Fehler zu v
 
 Visuelle Regressions-Tests dienen dazu, optische Veränderungen zu identifizieren. Sie speichern Screenshots von jeder Story und vergleichen diese zwischen Commits, um Veränderungen sichtbar zu machen. Dies ist perfekt dafür geeignet, grafische Elemente wie Layout, Farbe, Größe und Kontrast zu verifizieren.
 
-<Video src="/intro-to-storybook/visual-regression-testing.mp4" />
+<Video src="/intro-to-storybook/visual-regression-testing.mp4" width={480} />
 
 Storybook eignet sich prima für visuelle Regressions-Tests, da jede Story im Grunde eine eigene Test-Spezifikation darstellt. Immer, wenn wir eine Story schreiben oder aktualisieren, bekommen wir dadurch auch gleich eine Spec geliefert.
 
@@ -52,7 +52,7 @@ yarn add chromatic
 
 Jetzt melde dich mit deinem GitHub Account [in Chromatic an](https://www.chromatic.com/start/?utm_source=storybook_website&utm_medium=link&utm_campaign=storybook) (Chromatic erfordert nur wenige Berechtigungen). Erstelle ein Projekt namens "taskbox" und kopiere deinen eindeutigen `project-token`.
 
-<Video src="/intro-to-storybook/chromatic-setup-learnstorybook.mp4" />
+<Video src="/intro-to-storybook/chromatic-setup-learnstorybook.mp4" width={520} />
 
 Führe den Test-Befehl in der Kommandozeile aus, um visuelle Regressions-Tests für Storybook einzurichten. Vergiss nicht, deinen eindeutigen project-token anstelle von `<project-token>` einzusetzen.
 
@@ -94,7 +94,7 @@ Visuelle Regressions-Tests stellen sicher, dass Komponenten sich nicht unbeabsic
 
 Ist eine Änderung beabsichtigt, muss die Baseline aktualisiert werden, damit zukünftige Tests mit der aktuellsten Version der Story verglichen werden. Ist eine Änderung jedoch unbeabsichtigt entstanden, muss sie behoben werden.
 
-<Video src="/intro-to-storybook/website-workflow-review-merge-optimized.mp4" />
+<Video src="/intro-to-storybook/website-workflow-review-merge-optimized.mp4" width={480} />
 
 Da sich moderne Apps aus Komponenten zusammensetzen, ist es wichtig, dass wir auf Komponenten-Ebene testen. Das hilft uns dabei, den Ursprung eines Problems leichter zu identifizieren, anstatt auf seine Symptome in Screens und Kompositionen zu reagieren.
 

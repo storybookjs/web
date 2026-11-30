@@ -18,7 +18,7 @@ Malheureusement, les méthodes de test mentionnés plus haut ne suffisent pas à
 
 Les tests de régression visuelle sont conçus pour détecter les changements d'apparence. Ils travaillent en capturant des captures d'écran de chaque histoire et en les comparant commit par commit sur des changements de surface. C'est parfait pour vérifier les éléments graphiques tels que la mise en page, la couleur, la taille et le contraste.
 
-<Video src="/intro-to-storybook/visual-regression-testing.mp4" />
+<Video src="/intro-to-storybook/visual-regression-testing.mp4" width={480} />
 
 Storybook est un outil fantastique pour les tests de régression visuelle, car chaque histoire est essentiellement une spécification de test. Chaque fois que nous écrivons ou mettons à jour une histoire, nous obtenons une spécification gratuitement!
 
@@ -54,7 +54,7 @@ Une chose fantastique à propos de cet addon est qu'il utilisera l'historique Gi
 
 Ensuite [connectez-vous Chromatic](https://bit.ly/2Is93Ez) avec votre compte GitHub (Chromatic ne demande que des autorisations légères). Créez un projet avec le nom "taskbox" et copiez votre `project-token` unique.
 
-<Video src="/intro-to-storybook/chromatic-setup-learnstorybook.mp4" />
+<Video src="/intro-to-storybook/chromatic-setup-learnstorybook.mp4" width={520} />
 
 Exécutez la commande de test dans la ligne de commande pour configurer des tests de régression visuelle pour Storybook. N'oubliez pas d'ajouter votre code d'application unique à la place de `<project-token>`.
 
@@ -102,7 +102,7 @@ Les tests de régression visuelle garantissent que les composants ne changent pa
 
 Si une modification est intentionnelle, vous devez mettre à jour la base de référence afin que les futurs tests soient comparés à la dernière version de l'histoire. Si un changement n'est pas intentionnel, il doit être corrigé.
 
-<Video src="/intro-to-storybook/website-workflow-review-merge-optimized.mp4" />
+<Video src="/intro-to-storybook/website-workflow-review-merge-optimized.mp4" width={480} />
 
 Étant donné que les applications modernes sont construites à partir de composants, il est important de tester au niveau du composant. Cela nous aide à identifier la cause première d'un changement, le composant, au lieu de réagir aux symptômes d'un changement, les écrans et les composants composites.
 

@@ -18,7 +18,7 @@ Desafortunadamente, los métodos de testing mencionados no son suficientes para 
 
 Las pruebas de regresión visual están diseñadas para detectar cambios en la apariencia. Funcionan haciendo capturas de pantalla de todas las historias y comparando con los cambios superficiales. Esto es perfecto para verificar elementos gráficos como diseño, color, tamaño y contraste.
 
-<Video src="/intro-to-storybook/visual-regression-testing.mp4" />
+<Video src="/intro-to-storybook/visual-regression-testing.mp4" width={480} />
 
 Storybook es una herramienta fantástica para las pruebas de regresión visual porque cada historia es esencialmente una especificación del test. Cada vez que escribimos o actualizamos una historia recibimos una especificación gratis!
 
@@ -58,7 +58,7 @@ npm install -D chromatic
 
 Ahora [logueate en Chromatic](https://www.chromatic.com/start/?utm_source=storybook_website&utm_medium=link&utm_campaign=storybook) con tú cuenta de GitHub (Chromatic solo te pedirá algunos permisos simples). Crea un proyecto con nombre "taskbox" y copia tu `project-token` único.
 
-<Video src="/intro-to-storybook/chromatic-setup-learnstorybook.mp4" />
+<Video src="/intro-to-storybook/chromatic-setup-learnstorybook.mp4" width={520} />
 
 Se requiere un pequeño cambio en el script `build-storybook` para permitir que el complemento `chromatic` muestre correctamente tanto los recursos (iconos y fuentes) como el css que se agregó al comienzo del tutorial.
 
@@ -112,7 +112,7 @@ Las pruebas de regresión visual aseguran que los componentes no cambien por acc
 
 Si un cambio es intencional, es necesario actualizar la línea base para que las pruebas futuras se comparen con la última versión de la historia. Si un cambio no es intencional, debe ser corregido.
 
-<Video src="/intro-to-storybook/website-workflow-review-merge-optimized.mp4" />
+<Video src="/intro-to-storybook/website-workflow-review-merge-optimized.mp4" width={480} />
 
 Dado que las aplicaciones modernas se construyen a partir de componentes, es importante que probemos a nivel de componentes. Hacerlo nos ayuda a identificar la causa raíz de un cambio, el componente, en lugar de reaccionar a los síntomas de un cambio, las pantallas y los componentes compuestos.
 

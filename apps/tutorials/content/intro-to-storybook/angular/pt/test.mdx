@@ -18,7 +18,7 @@ Infelizmente as metodologias de teste acima mencionadas, sozinhas não são sufi
 
 Os testes visuais de regressão são desenhados para capturar alterações de aparência. Trabalham com capturas de cada estória e são depois comparadas commit a commit contra as alterações. Isto é perfeito para verificar elementos gráficos, tais como o layout, cor, tamanho e contraste.
 
-<Video src="/intro-to-storybook/visual-regression-testing.mp4" />
+<Video src="/intro-to-storybook/visual-regression-testing.mp4" width={480} />
 
 O Storybook é uma ferramenta fantástica para este tipo de testes, por que cada estória é na sua essência uma especificação de teste. Cada vez que é escrita ou atualizada uma estória, obtemos uma especificação de graça!
 
@@ -55,7 +55,7 @@ Um aspeto fantástico acerca deste extra é que recorre á Git history para se m
 
 É feita a [autenticação na plataforma Chromatic](https://www.chromatic.com/start/?utm_source=storybook_website&utm_medium=link&utm_campaign=storybook), com a conta GitHub (O Chromatic pede permissões ligeiras). Em seguida criado um projeto com o nome "taskbox" e copie e guarde o `project-token` único.
 
-<Video src="/intro-to-storybook/chromatic-setup-learnstorybook.mp4" />
+<Video src="/intro-to-storybook/chromatic-setup-learnstorybook.mp4" width={520} />
 
 Execute o comando de testes na consola de forma a configurar os testes visuais de regressão para o Storybook. Não esquecer de adicionar o `project-token` fornecido ao invés de `<project-token>`.
 
@@ -100,7 +100,7 @@ Os testes de regressão visual garantem que os componentes não se alteram por a
 
 Se uma alteração é intencional, é necessária a atualização da linha de base de forma que os testes futuros sejam comparados com a versão da estória mais recente. Se não o é, é necessário corrigir.
 
-<Video src="/intro-to-storybook/website-workflow-review-merge-optimized.mp4" />
+<Video src="/intro-to-storybook/website-workflow-review-merge-optimized.mp4" width={480} />
 
 Visto que as aplicações modernas são construidas a partir de componentes, é importante testar ao nível destes. Ao efetuar-se isto ajuda a identificar a principal causa da alteração, ou seja o componente ao invés de reagir aos sintomas de uma alteração, ecrãs ou componentes compostos.
 

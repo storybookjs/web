@@ -17,7 +17,7 @@ Unfortunately, the aforementioned testing methods alone aren’t enough to preve
 
 Visual tests are designed to catch visual regressions and ensure consistent UI appearance. They work by capturing snapshots of every test and comparing them commit-to-commit to surface changes. It's perfect for verifying graphical elements like layout, color, size, and contrast.
 
-<Video src="/intro-to-storybook/visual-regression-testing.mp4" />
+<Video src="/intro-to-storybook/visual-regression-testing.mp4" width={480} />
 
 Storybook is a fantastic tool for visual tests because every story is essentially a test specification. Each time we write or update a story, we get a spec for free!
 
@@ -152,7 +152,7 @@ Visual tests ensure components don’t change by accident. But it’s still up t
 
 If a change is intentional, we'll need to update the baseline to compare future tests to the latest version of the story. If a change is unintentional, it needs to be fixed.
 
-<Video src="/intro-to-storybook/website-workflow-review-merge-optimized.mp4" />
+<Video src="/intro-to-storybook/website-workflow-review-merge-optimized.mp4" width={480} />
 
 Since modern apps are constructed from components, it’s important that we test at the level of the component. Doing so helps us pinpoint the root cause of a change, the component, instead of reacting to symptoms of a change, the screens, and composite components.
 

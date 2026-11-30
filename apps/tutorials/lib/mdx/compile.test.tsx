@@ -6,6 +6,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { mdxComponents, NewsletterForm } from '@repo/ui';
 import { LocalImage } from '@repo/ui/server';
 import { afterEach, expect, test } from 'vitest';
@@ -223,6 +224,35 @@ test('the overrides serve root-relative URLs under the base path', async () => {
     '/tutorials/frameworks/logo-react.svg',
     '/tutorials/icon-storybook.png',
   ]);
+});
+
+test('a video keeps its width or its controls', async () => {
+  const elements = await elementsOf(`
+<Video src="/intro-to-storybook/a.mp4" width={480} />
+
+<Video src="/intro-to-storybook/b.mp4" controls />
+
+<Video src="/intro-to-storybook/c.mp4" />
+`);
+  const videos = ofType(elements, Video);
+  expect(videos.map((video) => video.props)).toEqual([
+    { src: '/intro-to-storybook/a.mp4', width: 480 },
+    { src: '/intro-to-storybook/b.mp4', controls: true },
+    { src: '/intro-to-storybook/c.mp4' },
+  ]);
+
+  const [fixedWidth, withControls, plain] = videos.map((video) =>
+    renderToStaticMarkup(video),
+  );
+  expect(fixedWidth).toBe(
+    '<div class="mx-auto mb-6" style="max-width:480px"><video autoplay="" class="w-full" loop="" muted="" playsinline=""><source src="/tutorials/intro-to-storybook/a.mp4" type="video/mp4"/></video></div>',
+  );
+  expect(withControls).toBe(
+    '<video autoplay="" class="mb-6" controls="" muted="" playsinline=""><source src="/tutorials/intro-to-storybook/b.mp4" type="video/mp4"/></video>',
+  );
+  expect(plain).toBe(
+    '<video autoplay="" class="mb-6" loop="" muted="" playsinline=""><source src="/tutorials/intro-to-storybook/c.mp4" type="video/mp4"/></video>',
+  );
 });
 
 test('raw img and a elements compile with base-path URLs', async () => {

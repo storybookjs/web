@@ -361,6 +361,40 @@ test('no fence has an unquoted packageManager meta', () => {
   expect(unquoted).toEqual([]);
 });
 
+/** The attributes of a JSX element other than `src`, as written, e.g. `width={480}` */
+function propsOtherThanSrc(node: JsxElement): string {
+  const props = node.attributes.flatMap((attribute) => {
+    if (attribute.type !== 'mdxJsxAttribute') return [`{${attribute.value}}`];
+    if (attribute.name === 'src') return [];
+    if (attribute.value === null || attribute.value === undefined) {
+      return [attribute.name];
+    }
+    return typeof attribute.value === 'string'
+      ? [`${attribute.name}=${JSON.stringify(attribute.value)}`]
+      : [`${attribute.name}={${attribute.value.value}}`];
+  });
+  return props.join(' ') || 'src only';
+}
+
+test('videos keep their width or their controls', () => {
+  const counts: Record<string, number> = {};
+  for (const file of files) {
+    visit(treeOf(file), (node) => {
+      if (!isJsx(node) || node.name !== 'Video') return;
+      const props = propsOtherThanSrc(node);
+      counts[props] = (counts[props] ?? 0) + 1;
+    });
+  }
+
+  // 354 videos: 245 loop, 102 have a fixed width, 7 have controls
+  expect(counts).toEqual({
+    'src only': 245,
+    'width={480}': 77,
+    'width={520}': 25,
+    controls: 7,
+  });
+});
+
 test('the AI guide’s get-started chapter has 4 snippet groups of 3', async () => {
   const tree = await parse(
     bodyOf('ai-ready-design-systems/react/en/get-started.mdx'),

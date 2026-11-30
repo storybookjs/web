@@ -19,9 +19,23 @@ export const Default = meta.story({
     await expect(video?.loop).toBe(true);
     await expect(video?.muted).toBe(true);
     await expect(video?.playsInline).toBe(true);
+    await expect(video).toHaveAttribute('loop');
+    await expect(video).not.toHaveAttribute('controls');
     const source = video?.querySelector('source');
     await expect(source?.getAttribute('type')).toBe('video/mp4');
     await expect(source?.getAttribute('src')).toBe(sample);
+  },
+});
+
+export const WithControls = meta.story({
+  args: { controls: true },
+  play: async ({ canvasElement }) => {
+    const video = canvasElement.querySelector('video');
+    await expect(video).toHaveAttribute('controls');
+    await expect(video).not.toHaveAttribute('loop');
+    await expect(video?.autoplay).toBe(true);
+    await expect(video?.muted).toBe(true);
+    await expect(video?.playsInline).toBe(true);
   },
 });
 

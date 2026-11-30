@@ -18,7 +18,7 @@ description: '学习如何测试您的UI组件'
 
 视觉回归测试，也叫做视觉测试（visual test），主要是用来捕获外观的变化。他们通过获取每一个 story 的截图，并进行 commit 级别的比较。这对于验证像布局，颜色，大小和对比度等图像元素来说再合适不过了。
 
-<Video src="/intro-to-storybook/visual-regression-testing.mp4" />
+<Video src="/intro-to-storybook/visual-regression-testing.mp4" width={480} />
 
 Storybook 是一个非常棒的视觉回归测试的工具，因为每一个 story 本质上都是一个测试规格。每次对 story 的创建或修改时，我们都可以获取一个新的规格！
 
@@ -123,7 +123,7 @@ git push -u origin change-task-background
 
 如果修改是我们有意为之的，那我们就需要更新基准来保证未来的测试可以和最新版本的 story 进行对比。如果是无意的那就说明我们需要修正它。
 
-<Video src="/intro-to-storybook/website-workflow-review-merge-optimized.mp4" />
+<Video src="/intro-to-storybook/website-workflow-review-merge-optimized.mp4" width={480} />
 
 由于现代应用是基于组件进行开发的，所以在组件级别进行测试尤为重要。这帮助我们理解改变的根本原因，即组件本身，而不是只看到由改变而导致的症状，即画面或者合成组件。
 
