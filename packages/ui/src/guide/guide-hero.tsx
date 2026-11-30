@@ -16,7 +16,11 @@ export interface GuideHeroProps {
   imageAnimation?: 'float' | null;
   themeColor: string;
   themeGradientName?: string | null;
-  languages: { name: string; href: string }[];
+  /**
+   * Links to the guide in each language it is written in. `name` is best
+   * written in that language, with the language as `lang`.
+   */
+  languages: { name: string; href: string; lang?: string }[];
   stats: { label: string; value: string | number }[];
   className?: string;
 }
@@ -80,13 +84,15 @@ export function GuideHero({
                 Languages
               </span>
               :{' '}
-              {languages.map(({ name, href }, index) => (
+              {languages.map(({ name, href, lang }, index) => (
                 <Fragment key={href}>
                   {/* Lines break between languages, never inside a name */}
                   <span className="ui-whitespace-nowrap">
                     <Link
                       className="ui-underline ui-decoration-white/50 ui-underline-offset-4 ui-transition-colors hover:ui-decoration-white"
                       href={href}
+                      hrefLang={lang}
+                      lang={lang}
                     >
                       {name}
                     </Link>

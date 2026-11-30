@@ -16,28 +16,30 @@ const visualTestingCover = new URL(
   import.meta.url,
 ).href;
 
+// Name, URL segment and language tag of each language
 const languages = [
-  ['English', 'en'],
-  ['Español', 'es'],
-  ['Português', 'pt'],
-  ['简体中文', 'zh-CN'],
-  ['正體中文', 'zh-TW'],
-  ['Nederlandse', 'nl'],
-  ['Deutsche', 'de'],
-  ['Polskie', 'pl'],
-  ['한국어', 'kr'],
-  ['日本語', 'jp'],
-  ['Svenska', 'se'],
-  ['Français', 'fr'],
-  ['Slovensko', 'si'],
-  ['български', 'bg'],
-  ['Italiano', 'it'],
-  ['Türk', 'tr'],
-  ['Ελληνικά', 'gr'],
-  ['русский', 'ru'],
-].map(([name, code]) => ({
+  ['English', 'en', 'en'],
+  ['Español', 'es', 'es'],
+  ['Português', 'pt', 'pt'],
+  ['简体中文', 'zh-CN', 'zh-CN'],
+  ['正體中文', 'zh-TW', 'zh-TW'],
+  ['Nederlandse', 'nl', 'nl'],
+  ['Deutsche', 'de', 'de'],
+  ['Polskie', 'pl', 'pl'],
+  ['한국어', 'kr', 'ko'],
+  ['日本語', 'jp', 'ja'],
+  ['Svenska', 'se', 'sv'],
+  ['Français', 'fr', 'fr'],
+  ['Slovensko', 'si', 'sl'],
+  ['български', 'bg', 'bg'],
+  ['Italiano', 'it', 'it'],
+  ['Türk', 'tr', 'tr'],
+  ['Ελληνικά', 'gr', 'el'],
+  ['русский', 'ru', 'ru'],
+].map(([name, code, lang]) => ({
   name,
   href: `/intro-to-storybook/react/${code}/get-started/`,
+  lang,
 }));
 
 const meta = preview.meta({
@@ -77,6 +79,11 @@ export const Default = meta.story({
       await expect(languageLinks[index]).toHaveAttribute(
         'href',
         renderedHref(language.href),
+      );
+      await expect(languageLinks[index]).toHaveAttribute('lang', language.lang);
+      await expect(languageLinks[index]).toHaveAttribute(
+        'hreflang',
+        language.lang,
       );
     }
 

@@ -6,6 +6,11 @@ export interface ChapterEntry {
   href: string;
   title: string;
   description?: string;
+  /**
+   * Language of the title and description, when it may differ from the
+   * page's
+   */
+  lang?: string;
 }
 
 export interface ChapterListProps {
@@ -19,7 +24,7 @@ export function ChapterList({
 }: ChapterListProps): ReactNode {
   return (
     <ol className={cn('ui-flex ui-flex-col ui-gap-3', className)}>
-      {entries.map(({ href, title, description }, index) => (
+      {entries.map(({ href, title, description, lang }, index) => (
         <li key={href}>
           <LinkCard
             className="ui-px-6 ui-py-4"
@@ -30,6 +35,7 @@ export function ChapterList({
                 {index + 1}
               </span>
             }
+            lang={lang}
             title={title}
           />
         </li>

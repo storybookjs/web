@@ -23,7 +23,7 @@ const entries = [
   },
   { href: '/intro-to-storybook/react/en/conclusion/', title: 'Conclusion' },
   { href: '/intro-to-storybook/react/en/contribute/', title: 'Contribute' },
-];
+].map((entry) => ({ ...entry, lang: 'en' }));
 
 const meta = preview.meta({
   title: 'ChapterNav',
@@ -48,6 +48,7 @@ export const Default = meta.story({
         renderedHref(entry.href),
       );
       await expect(links[index]).toHaveTextContent(entry.title);
+      await expect(links[index]).toHaveAttribute('lang', entry.lang);
     }
     await expect(
       within(nav).getByRole('link', { name: 'Simple component' }),

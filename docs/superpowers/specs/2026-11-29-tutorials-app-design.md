@@ -261,7 +261,7 @@ Each `.md` file becomes one `.mdx` file with the same frontmatter and these chan
 | `<iframe src="https://upscri.be/…">` (33, in `conclusion` chapters) | `<NewsletterForm />` |
 | `<div class="badge-box">` with `<div class="badge">` children (guide indexes) | `<Badges>` with `<Badge>` children |
 | `<div class="TODO">` | `<Todo>` |
-| `<div style="direction: rtl">` wrappers (Arabic chapters) | Removed; the article sets the direction |
+| `<div style="direction: rtl">` wrappers (Arabic chapters) | Removed; the chapter page sets the direction |
 | `<div style="direction: ltr">` wrappers | `<div dir="ltr">` |
 | Other raw HTML | Valid JSX: `className`, self-closed void elements, `style` objects |
 | HTML comments | MDX comments |
@@ -289,12 +289,16 @@ tutorial's example-code repositories are also left alone.
   in English and can be translated by adding keys.
 - The Korean notice is stored under `kr` in the Gatsby site while Korean content lives under
   `ko`, so Korean chapters show the English notice there. Here the dictionary is keyed `ko`.
-- The document stays `<html lang="en">`, because the chrome is English. The chapter's
-  `<article>` carries `lang` and `dir` for its language. Code blocks stay left-to-right inside
-  a right-to-left article.
+- The document stays `<html lang="en">`, because the chrome is English. In the chapter's
+  `<article>`, an element around the title, description, out-of-date notice and body carries
+  `lang` and `dir` for its language; the cards and edit link after it, whose strings fall back
+  to English, are outside it. Chapter list entries carry their chapter's `lang`, and the guide
+  page's language links carry `lang` and `hrefLang`. Code blocks stay left-to-right inside
+  right-to-left text.
 - Chapter metadata lists every language the chapter exists in as `hreflang` alternates, with
   English as `x-default`, and a canonical URL of the page itself.
-- Nothing in `@repo/ui` or `apps/frontpage` takes a locale.
+- Nothing in `@repo/ui` or `apps/frontpage` takes a locale; shared components take a `lang`
+  value only to mark their text's language.
 
 ### Components
 
@@ -400,7 +404,7 @@ Each entry states the behaviour now, what it was, and what follows from it. Entr
 5. Images are not resized or given a blur-up placeholder.
 6. The mailing-list embed is `NewsletterForm`; signups go to the Mailchimp list.
 7. Asides are `Callout`s.
-8. Language handling: unchanged URLs, English chrome, `lang` and `dir` on the article,
+8. Language handling: unchanged URLs, English chrome, `lang` and `dir` on the translated text,
    dictionaries with English fallback. Two content fixes: Korean chapters show the Korean
    out-of-date notice, and three Portuguese `deploy` chapters have a description.
 9. `draft: true` on a guide and the `<Todo>` element.

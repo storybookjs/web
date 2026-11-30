@@ -24,12 +24,28 @@ export const Default = meta.story({
       renderedHref('/intro-to-storybook/react/en/simple-component/'),
     );
     await expect(links[0]).not.toHaveAttribute('target');
+    await expect(links[0]).not.toHaveAttribute('lang');
     await expect(
       within(links[0]).getByText('Build a simple component'),
     ).toBeVisible();
     await expect(
       within(links[0]).getByText('Build a simple component in isolation'),
     ).toBeVisible();
+  },
+});
+
+export const InAnotherLanguage = meta.story({
+  args: {
+    href: '/intro-to-storybook/react/es/simple-component/',
+    title: 'Construye un componente simple',
+    description: 'Construye un componente simple en aislamiento',
+    lang: 'es',
+  },
+  play: async ({ canvas }) => {
+    const link = canvas.getByRole('link', {
+      name: /Construye un componente simple/,
+    });
+    await expect(link).toHaveAttribute('lang', 'es');
   },
 });
 

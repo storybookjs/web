@@ -56,7 +56,11 @@ export default async function Page({ params }: PageProps) {
     language: 'en',
   });
   const languages = getGuideLanguageLinks(index, guide.slug).map(
-    ({ language, href }) => ({ name: getLocaleName(language), href }),
+    ({ language, href }) => ({
+      name: getLocaleName(language),
+      href,
+      lang: language,
+    }),
   );
   const stats = [
     ...(contributorCount
@@ -99,6 +103,7 @@ export default async function Page({ params }: PageProps) {
                   title:
                     chapter.frontmatter.tocTitle ?? chapter.frontmatter.title,
                   description: chapter.frontmatter.description,
+                  lang: chapter.language,
                 }))}
               />
             </>

@@ -31,7 +31,7 @@ export function ChapterNav({
         {label}
       </div>
       <ul className="ui-border-l ui-border-zinc-200 dark:ui-border-slate-800">
-        {entries.map(({ href, title }) => {
+        {entries.map(({ href, title, lang }) => {
           const isActive = href === activeHref;
           return (
             <li key={href}>
@@ -43,6 +43,7 @@ export function ChapterNav({
                     'ui-border-blue-700 ui-font-bold ui-text-blue-700 dark:ui-border-blue-400 dark:ui-text-blue-400',
                 )}
                 href={href}
+                lang={lang}
               >
                 {title}
               </Link>

@@ -56,7 +56,7 @@ const entries: ChapterEntry[] = [
     title: 'Contribute',
     description: 'Help share Storybook with the world',
   },
-];
+].map((entry) => ({ ...entry, lang: 'en' }));
 
 const meta = preview.meta({
   title: 'ChapterList',
@@ -75,6 +75,7 @@ export const Default = meta.story({
       const item = within(items[index]);
       const link = item.getByRole('link');
       await expect(link).toHaveAttribute('href', renderedHref(entry.href));
+      await expect(link).toHaveAttribute('lang', 'en');
       await expect(item.getByText(entry.title)).toBeVisible();
       await expect(item.getByText(entry.description ?? '')).toBeVisible();
     }
@@ -88,11 +89,12 @@ export const WithoutDescriptions = meta.story({
   play: async ({ canvas }) => {
     const items = canvas.getAllByRole('listitem');
     await expect(items).toHaveLength(3);
-    await expect(
-      within(items[0]).getByRole('link', { name: 'Get started' }),
-    ).toHaveAttribute(
+    const link = within(items[0]).getByRole('link', { name: 'Get started' });
+    await expect(link).toHaveAttribute(
       'href',
       renderedHref('/intro-to-storybook/react/en/get-started/'),
     );
+    // Without a language, the entry takes the page's
+    await expect(link).not.toHaveAttribute('lang');
   },
 });

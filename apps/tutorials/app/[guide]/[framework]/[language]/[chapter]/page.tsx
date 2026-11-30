@@ -92,6 +92,7 @@ export default async function Page({ params }: PageProps) {
   const entries = getTocEntries(index, chapter).map((entry) => ({
     href: entry.href,
     title: entry.frontmatter.tocTitle ?? entry.frontmatter.title,
+    lang: entry.language,
   }));
   const nextChapter = getNextChapter(index, chapter);
   const fileUrl = `${site.repoUrl}/blob/${site.repoBranch}/${site.contentPath}/${chapter.filePath}`;
@@ -126,24 +127,28 @@ export default async function Page({ params }: PageProps) {
           entries={entries}
           label={dictionary.chapters}
         />
-        <article
-          {...getLanguageAttributes(language)}
-          className="mx-auto w-full min-w-0 max-w-[720px] flex-1"
-        >
-          <h1 className="mb-4 text-4xl font-bold text-black dark:text-white">
-            {title}
-          </h1>
-          <p className="mb-10 text-xl leading-8 text-zinc-600 dark:text-slate-400">
-            {description}
-          </p>
-          {isTranslationUpToDate(chapter) === false ? (
-            <TranslationNotice
-              href={fileUrl}
-              linkLabel={dictionary.translationOutdatedLink}
-              message={dictionary.translationOutdated}
-            />
-          ) : null}
-          <div className={bodyClassName}>{body}</div>
+        <article className="mx-auto w-full min-w-0 max-w-[720px] flex-1">
+          {/*
+            Only the chapter's own text carries its language. The cards and
+            the edit link after it are labelled with dictionary strings,
+            which fall back to English.
+          */}
+          <div {...getLanguageAttributes(language)}>
+            <h1 className="mb-4 text-4xl font-bold text-black dark:text-white">
+              {title}
+            </h1>
+            <p className="mb-10 text-xl leading-8 text-zinc-600 dark:text-slate-400">
+              {description}
+            </p>
+            {isTranslationUpToDate(chapter) === false ? (
+              <TranslationNotice
+                href={fileUrl}
+                linkLabel={dictionary.translationOutdatedLink}
+                message={dictionary.translationOutdated}
+              />
+            ) : null}
+            <div className={bodyClassName}>{body}</div>
+          </div>
           <ChapterLinks
             chapter={chapter}
             dictionary={dictionary}

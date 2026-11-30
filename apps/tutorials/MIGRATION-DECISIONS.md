@@ -117,14 +117,14 @@ Until this app, storybook.js.org/tutorials was a Gatsby site in [`chromaui/learn
 **Now:**
 
 - URLs are unchanged: the language is the `<language>` segment of a chapter's path.
-- The header, footer, index page and guide pages are in English, and the document is `<html lang="en">`. A chapter's `<article>` carries its language's `lang` and `dir`; Arabic chapters are right to left, with code blocks left to right inside them.
+- The header, footer, index page and guide pages are in English, and the document is `<html lang="en">`. On a chapter page, the chapter's title, description, out-of-date notice and body carry its language's `lang` and `dir`; Arabic chapters are right to left, with code blocks left to right inside them. The cards and the "Edit on GitHub" link after the body are outside that element: their labels are dictionary strings, English until translated, and they are laid out left to right. Each entry of the chapter list beside a chapter, and of a guide page's table of contents, carries the `lang` of its chapter, and a guide page's language links carry `lang` and `hrefLang`.
 - Chapter-page strings come from per-language dictionaries in `lib/i18n/dictionaries`, falling back to English string by string. The "translation out of date" notices are translated for all twelve languages; the other strings are English until translated.
 - Chapter metadata lists every language the chapter exists in as `hreflang` alternates, with English as `x-default`.
 - Korean chapters show the Korean out-of-date notice. Three Portuguese `deploy` chapters show a description.
 
 **Gatsby site:** the same URLs and English chrome. Chapter content had no `lang`, there were no `hreflang` alternates, and Arabic chapters were wrapped in `<div style="direction: rtl">`. The Korean notice was stored under `kr` while Korean content lives under `ko`, so Korean chapters showed the English notice. The three Portuguese chapters spelt their frontmatter key `descrição:`, so they had no description.
 
-**Follows:** adding a language means listing it in `lib/i18n/locales.ts`; nothing in `@repo/ui` or `apps/frontpage` takes a locale. Translating the index, guide pages or chrome would need locale-aware URLs or strings, which this app does not have.
+**Follows:** adding a language means listing it in `lib/i18n/locales.ts`; nothing in `@repo/ui` or `apps/frontpage` takes a locale (shared components take a `lang` value only to mark their text's language). Translating the index, guide pages or chrome would need locale-aware URLs or strings, which this app does not have.
 
 ### 15. Draft guides and author notes
 
@@ -183,7 +183,7 @@ Until this app, storybook.js.org/tutorials was a Gatsby site in [`chromaui/learn
 3. **`droppy.png`.** `content/ai-ready-design-systems/index.mdx` references `/ai-ready-ds-guide/droppy.png`, which does not exist. The image appears once the file is added at `public/ai-ready-ds-guide/droppy.png`.
 4. **Contrast on two guide colours.** White small text on the Visual Testing guide's `#129F00` has a contrast ratio of 3.51:1, and on `#EA580C`, where the AI guide's `sunrise` gradient starts, 3.56:1: below the 4.5:1 that WCAG AA requires. The colours are the guides' own, unchanged from the Gatsby site. Fixing it means changing a theme colour or the size of the text on those backgrounds.
 5. **Language menu.** The language menu on a chapter lists every language of the guide. Choosing one that the current framework has no translation for lands on that framework's first English chapter, which can be the page the reader is already on. Listing only the current framework's languages would avoid this, at the cost of hiding that other translations exist.
-6. **`ChapterNav` direction and spacing.** `ChapterNav` in `@repo/ui` uses left-only borders and padding and sets no per-entry `lang` or `dir`. The chapter page compensates through `className` (its sticky offset, and each title's direction taken from its text). Moving that into the component would remove the override.
+6. **`ChapterNav` direction and spacing.** `ChapterNav` in `@repo/ui` uses left-only borders and padding and sets each entry's `lang` but not its `dir`. The chapter page compensates through `className` (its sticky offset, and each title's direction taken from its text). Moving that into the component would remove the override.
 7. **Known issues in the content.** These come from the source and are shown as the Gatsby site showed them:
    - `intro-to-storybook/angular/es/composite-component.mdx`, `react/ar/composite-component.mdx`, `react/ar/simple-component.mdx`, `react/de/composite-component.mdx`, `react/nl/composite-component.mdx`, `svelte/es/get-started.mdx`: an aside shows literal backticks or underscores (escaped as `` \` `` and `\_`) around words meant as code or emphasis.
    - `intro-to-storybook/react/nl/deploy.mdx`: the sentence fragment " niet moet hardcoden." stands in its own paragraph after the aside it belongs to.

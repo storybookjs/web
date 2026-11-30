@@ -10,6 +10,8 @@ export interface LinkCardProps {
   icon?: ReactNode;
   /** Label of a button rendered at the end of the card */
   action?: string;
+  /** Language of the card's text, when it may differ from the page's */
+  lang?: string;
   className?: string;
 }
 
@@ -21,6 +23,7 @@ export function LinkCard({
   description,
   icon,
   action,
+  lang,
   className,
 }: LinkCardProps): ReactNode {
   const classes = cn(
@@ -74,14 +77,20 @@ export function LinkCard({
 
   if (isExternal(href)) {
     return (
-      <a className={classes} href={href} rel="noopener" target="_blank">
+      <a
+        className={classes}
+        href={href}
+        lang={lang}
+        rel="noopener"
+        target="_blank"
+      >
         {content}
       </a>
     );
   }
 
   return (
-    <Link className={classes} href={href}>
+    <Link className={classes} href={href} lang={lang}>
       {content}
     </Link>
   );
