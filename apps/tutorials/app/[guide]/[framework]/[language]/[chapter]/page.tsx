@@ -63,13 +63,19 @@ export function generateMetadata({ params }: PageProps): Metadata {
 }
 
 /**
- * Spacing for the figures and disclosures content writes as raw HTML, which
- * the shared Markdown components leave unstyled. Figures of code blocks bring
- * their own.
+ * Spacing for the figures, images and disclosures content writes as raw HTML,
+ * which the shared Markdown components leave unstyled. Figures of code blocks
+ * bring their own. A raw image is centred at the size its attributes and
+ * inline styles give it, within the column: an inline `max-width` caps its
+ * width rather than replacing the column's limit, and its `height` attribute
+ * is honoured over the base styles' `height: auto`, scaling without
+ * distortion where the column is narrower.
  */
 const bodyClassName = cn(
   '[&>figure:not([data-rehype-pretty-code-figure])]:my-8',
   '[&>figure>img]:mx-auto',
+  '[&>img]:mx-auto [&>img]:my-8 [&>img[style*=max-width]]:w-full',
+  '[&>img[height]]:object-contain [&>img[height]]:[height:revert-layer]',
   '[&>figure>figcaption]:mt-3 [&>figure>figcaption]:text-center [&>figure>figcaption]:text-sm [&>figure>figcaption]:text-zinc-600 dark:[&>figure>figcaption]:text-slate-400',
   '[&>details]:mb-6 [&>details>summary]:mb-4 [&>details>summary]:cursor-pointer [&>details>summary]:font-bold',
 );
