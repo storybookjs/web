@@ -1,3 +1,14 @@
+import type {
+  Blockquote,
+  Heading,
+  Link,
+  List,
+  ListItem,
+  Paragraph,
+  PhrasingContent,
+  RootContent,
+  Text,
+} from 'mdast';
 import { absoluteUrl } from '../base-path';
 import {
   type Chapter,
@@ -12,7 +23,7 @@ import {
 import { getFrameworkName } from '../frameworks';
 import { getLocaleName, type Locale } from '../i18n/locales';
 import { site } from '../site';
-import { mdxToMarkdown } from './convert';
+import { mdxToMarkdown, toMarkdown } from './convert';
 import { markdownUrl, wholeGuideHref } from './urls';
 
 interface Translation {
@@ -29,12 +40,22 @@ export function chapterMarkdown(index: ContentIndex, chapter: Chapter): string {
   const guide = guideOf(index, chapter.guide);
   const next = getNextChapter(index, chapter);
   return document([
-    `# ${chapter.frontmatter.title}`,
-    chapter.frontmatter.description,
-    `> Chapter of ${guide.frontmatter.title} (${translationName(chapter)}). [Web page](${absoluteUrl(chapter.href)}) · [Whole guide as Markdown](${wholeGuideUrl(guide.slug, chapter)})`,
+    heading(1, chapter.frontmatter.title),
+    paragraph(text(chapter.frontmatter.description)),
+    quote(
+      text(
+        `Chapter of ${guide.frontmatter.title} (${translationName(chapter)}). `,
+      ),
+      link(absoluteUrl(chapter.href), 'Web page'),
+      text(' · '),
+      link(wholeGuideUrl(guide.slug, chapter), 'Whole guide as Markdown'),
+    ),
     mdxToMarkdown(chapter.body),
     next &&
-      `Next chapter: [${next.frontmatter.title}](${markdownUrl(next.href)})`,
+      paragraph(
+        text('Next chapter: '),
+        link(markdownUrl(next.href), next.frontmatter.title),
+      ),
   ]);
 }
 
@@ -47,25 +68,29 @@ export function guideMarkdown(index: ContentIndex, guide: Guide): string {
   const translations = getTranslations(index, guide.slug);
   const toc = tocOf(index, guide.slug, translations);
   return document([
-    `# ${guide.frontmatter.title}`,
-    guide.frontmatter.heroDescription,
-    '## Overview',
-    guide.frontmatter.overview,
+    heading(1, guide.frontmatter.title),
+    paragraph(text(guide.frontmatter.heroDescription)),
+    heading(2, 'Overview'),
+    paragraph(text(guide.frontmatter.overview)),
     mdxToMarkdown(guide.body),
-    toc.length > 0 && '## Table of contents',
-    toc
-      .map(
-        (chapter, position) =>
-          `${String(position + 1)}. [${chapter.frontmatter.title}](${markdownUrl(chapter.href)}): ${chapter.frontmatter.description}`,
-      )
-      .join('\n'),
-    translations.length > 0 && '## Translations',
-    translations
-      .map(
-        (translation) =>
-          `- [${translationName(translation)}](${wholeGuideUrl(guide.slug, translation)})`,
-      )
-      .join('\n'),
+    toc.length > 0 && heading(2, 'Table of contents'),
+    list(
+      true,
+      toc.map((chapter) => [
+        link(markdownUrl(chapter.href), chapter.frontmatter.title),
+        text(`: ${chapter.frontmatter.description}`),
+      ]),
+    ),
+    translations.length > 0 && heading(2, 'Translations'),
+    list(
+      false,
+      translations.map((translation) => [
+        link(
+          wholeGuideUrl(guide.slug, translation),
+          translationName(translation),
+        ),
+      ]),
+    ),
   ]);
 }
 
@@ -87,12 +112,17 @@ export function wholeGuideMarkdown(
   if (!guide || !hasTranslation) return null;
 
   return document([
-    `# ${guide.frontmatter.title}`,
-    `> ${translationName(ref)}: every chapter in one document. [Web page](${absoluteUrl(guide.href)}) · [Guide overview as Markdown](${markdownUrl(guide.href)})`,
-    guide.frontmatter.overview,
+    heading(1, guide.frontmatter.title),
+    quote(
+      text(`${translationName(ref)}: every chapter in one document. `),
+      link(absoluteUrl(guide.href), 'Web page'),
+      text(' · '),
+      link(markdownUrl(guide.href), 'Guide overview as Markdown'),
+    ),
+    paragraph(text(guide.frontmatter.overview)),
     ...getTocEntries(index, ref).flatMap((chapter) => [
-      `## ${chapter.frontmatter.title}`,
-      chapter.frontmatter.description,
+      heading(2, chapter.frontmatter.title),
+      paragraph(text(chapter.frontmatter.description)),
       mdxToMarkdown(chapter.body, { headingOffset: 1 }),
     ]),
   ]);
@@ -108,24 +138,34 @@ export function llmsTxt(
   options: { includeDrafts: boolean },
 ): string {
   return document([
-    `# ${site.title}`,
-    `> ${site.description}`,
-    'Every tutorial page is also available as Markdown. Each guide below lists its overview, the whole guide in one document for each framework and language, and its chapters (in React and English where the guide has them).',
+    heading(1, site.title),
+    quote(text(site.description)),
+    paragraph(
+      text(
+        'Every tutorial page is also available as Markdown. Each guide below lists its overview, the whole guide in one document for each framework and language, and its chapters (in React and English where the guide has them).',
+      ),
+    ),
     ...getGuides(index, options).flatMap((guide) => {
       const translations = getTranslations(index, guide.slug);
       return [
-        `## ${guide.frontmatter.title}`,
-        [
-          `- [Overview](${markdownUrl(guide.href)}): ${guide.frontmatter.description}`,
-          ...translations.map(
-            (translation) =>
-              `- [Whole guide: ${translationName(translation)}](${wholeGuideUrl(guide.slug, translation)}): every chapter in one document`,
-          ),
-          ...tocOf(index, guide.slug, translations).map(
-            (chapter) =>
-              `- [${chapter.frontmatter.title}](${markdownUrl(chapter.href)}): ${chapter.frontmatter.description}`,
-          ),
-        ].join('\n'),
+        heading(2, guide.frontmatter.title),
+        list(false, [
+          [
+            link(markdownUrl(guide.href), 'Overview'),
+            text(`: ${guide.frontmatter.description}`),
+          ],
+          ...translations.map((translation) => [
+            link(
+              wholeGuideUrl(guide.slug, translation),
+              `Whole guide: ${translationName(translation)}`,
+            ),
+            text(': every chapter in one document'),
+          ]),
+          ...tocOf(index, guide.slug, translations).map((chapter) => [
+            link(markdownUrl(chapter.href), chapter.frontmatter.title),
+            text(`: ${chapter.frontmatter.description}`),
+          ]),
+        ]),
       ];
     }),
   ]);
@@ -165,13 +205,56 @@ function wholeGuideUrl(
   return absoluteUrl(wholeGuideHref(guide, framework, language));
 }
 
+const text = (value: string): Text => ({ type: 'text', value });
+
+const paragraph = (...children: PhrasingContent[]): Paragraph => ({
+  type: 'paragraph',
+  children,
+});
+
+const heading = (depth: Heading['depth'], value: string): Heading => ({
+  type: 'heading',
+  depth,
+  children: [text(value)],
+});
+
+const link = (url: string, value: string): Link => ({
+  type: 'link',
+  url,
+  children: [text(value)],
+});
+
+const quote = (...children: PhrasingContent[]): Blockquote => ({
+  type: 'blockquote',
+  children: [paragraph(...children)],
+});
+
+/** A tight list with one paragraph per item, or nothing without items */
+const list = (ordered: boolean, items: PhrasingContent[][]): List | null =>
+  items.length === 0
+    ? null
+    : {
+        type: 'list',
+        ordered,
+        spread: false,
+        children: items.map(
+          (children): ListItem => ({
+            type: 'listItem',
+            spread: false,
+            children: [paragraph(...children)],
+          }),
+        ),
+      };
+
 /**
- * Blocks of Markdown as one document: separated by a blank line, without
- * empty blocks, ending with one newline
+ * Blocks as one Markdown document: separated by a blank line, without empty
+ * blocks, ending with one newline. A string is Markdown already; a node is
+ * written as Markdown, so text in it reads as the text it is.
  */
-function document(blocks: (string | false | null)[]): string {
+function document(blocks: (RootContent | string | false | null)[]): string {
   const content = blocks
-    .filter((block): block is string => typeof block === 'string')
+    .filter((block) => block !== false && block !== null)
+    .map((block) => (typeof block === 'string' ? block : toMarkdown([block])))
     .map((block) => block.replace(/^\n+/, '').trimEnd())
     .filter(Boolean);
   return `${content.join('\n\n')}\n`;

@@ -1,5 +1,6 @@
 import type {
   BlockContent,
+  Code,
   DefinitionContent,
   Heading,
   ListItem,
@@ -9,6 +10,7 @@ import type {
   TableRow,
 } from 'mdast';
 import { toString } from 'mdast-util-to-string';
+import { parseEntities } from 'parse-entities';
 import remarkGfm from 'remark-gfm';
 import remarkMdx from 'remark-mdx';
 import remarkParse from 'remark-parse';
@@ -33,6 +35,9 @@ type Flow = BlockContent | DefinitionContent;
 
 /** Parses MDX as the site does */
 const parser = unified().use(remarkParse).use(remarkMdx).use(remarkGfm);
+
+/** Parses Markdown without MDX, as a callout reads its title */
+const markdownParser = unified().use(remarkParse).use(remarkGfm);
 
 /**
  * Where `&` is escaped: only where it would start a character reference. The
@@ -123,10 +128,9 @@ export function mdxToMarkdown(
   source: string,
   { headingOffset = 0 }: ConvertOptions = {},
 ): string {
-  const root: Root = {
-    type: 'root',
-    children: flow(parser.parse(source).children),
-  };
+  const tree = parser.parse(source);
+  replacePre(tree, source, 1);
+  const root: Root = { type: 'root', children: flow(tree.children) };
 
   if (headingOffset !== 0) {
     visit(root, 'heading', (heading) => {
@@ -138,6 +142,14 @@ export function mdxToMarkdown(
   }
 
   return serializer.stringify(root);
+}
+
+/**
+ * Markdown nodes as text, written as `mdxToMarkdown` writes its output: text
+ * that Markdown would read as syntax is escaped
+ */
+export function toMarkdown(nodes: RootContent[]): string {
+  return serializer.stringify({ type: 'root', children: nodes });
 }
 
 /**
@@ -422,10 +434,6 @@ function convertElement(node: JsxElement): RootContent[] {
       }));
     case 'code':
       return inlineCode(phrasing(node.children));
-    case 'pre': {
-      const value = toString(phrasing(node.children));
-      return value ? [{ type: 'code', lang: null, meta: null, value }] : [];
-    }
     case 'br':
       // A `br` on a line of its own only spaces blocks out
       return node.type === 'mdxJsxTextElement' ? [{ type: 'break' }] : [];
@@ -572,19 +580,142 @@ function inlineCode(children: PhrasingContent[]): PhrasingContent[] {
   return children.flatMap(codeLeaves);
 }
 
-/** A callout as a blockquote, its title as a bold first line. Its action is left out. */
+/**
+ * A callout as a blockquote, its title as a bold first line. The title is
+ * inline Markdown, as `Callout` renders it, and its links convert as links in
+ * the text do. Its action is left out.
+ */
 function callout(node: JsxElement): RootContent[] {
   const title = attribute(node, 'title');
   const children = flow(node.children);
-  if (title) {
-    children.unshift({
-      type: 'paragraph',
-      children: [
-        { type: 'strong', children: [{ type: 'text', value: title }] },
-      ],
-    });
+  const titleLine = title
+    ? tidy(
+        around(
+          withoutStrong(phrasing(markdownParser.parse(title).children)),
+          (content) => ({ type: 'strong', children: content }),
+        ),
+      )
+    : [];
+  if (titleLine.length > 0) {
+    children.unshift({ type: 'paragraph', children: titleLine });
   }
   return children.length > 0 ? [{ type: 'blockquote', children }] : [];
+}
+
+/**
+ * Inline content with its strong nodes replaced by their content, for a
+ * place that is bold already
+ */
+function withoutStrong(nodes: PhrasingContent[]): PhrasingContent[] {
+  return mergeText(
+    nodes.flatMap((node): PhrasingContent[] => {
+      if (node.type === 'strong') return withoutStrong(node.children);
+      if ('children' in node) {
+        return [
+          {
+            ...node,
+            children: withoutStrong(node.children),
+          } as PhrasingContent,
+        ];
+      }
+      return [node];
+    }),
+  );
+}
+
+/**
+ * Replaces each raw `pre` in a tree with its code block (see `preCode`), or
+ * removes it when it is empty.
+ *
+ * @param column - The column the content of the enclosing block starts at
+ */
+function replacePre(
+  node: Root | RootContent,
+  source: string,
+  column: number,
+): void {
+  if (!('children' in node)) return;
+  const children: RootContent[] = [];
+  for (const child of node.children as RootContent[]) {
+    if (isJsx(child) && child.name === 'pre') {
+      const code = preCode(source, child, column);
+      if (code) children.push(code);
+      continue;
+    }
+    replacePre(
+      child,
+      source,
+      isInlineSource(child) ? column : (child.position?.start.column ?? column),
+    );
+    children.push(child);
+  }
+  (node as { children: RootContent[] }).children = children;
+}
+
+/**
+ * A raw `pre` as a code block of the text written in it, or null when it has
+ * none. MDX reads the inside of an element as Markdown, which loses line
+ * breaks and indentation, so the text is taken from the source: line breaks,
+ * indentation and Markdown syntax stay as written, and character references
+ * are decoded. A `code` element as its only content gives the text, and a
+ * `language-…` class on it the language. The indentation of the enclosing
+ * block, as content nested in a component or list has, is removed from each
+ * line after the first; so are the line break after the opening tag and a
+ * last line holding only the closing tag, as HTML leaves them out.
+ *
+ * @param column - The column the content of the enclosing block starts at
+ */
+function preCode(
+  source: string,
+  node: JsxElement,
+  column: number,
+): Code | null {
+  const [only, ...others] = structure(node.children);
+  const code =
+    only && others.length === 0 && isJsx(only) && only.name === 'code'
+      ? only
+      : undefined;
+  const indent =
+    (node.type === 'mdxJsxFlowElement'
+      ? (node.position?.start.column ?? column)
+      : column) - 1;
+  const value = parseEntities(
+    innerSource(source, code ?? node)
+      .split('\n')
+      .map((line, index) =>
+        index === 0
+          ? line
+          : line.replace(/^[ \t]+/, (space) => space.slice(indent)),
+      )
+      .join('\n')
+      .replace(/^\r?\n/, '')
+      .replace(/\r?\n[ \t]*$/, ''),
+  );
+  if (!value.trim()) return null;
+  const className =
+    (code && (attribute(code, 'className') ?? attribute(code, 'class'))) ?? '';
+  const lang =
+    className
+      .split(/\s+/)
+      .find((name) => name.startsWith('language-'))
+      ?.slice('language-'.length) ?? null;
+  return { type: 'code', lang, meta: null, value };
+}
+
+/** The source between an element's opening and closing tags */
+function innerSource(source: string, node: JsxElement): string {
+  const { start, end } = node.position ?? {};
+  if (start?.offset === undefined || end?.offset === undefined) {
+    return toString(node);
+  }
+  const lastAttribute = node.attributes[node.attributes.length - 1];
+  const tagEnd = source.indexOf(
+    '>',
+    lastAttribute?.position?.end.offset ?? start.offset,
+  );
+  if (tagEnd === -1 || source[tagEnd - 1] === '/') return '';
+  const closingTag = source.lastIndexOf('</', end.offset - 1);
+  return closingTag > tagEnd ? source.slice(tagEnd + 1, closingTag) : '';
 }
 
 /** The text of a badge, without its icon */

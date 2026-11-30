@@ -187,6 +187,39 @@ test('callouts become blockquotes with a bold title', () => {
   );
 });
 
+test('callout titles are inline Markdown inside the bold first line', () => {
+  const source = lines(
+    '<Callout variant="warning" title="**Breaking change**">A</Callout>',
+    '',
+    '<Callout title="Use *this* with `code`, __strong__ inside">B</Callout>',
+    '',
+    '<Callout title="See [the next chapter](/a/react/en/two/#start) or [a file](/a/file.zip)">C</Callout>',
+    '',
+    '<Callout title="Pass {args} &amp; [more]">D</Callout>',
+  );
+
+  expect(mdxToMarkdown(source)).toBe(
+    lines(
+      '> **Breaking change**',
+      '>',
+      '> A',
+      '',
+      '> **Use *this* with `code`, strong inside**',
+      '>',
+      '> B',
+      '',
+      '> **See [the next chapter](https://storybook.js.org/tutorials/a/react/en/two.md#start) or [a file](https://storybook.js.org/tutorials/a/file.zip)**',
+      '>',
+      '> C',
+      '',
+      '> **Pass {args} & \\[more]**',
+      '>',
+      '> D',
+      '',
+    ),
+  );
+});
+
 test('callout actions are left out', () => {
   const source = lines(
     "<Callout variant=\"prompt\" action={{ label: 'Copy prompt', copy: 'Secret copy text' }}>Too busy? Pass this on.</Callout>",
@@ -301,6 +334,67 @@ test('raw html with markdown equivalents converts', () => {
       '```',
       '',
       'Add the [`--quiet`](https://example.com/flag) flag.',
+      '',
+    ),
+  );
+});
+
+test('a raw pre becomes a code block that keeps its text exactly', () => {
+  const source = lines(
+    '<pre><code className="language-js">const a = 1;',
+    'if (a) &#123;',
+    '  b(&quot;*x*&quot;);',
+    '    c &lt; d;',
+    '&#125;</code></pre>',
+    '',
+    '<Callout>',
+    '  <pre>',
+    '  plain text',
+    '    indented *not emphasis* &amp; [not a link](x)',
+    '',
+    '  after a blank line',
+    '  </pre>',
+    '</Callout>',
+    '',
+    'Text <pre>one',
+    '  two</pre> after.',
+    '',
+    '<pre class="x">',
+    '  <code class="lang language-sh">npm run storybook</code>',
+    '</pre>',
+    '',
+    '<pre></pre>',
+  );
+
+  expect(mdxToMarkdown(source)).toBe(
+    lines(
+      '```js',
+      'const a = 1;',
+      'if (a) {',
+      '  b("*x*");',
+      '    c < d;',
+      '}',
+      '```',
+      '',
+      '> ```',
+      '> plain text',
+      '>   indented *not emphasis* & [not a link](x)',
+      '>',
+      '> after a blank line',
+      '> ```',
+      '',
+      'Text',
+      '',
+      '```',
+      'one',
+      '  two',
+      '```',
+      '',
+      'after.',
+      '',
+      '```sh',
+      'npm run storybook',
+      '```',
       '',
     ),
   );

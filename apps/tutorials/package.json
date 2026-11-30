@@ -23,6 +23,7 @@
     "next-mdx-remote": "^5.0.0",
     "next-plausible": "^3.12.0",
     "next-themes": "^0.3.0",
+    "parse-entities": "^4.0.2",
     "react": "^18",
     "react-dom": "^18",
     "remark-gfm": "^4.0.0",
