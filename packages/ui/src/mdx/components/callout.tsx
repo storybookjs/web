@@ -94,8 +94,31 @@ const ActionButton: FC<{ action: CalloutAction }> = ({ action }) => {
     flashSuccess();
   };
 
-  const buttonLabel =
-    showSuccess && resolvedLabelOnSuccess ? resolvedLabelOnSuccess : action.label;
+  // Both labels share one grid cell, the inactive one hidden, so the button
+  // is always as wide as the longer label and does not resize when they swap.
+  // They align to the start so the shorter one stays next to the icon.
+  const buttonLabel = resolvedLabelOnSuccess ? (
+    <span className="ui-inline-grid ui-text-start">
+      <span
+        className={cn(
+          'ui-col-start-1 ui-row-start-1',
+          showSuccess && 'ui-invisible',
+        )}
+      >
+        {action.label}
+      </span>
+      <span
+        className={cn(
+          'ui-col-start-1 ui-row-start-1',
+          !showSuccess && 'ui-invisible',
+        )}
+      >
+        {resolvedLabelOnSuccess}
+      </span>
+    </span>
+  ) : (
+    action.label
+  );
   const buttonIconName =
     showSuccess && resolvedIconOnSuccess ? resolvedIconOnSuccess : resolvedIcon;
   const buttonIcon = buttonIconName ? ACTION_ICONS[buttonIconName] : null;

@@ -76,14 +76,18 @@ export const WithCopyAction = meta.story({
     },
   },
   play: async ({ canvas, step, userEvent }) => {
-    await step('clicking swaps to labelOnSuccess', async () => {
-      await userEvent.click(
-        canvas.getByRole('button', { name: 'Copy prompt' }),
-      );
-      await expect(
-        await canvas.findByRole('button', { name: 'Copied!' }),
-      ).toBeInTheDocument();
-    });
+    await step(
+      'clicking swaps to labelOnSuccess at the same width',
+      async () => {
+        const button = canvas.getByRole('button', { name: 'Copy prompt' });
+        const width = button.getBoundingClientRect().width;
+        await userEvent.click(button);
+        await expect(
+          await canvas.findByRole('button', { name: 'Copied!' }),
+        ).toBe(button);
+        await expect(button.getBoundingClientRect().width).toBe(width);
+      },
+    );
     await step('label reverts after the success window', async () => {
       await waitFor(
         async () => {
@@ -134,6 +138,35 @@ export const WithCopyActionOverrides = meta.story({
         { timeout: 3000 },
       );
     });
+  },
+});
+
+export const WithLongerSuccessLabel = meta.story({
+  args: {
+    variant: 'prompt',
+    children: 'Paste this command in your terminal.',
+    action: {
+      label: 'Copy',
+      labelOnSuccess: 'Copied to your clipboard',
+      event: 'copy_command',
+      copy: 'npx storybook@latest init',
+    },
+  },
+  play: async ({ canvas, step, userEvent }) => {
+    await step(
+      'the button is as wide as its longest label from the start',
+      async () => {
+        const button = canvas.getByRole('button', { name: 'Copy' });
+        const width = button.getBoundingClientRect().width;
+        await userEvent.click(button);
+        await expect(
+          await canvas.findByRole('button', {
+            name: 'Copied to your clipboard',
+          }),
+        ).toBe(button);
+        await expect(button.getBoundingClientRect().width).toBe(width);
+      },
+    );
   },
 });
 
