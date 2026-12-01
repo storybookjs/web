@@ -68,8 +68,6 @@
 /docs/writing-stories/mocking-network-requests                          /docs/writing-stories/mocking-data-and-modules/mocking-network-requests 301
 /docs/writing-stories/mocking-providers                                 /docs/writing-stories/mocking-data-and-modules/mocking-providers        301
 
-/docs/writing-tests/storyshots-migration-guide                          /docs/8/writing-tests/snapshot-testing/storyshots-migration-guide       301
-
 /docs/writing-tests/stories-in-end-to-end-tests                         /docs/writing-tests/import-stories-in-tests/stories-in-end-to-end-tests 301
 /docs/writing-tests/stories-in-unit-tests                               /docs/writing-tests/import-stories-in-tests/stories-in-unit-tests       301
 
@@ -143,7 +141,6 @@
 /docs/writing-tests/import-stories-in-tests/stories-in-end-to-end-tests /docs/writing-tests/integrations/stories-in-end-to-end-tests            301
 /docs/writing-tests/import-stories-in-tests/stories-in-unit-tests       /docs/writing-tests/integrations/stories-in-unit-tests                  301
 /docs/writing-tests/snapshot-testing/snapshot-testing                   /docs/writing-tests/snapshot-testing                                    301
-/docs/writing-tests/snapshot-testing/storyshots-migration-guide         /docs/8/writing-tests/snapshot-testing/storyshots-migration-guide       301
 /docs/writing-tests/test-addon                                          /docs/writing-tests/integrations/vitest-addon                           301
 /docs/writing-tests/vitest-addon                                        /docs/writing-tests/integrations/vitest-addon                           301
 /docs/writing-tests/test-runner                                         /docs/writing-tests/integrations/test-runner                            301
