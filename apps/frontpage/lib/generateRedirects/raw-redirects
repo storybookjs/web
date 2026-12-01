@@ -154,3 +154,16 @@
 
 # 10.6
 /docs/api/portable-stories/portable-stories-playwright                  /docs/9/api/portable-stories/portable-stories-playwright                301
+
+# 11.0
+/docs/ai/agentic-review                                                 /docs/ai/skills/ui-review                                               301
+/docs/ai/agentic-setup                                                  /docs/ai/skills/setup                                                   301
+/docs/ai/manifests                                                      /docs/ai/reference/manifests                                            301
+/docs/ai/mcp                                                            /docs/ai/reference/mcp-server                                           301
+/docs/ai/mcp/api                                                        /docs/ai/reference/mcp-server                                           301
+/docs/ai/mcp/overview                                                   /docs/ai/reference/mcp-server                                           301
+/docs/ai/mcp/sharing                                                    /docs/ai/published-storybook                                            301
+/docs/ai/setup                                                          /docs/ai/skills/setup                                                   301
+/docs/api/csf                                                           /docs/writing-stories/csf                                               301
+/docs/api/csf/csf-next                                                  /docs/writing-stories/csf/api                                           301
+/docs/writing-tests/integrations/test-runner                            /docs/writing-tests/integrations/vitest-addon/migration-guide           301
