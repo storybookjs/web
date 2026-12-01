@@ -68,8 +68,6 @@
 /docs/writing-stories/mocking-network-requests                          /docs/writing-stories/mocking-data-and-modules/mocking-network-requests 301
 /docs/writing-stories/mocking-providers                                 /docs/writing-stories/mocking-data-and-modules/mocking-providers        301
 
-/docs/writing-tests/storyshots-migration-guide                          /docs/8/writing-tests/snapshot-testing/storyshots-migration-guide       301
-
 /docs/writing-tests/stories-in-end-to-end-tests                         /docs/writing-tests/import-stories-in-tests/stories-in-end-to-end-tests 301
 /docs/writing-tests/stories-in-unit-tests                               /docs/writing-tests/import-stories-in-tests/stories-in-unit-tests       301
 
@@ -143,7 +141,6 @@
 /docs/writing-tests/import-stories-in-tests/stories-in-end-to-end-tests /docs/writing-tests/integrations/stories-in-end-to-end-tests            301
 /docs/writing-tests/import-stories-in-tests/stories-in-unit-tests       /docs/writing-tests/integrations/stories-in-unit-tests                  301
 /docs/writing-tests/snapshot-testing/snapshot-testing                   /docs/writing-tests/snapshot-testing                                    301
-/docs/writing-tests/snapshot-testing/storyshots-migration-guide         /docs/8/writing-tests/snapshot-testing/storyshots-migration-guide       301
 /docs/writing-tests/test-addon                                          /docs/writing-tests/integrations/vitest-addon                           301
 /docs/writing-tests/vitest-addon                                        /docs/writing-tests/integrations/vitest-addon                           301
 /docs/writing-tests/test-runner                                         /docs/writing-tests/integrations/test-runner                            301
@@ -154,3 +151,16 @@
 
 # 10.6
 /docs/api/portable-stories/portable-stories-playwright                  /docs/9/api/portable-stories/portable-stories-playwright                301
+
+# 11.0
+/docs/ai/agentic-review                                                 /docs/ai/skills/ui-review                                               301
+/docs/ai/agentic-setup                                                  /docs/ai/skills/setup                                                   301
+/docs/ai/manifests                                                      /docs/ai/reference/manifests                                            301
+/docs/ai/mcp                                                            /docs/ai/reference/mcp-server                                           301
+/docs/ai/mcp/api                                                        /docs/ai/reference/mcp-server                                           301
+/docs/ai/mcp/overview                                                   /docs/ai/reference/mcp-server                                           301
+/docs/ai/mcp/sharing                                                    /docs/ai/published-storybook                                            301
+/docs/ai/setup                                                          /docs/ai/skills/setup                                                   301
+/docs/api/csf                                                           /docs/writing-stories/csf                                               301
+/docs/api/csf/csf-next                                                  /docs/writing-stories/csf/api                                           301
+/docs/writing-tests/integrations/test-runner                            /docs/writing-tests/integrations/vitest-addon/migration-guide           301
