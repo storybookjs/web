@@ -28,28 +28,28 @@ export interface DocsVersion {
  **/
 export const docsVersions: DocsVersion[] = [
   {
-    label: 'Version 10.6',
-    id: '10.6',
+    label: 'Version 11',
+    id: '11.0',
     branch: 'main',
   },
+  // {
+  //   label: 'Version 11.1 (alpha)',
+  //   id: '11.1',
+  //   inSlug: '11.1',
+  //   branch: 'next',
+  //   preRelease: true,
+  // },
   {
-    label: 'Version 11 (RC)',
-    id: '11.0',
-    inSlug: '11',
-    branch: 'next',
-    preRelease: true,
+    label: 'Version 10',
+    id: '10.6',
+    inSlug: '10',
+    branch: 'release-10-6',
   },
   {
     label: 'Version 9',
     id: '9.1',
     inSlug: '9',
     branch: 'release-9-1',
-  },
-  {
-    label: 'Version 8',
-    id: '8.6',
-    inSlug: '8',
-    branch: 'release-8-6',
   },
 ];
 
@@ -58,6 +58,8 @@ export const latestVersion = docsVersions[0];
 /**
  * This needs updated alongside `docsVersions`, whenever a new major version is released.
  * It defines all of the versions that we've ever published, which we maintain redirects for (e.g. /docs/7.1/writing-stories → /docs/writing-stories).
+ *
+ * Also update HISTORICAL_VERSIONS in next.config.js.
  */
 export const historicalVersions = [
   '6.0',
@@ -73,6 +75,13 @@ export const historicalVersions = [
   '7.4',
   '7.5',
   '7.6',
+  '8.0',
+  '8.1',
+  '8.2',
+  '8.3',
+  '8.4',
+  '8.5',
+  '8.6',
   ...docsVersions.filter((v) => !v.preRelease).reduce<string[]>((acc, v) => {
     // Fill in each latest major version with all minor versions (e.g. 8.6 -> 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6)
     const [major, minor] = v.id.split('.');

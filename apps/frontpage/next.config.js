@@ -4,32 +4,17 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
 });
 
 // TODO: Remove duplication with those in docs-versions.tsx
+// Currently published, non-latest versions of the docs.
 const HISTORICAL_VERSIONS = [
+  '10.6',
+  '10.5',
+  '10.4',
+  '10.3',
   '10.2',
   '10.1',
   '10.0',
   '9.1',
   '9.0',
-  '8.6',
-  '8.5',
-  '8.4',
-  '8.3',
-  '8.2',
-  '8.1',
-  '8.0',
-  '7.6',
-  '7.5',
-  '7.4',
-  '7.3',
-  '7.2',
-  '7.1',
-  '7.0',
-  '6.5',
-  '6.4',
-  '6.3',
-  '6.2',
-  '6.1',
-  '6.0',
 ];
 
 /** @type {import('next').NextConfig} */
