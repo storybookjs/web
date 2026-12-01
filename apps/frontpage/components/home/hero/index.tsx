@@ -108,17 +108,16 @@ export function Hero({
         icon={<WandIcon aria-hidden />}
         className="mb-8"
       >
-        Storybook 11 is here
+        Storybook 11 adds agent skills
       </GradientBadge>
       <h1 className="flex-1 text-4xl font-bold md:text-[56px]/[70px]">
-        Build bulletproof UI faster
+        Build, test & document components
       </h1>
       <div className="mb-8 flex-1 pt-6 md:mb-20">
-        <p className="mb-8 max-w-[550px] leading-7 sm:mb-12">
-          Storybook is a free, open source workshop where developers and agents
-          build, test, and document UI. The components and stories you build
-          become context your agent can read to reuse your components, write
-          stories, and run tests before you review.
+        <p className="mb-8 max-w-[500px] leading-7 sm:mb-12">
+          Storybook is a free and open source UI workshop. The components and
+          stories you build become context your agent can read to reuse your
+          components, write stories, and run tests before you review.
         </p>
         <div className="flex items-center justify-between">
           <div className="flex flex-col gap-8 sm:flex-row">

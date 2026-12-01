@@ -20,11 +20,12 @@ const fontSans = nunitoSans({
   variable: '--font-sans',
 });
 
+const description = "Storybook is a free and open source UI workshop. The components and stories you build become context your agent can read to reuse your components, write stories, and run tests before you review.";
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://storybook.js.org'),
   title: 'Storybook: Frontend workshop for UI development',
-  description:
-    "Storybook is a free, open source workshop where developers and agents build, test, and document UI. The components and stories you build become context your agent can read to reuse your components, write stories, and run tests before you review.",
+  description,
   icons: {
     icon: {
       url: '/icon.svg',
@@ -37,8 +38,7 @@ export const metadata: Metadata = {
     siteName: 'Storybook',
     type: 'website',
     title: 'Storybook: Frontend workshop for UI development',
-    description:
-      "Storybook is a free, open source workshop where developers and agents build, test, and document UI. The components and stories you build become context your agent can read to reuse your components, write stories, and run tests before you review.",
+    description,
   },
   other: {
     // Set the docsearch index facets defaults
