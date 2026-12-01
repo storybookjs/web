@@ -6,6 +6,7 @@ import {
   MDXRemoteOptionsWithDiffCopy,
   NewsletterForm,
 } from '@repo/ui';
+import { host } from '../../constants';
 import { A } from '../../components/mdx/a';
 import { Badge, Badges } from '../../components/mdx/badges';
 import { TutorialCallout } from '../../components/mdx/callout';
@@ -20,6 +21,8 @@ import { remarkSnippetGroups } from './remark-snippet-groups';
 const options = {
   ...MDXRemoteOptionsWithDiffCopy,
   parseFrontmatter: false,
+  // Values content may reference in JSX expressions, by these names
+  scope: { host },
   mdxOptions: {
     ...MDXRemoteOptionsWithDiffCopy?.mdxOptions,
     remarkPlugins: [

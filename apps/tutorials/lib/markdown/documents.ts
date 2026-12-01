@@ -73,15 +73,7 @@ export function guideMarkdown(index: ContentIndex, guide: Guide): string {
     heading(2, 'Overview'),
     paragraph(text(guide.frontmatter.overview)),
     mdxToMarkdown(guide.body),
-    toc.length > 0 && heading(2, 'Table of contents'),
-    list(
-      true,
-      toc.map((chapter) => [
-        link(markdownUrl(chapter.href), chapter.frontmatter.title),
-        text(`: ${chapter.frontmatter.description}`),
-      ]),
-    ),
-    translations.length > 0 && heading(2, 'Translations'),
+    translations.length > 0 && heading(2, 'Whole guide in available languages'),
     list(
       false,
       translations.map((translation) => [
@@ -89,6 +81,19 @@ export function guideMarkdown(index: ContentIndex, guide: Guide): string {
           wholeGuideUrl(guide.slug, translation),
           translationName(translation),
         ),
+      ]),
+    ),
+    toc.length > 0 && heading(2, 'Individual chapters'),
+    paragraph(
+      text(
+        'Adjust translation in the URL based on the available options listed above.',
+      ),
+    ),
+    list(
+      true,
+      toc.map((chapter) => [
+        link(markdownUrl(chapter.href), chapter.frontmatter.title),
+        text(`: ${chapter.frontmatter.description}`),
       ]),
     ),
   ]);
