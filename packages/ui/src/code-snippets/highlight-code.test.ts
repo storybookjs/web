@@ -12,3 +12,8 @@ test('renders an unknown language as plain text', async () => {
 test('renders a missing language as plain text', async () => {
   expect(await highlightCode('hello world')).toContain('hello world');
 });
+
+test('highlights the imports of an MDX block', async () => {
+  const html = await highlightCode("import { Meta } from './meta';", 'mdx');
+  expect(html).toMatch(/<span style="[^"]*">import<\/span>/);
+});

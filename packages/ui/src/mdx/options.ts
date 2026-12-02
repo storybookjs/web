@@ -1,17 +1,27 @@
 import type { MDXRemoteProps } from 'next-mdx-remote/rsc';
-import { rehypePrettyCode } from 'rehype-pretty-code';
+import { type Options, rehypePrettyCode } from 'rehype-pretty-code';
 import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
+import { getHighlighter } from 'shiki';
 import { visit } from 'unist-util-visit';
 import type { CopyText } from './copy-text';
 import { firefoxThemeLight } from './themes/firefox-theme-vscode';
 import { oneDarkPro } from './themes/one-dark-pro';
+
+/**
+ * The highlighter, with TSX loaded besides the languages code blocks name:
+ * an MDX block colours its imports, exports and JSX as TSX
+ */
+const getHighlighterWithTsx: NonNullable<Options['getHighlighter']> = (
+  options,
+) => getHighlighter({ ...options, langs: [...(options.langs ?? []), 'tsx'] });
 
 export const rehypePrettyCodeOptions = {
   theme: {
     dark: oneDarkPro,
     light: firefoxThemeLight,
   },
+  getHighlighter: getHighlighterWithTsx,
 };
 
 interface NodeProps {
