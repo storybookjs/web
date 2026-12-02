@@ -253,7 +253,7 @@ authors:
 
 Chapters and guide bodies are [MDX](https://mdxjs.com/): Markdown with JSX. Markdown works as usual, including GitHub-flavoured tables and task lists. Headings get an anchor link. A few things differ from plain Markdown:
 
-- `{` and `}` start a JavaScript expression. Write them as `\{` and `\}` in prose (inside code spans and code blocks they are literal). Content uses expressions only for comments and literal attribute values (`width={480}`, `style={{ maxWidth: '400px' }}`), and has no `import` or `export`; the content tests reject anything else, so content never runs code.
+- `{` and `}` start a JavaScript expression. Write them as `\{` and `\}` in prose (inside code spans and code blocks they are literal). Content uses expressions only for comments and attribute values written out, and has no `import` or `export`; the content tests reject anything else, so content never runs code. An attribute value is a string, number or boolean (`width={480}`), an object of those (`style={{ maxWidth: '400px' }}`), or a template string whose placeholders are names the site provides: ``action={{ label: 'Copy prompt', copy: `Read ${host}/tutorials/…` }}``. `host` is the only name today: the site's origin, `http://localhost:3002` under `next dev` and `https://storybook.js.org` in every build, deploy previews included. Names are added to `contentScope` in `lib/mdx/content-values.ts`; the page and its Markdown both fill them in. Names are not available in prose: `{host}` in text fails the content tests.
 - `<` followed by a letter starts a JSX element. Write `\<` in prose.
 - Comments are `{/* … */}`, not `<!-- … -->`.
 - Indented code blocks do not exist; use fenced code blocks.
