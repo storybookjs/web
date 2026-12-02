@@ -46,6 +46,7 @@
     "remark-gfm": "^4.0.0",
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.0",
+    "shiki": "^1.12.1",
     "snarkdown": "^2.0.0",
     "tailwind-merge": "^2.3.0",
     "unified": "^11.0.4",
