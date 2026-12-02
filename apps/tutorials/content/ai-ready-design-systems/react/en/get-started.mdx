@@ -15,11 +15,11 @@ The following frameworks support Storybook's AI features: Angular Vite, React, N
 
 We've set up a stripped version of Droppy DS without Storybook, for you to follow along with this tutorial. If you prefer, you can use your own design system repository instead.
 
-```sh packageManager="npm"
+```sh
 git clone https://github.com/storybookjs/droppy-ds.git
 cd droppy-ds
 git checkout ai-ready-ds-guide/initial
-npm install
+pnpm install
 ```
 
 ## Install Storybook
@@ -74,6 +74,7 @@ We recommend running the prompt if your design system is colocated on the same r
 <div style={{ border: '3px solid red', padding: '3rem 1rem 0', position: 'relative'}}>
   <span style={{ position: 'absolute', top: '1rem', left: '1rem', fontWeight: 900, color: 'red'}}>TODO</span>
   {/* TODO/FIXME, re-record with improved logic to get themes+background wired correctly. */}
+  <p><b>Waiting on https://github.com/storybookjs/storybook/pull/37874</b></p>
 
   For example, in the `droppy-ds` repository, agentic setup did the following when run with Opus 5.5 on effort `xhigh`:
   * It created 33 stories for 10 commonly used components, with [interaction tests](https://storybook.js.org/docs/writing-tests/interaction-testing) for those components' interaction contracts
