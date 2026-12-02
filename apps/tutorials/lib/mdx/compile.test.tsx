@@ -451,6 +451,18 @@ test('a link action keeps its href', async () => {
   });
 });
 
+test('a feedback callout keeps its link action', async () => {
+  const [callout] = await calloutsOf(
+    "<Callout variant=\"feedback\" action={{ label: 'Share feedback', href: 'https://example.com/f' }}>Text.</Callout>",
+  );
+  expect(callout.variant).toBe('feedback');
+  expect(callout.action).toEqual({
+    label: 'Share feedback',
+    href: 'https://example.com/f',
+    event: 'TutorialCalloutAction',
+  });
+});
+
 test('title, icon and variant pass through', async () => {
   const [callout] = await calloutsOf(
     '<Callout variant="warning" title="**Heads up**" icon="🚧">Text.</Callout>',
