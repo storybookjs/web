@@ -455,6 +455,23 @@ test('every framework and language directory has a translation-status entry', ()
   expect(missing).toEqual([]);
 });
 
+test('chapters name a commit or branch only in guides with a code repository', () => {
+  const withRepository = new Set(
+    guides
+      .filter((guide) => guide.frontmatter.codeGithubUrl)
+      .map((guide) => guide.slug),
+  );
+  const unlinked = chapters
+    .filter(
+      ({ frontmatter }) =>
+        (frontmatter.commit ?? frontmatter.branch) !== undefined,
+    )
+    .filter((chapter) => !withRepository.has(chapter.guide))
+    .map((chapter) => chapter.filePath);
+
+  expect(unlinked).toEqual([]);
+});
+
 test('every toc entry exists in at least one framework and language of its guide', () => {
   const missing = guides.flatMap((guide) => {
     const slugs = new Set(
