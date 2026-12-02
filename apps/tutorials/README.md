@@ -52,10 +52,10 @@ Run `npm run test -w tutorials` before opening a pull request that changes conte
 - every guide's `coverImagePath`, `thumbImagePath` and `public/<guide>/opengraph-cover.jpg` exist;
 - every `packageManager` fence meta is quoted, and every component used in content is one the site provides;
 - content runs no code: there is no `import` or `export`, and every expression outside code is a comment or a literal attribute value, such as `width={480}` or a `style` object, and no `Callout` title contains `<` or `>`;
-- every URL in content (Markdown links and images, raw `href`, `src` and `poster` attributes, a `Callout` action's `href` and links in a `Callout` title) is an `http:`, `https:` or `mailto:` URL, or has no scheme: a root-relative or relative path or a hash. Any other scheme, such as `javascript:` or `data:`, fails. Title links are read as Markdown parsers read them, which misses some malformed links the page's title renderer still turns into links (Follow-up 10 in [MIGRATION-DECISIONS.md](./MIGRATION-DECISIONS.md));
+- every URL in content (Markdown links and images, raw `href`, `src` and `poster` attributes, a `Callout` action's `href` and links in a `Callout` title) is an `http:`, `https:` or `mailto:` URL, or has no scheme: a root-relative or relative path or a hash. Any other scheme, such as `javascript:` or `data:`, fails. Title links are read as Markdown parsers read them, which misses some malformed links the page's title renderer still turns into links (Follow-up 9 in [MIGRATION-DECISIONS.md](./MIGRATION-DECISIONS.md));
 - no raw `p`, `ul`, `ol`, `li`, `hr`, `table`, `tr`, `td` or `th` element has attributes.
 
-A few tests also record the content as it is today: the list of guides and the number of chapters, the number of videos of each kind, that each guide index has exactly one `##` heading (`What you'll build`), the snippet groups and callouts of the AI guide's `get-started` chapter, and the prompt in its `storybook-for-product-teams` chapter. When a change alters one of these on purpose, update the expected value in `content.test.ts` in the same pull request.
+A few tests also record the content as it is today: the list of guides and the number of chapters, the number of videos of each kind, that each guide index has exactly one `##` heading (`What you'll build`), the snippet groups and callouts of the AI guide's `get-started` chapter, and the prompts in its `intro` and `storybook-for-product-teams` chapters. When a change alters one of these on purpose, update the expected value in `content.test.ts` in the same pull request.
 
 Three more tests cover the whole site:
 
@@ -439,7 +439,7 @@ For example, `https://storybook.js.org/tutorials/intro-to-storybook/react/en.md`
 ### What each document contains
 
 - **Chapter:** the title as a `#` heading and the description, then a quoted line naming the guide, framework and language, with links to the chapter's page and to the whole guide's Markdown. Then the chapter's text, and a link to the next chapter's Markdown when there is one.
-- **Guide overview:** the title, the hero description, the overview, the guide page's text, the table of contents (chapter titles linking their Markdown, with descriptions) in React and English where the guide has them, else in its first translation, and a list of translations, each linking its whole-guide Markdown.
+- **Guide overview:** the title, the hero description, the overview and the guide page's text. Then a list of translations, each linking its whole-guide Markdown, and the table of contents (chapter titles linking their Markdown, with descriptions) in React and English where the guide has them, else in its first translation, with a line telling the reader to change the language in a chapter's URL for another translation.
 - **Whole guide:** the title, a quoted line naming the framework and language with links to the guide's page and its overview's Markdown, and the overview. Then every chapter of that translation in table-of-contents order, each under a `##` heading with its title and its description; the chapters' own headings move down one level.
 - **`llms.txt`:** the site's title and description, then for each guide its overview's Markdown, its whole-guide Markdown in every translation, and its chapters' Markdown in React and English where the guide has them, else in its first translation.
 

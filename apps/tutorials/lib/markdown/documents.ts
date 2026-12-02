@@ -60,9 +60,9 @@ export function chapterMarkdown(index: ContentIndex, chapter: Chapter): string {
 }
 
 /**
- * The Markdown of a guide's page: its description and overview, its text, its
- * table of contents in the default translation, and a link to the whole
- * guide's Markdown in each translation.
+ * The Markdown of a guide's page: its description and overview, its text, a
+ * link to the whole guide's Markdown in each translation, and its table of
+ * contents in the default translation.
  */
 export function guideMarkdown(index: ContentIndex, guide: Guide): string {
   const translations = getTranslations(index, guide.slug);
@@ -84,11 +84,12 @@ export function guideMarkdown(index: ContentIndex, guide: Guide): string {
       ]),
     ),
     toc.length > 0 && heading(2, 'Individual chapters'),
-    paragraph(
-      text(
-        'Adjust translation in the URL based on the available options listed above.',
+    toc.length > 0 &&
+      paragraph(
+        text(
+          'Adjust translation in the URL based on the available options listed above.',
+        ),
       ),
-    ),
     list(
       true,
       toc.map((chapter) => [
