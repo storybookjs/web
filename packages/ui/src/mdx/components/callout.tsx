@@ -15,13 +15,26 @@ const ACTION_ICONS: Record<ActionIconName, ReactNode> = {
   check: <CheckIcon />,
 };
 
-type Variant = 'neutral' | 'positive' | 'prompt' | 'info' | 'warning';
+type Variant =
+  | 'neutral'
+  | 'positive'
+  | 'prompt'
+  | 'info'
+  | 'warning'
+  | 'feedback';
 
 const VARIANT_DEFAULT_ICON: Partial<Record<Variant, string | ReactNode>> = {
   info: 'ℹ️',
   prompt: <WandIcon size={20} />,
   warning: '⚠️',
+  feedback: '💬',
 };
+
+const BLUE_CONTAINER_CLASSES =
+  'ui-border ui-border-blue-200 ui-bg-blue-100 dark:ui-border-slate-700 dark:ui-bg-slate-900';
+
+const FEEDBACK_ACTION_CLASSES =
+  'ui-text-teal-700 hover:ui-bg-teal-600/10 dark:ui-text-teal-400 dark:hover:ui-bg-teal-400/10';
 
 interface ActionBase {
   label: string;
@@ -51,7 +64,10 @@ const isCopyAction = (action: CalloutAction): action is CopyAction =>
 const isLinkAction = (action: CalloutAction): action is LinkAction =>
   Boolean(action.href);
 
-const ActionButton: FC<{ action: CalloutAction }> = ({ action }) => {
+const ActionButton: FC<{ action: CalloutAction; variant: Variant }> = ({
+  action,
+  variant,
+}) => {
   const track = useAnalytics();
   const [showSuccess, setShowSuccess] = useState(false);
   const successTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -102,9 +118,20 @@ const ActionButton: FC<{ action: CalloutAction }> = ({ action }) => {
     showSuccess && resolvedIconOnSuccess ? resolvedIconOnSuccess : resolvedIcon;
   const buttonIcon = buttonIconName ? ACTION_ICONS[buttonIconName] : null;
 
+  const isFeedback = variant === 'feedback';
+
   if (isLinkAction(action)) {
     return (
-      <Button variant="solid" size="md" asChild>
+      <Button
+        variant={isFeedback ? 'ghost' : 'solid'}
+        size="md"
+        className={
+          // A ghost link fits its label, as a copy button does, rather than
+          // spanning the callout when it sits below the text
+          isFeedback ? cn(FEEDBACK_ACTION_CLASSES, 'ui-w-fit') : undefined
+        }
+        asChild
+      >
         <a
           href={action.href}
           onClick={() => {
@@ -123,7 +150,10 @@ const ActionButton: FC<{ action: CalloutAction }> = ({ action }) => {
     <Button
       variant="ghost"
       size="md"
-      className="ui-col-start-1 ui-row-start-1 dark:ui-text-blue-400"
+      className={cn(
+        'ui-col-start-1 ui-row-start-1',
+        isFeedback ? FEEDBACK_ACTION_CLASSES : 'dark:ui-text-blue-400',
+      )}
       onClick={handleClick}
       type="button"
     >
@@ -180,16 +210,15 @@ export const Callout: FC<CalloutProps> = ({
     <div
       className={cn(
         'ui-mb-6 ui-flex ui-flex-col ui-gap-4 ui-rounded ui-p-6 md:ui-flex-row md:ui-items-baseline',
-        variant === 'neutral' &&
-          'ui-border ui-border-blue-200 ui-bg-blue-100 dark:ui-border-slate-700 dark:ui-bg-slate-900',
-        variant === 'positive' &&
-          'ui-border ui-border-blue-200 ui-bg-blue-100 dark:ui-border-slate-700 dark:ui-bg-slate-900',
+        variant === 'neutral' && BLUE_CONTAINER_CLASSES,
+        variant === 'positive' && BLUE_CONTAINER_CLASSES,
         variant === 'prompt' &&
           'ui-gradient-callout [--callout-bg:theme(colors.blue.100)] dark:[--callout-bg:theme(colors.slate.900)]',
-        variant === 'info' &&
-          'ui-border ui-border-blue-200 ui-bg-blue-100 dark:ui-border-slate-700 dark:ui-bg-slate-900',
+        variant === 'info' && BLUE_CONTAINER_CLASSES,
         variant === 'warning' &&
           'ui-border ui-border-orange-200 ui-bg-orange-100 dark:ui-border-orange-800 dark:ui-bg-orange-950',
+        variant === 'feedback' &&
+          'ui-border ui-border-teal-600 dark:ui-border-teal-500',
       )}
     >
       <div className="ui-flex ui-min-w-0 ui-flex-1 ui-gap-4 md:ui-items-baseline">
@@ -210,7 +239,7 @@ export const Callout: FC<CalloutProps> = ({
       </div>
       {action ? (
         <div className="ui-flex-none">
-          <ActionButton key={actionKey} action={action} />
+          <ActionButton key={actionKey} action={action} variant={variant} />
         </div>
       ) : null}
     </div>
