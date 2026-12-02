@@ -32,7 +32,7 @@ const VARIANT_DEFAULT_ICON: Partial<Record<Variant, string | ReactNode>> = {
 
 /** The colours of a feedback callout's action, in place of the default blue */
 const FEEDBACK_ACTION_CLASSES =
-  'ui-text-lime-800 hover:ui-bg-lime-600/15 dark:ui-text-lime-300 dark:hover:ui-bg-lime-300/10';
+  'ui-text-teal-700 hover:ui-bg-teal-600/10 dark:ui-text-teal-400 dark:hover:ui-bg-teal-400/10';
 
 interface ActionBase {
   label: string;
@@ -219,7 +219,7 @@ export const Callout: FC<CalloutProps> = ({
         variant === 'warning' &&
           'ui-border ui-border-orange-200 ui-bg-orange-100 dark:ui-border-orange-800 dark:ui-bg-orange-950',
         variant === 'feedback' &&
-          'ui-gradient-callout [--callout-fill:linear-gradient(120deg,theme(colors.lime.100),theme(colors.amber.100))] [--callout-stops:theme(colors.lime.500),theme(colors.amber.500),theme(colors.lime.500)] dark:[--callout-fill:linear-gradient(120deg,rgb(163_230_53/0.1),rgb(251_191_36/0.1)),linear-gradient(theme(colors.slate.900),theme(colors.slate.900))] dark:[--callout-stops:theme(colors.lime.400),theme(colors.amber.400),theme(colors.lime.400)]',
+          'ui-border ui-border-teal-600 dark:ui-border-teal-500',
       )}
     >
       <div className="ui-flex ui-min-w-0 ui-flex-1 ui-gap-4 md:ui-items-baseline">

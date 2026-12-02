@@ -57,17 +57,18 @@ export const Prompt = meta.story({
 const feedbackText =
   'How is this guide working for you? Tell us what helped and what got in the way.';
 
-/** The lime of a feedback callout's button text in the light theme */
-const feedbackButtonColor = 'rgb(63, 98, 18)';
+/** The teal of a feedback callout's button text in the light theme */
+const feedbackButtonColor = 'rgb(15, 118, 110)';
 
 export const Feedback = meta.story({
   args: { variant: 'feedback', children: feedbackText },
   play: async ({ canvasElement }) => {
     await expect(iconOf(canvasElement)).toBe('💬');
-    // A lime and amber border
-    const { backgroundImage } = getComputedStyle(rootOf(canvasElement));
-    await expect(backgroundImage).toContain('rgb(132, 204, 22)');
-    await expect(backgroundImage).toContain('rgb(245, 158, 11)');
+    // A teal outline on the page's own background
+    const style = getComputedStyle(rootOf(canvasElement));
+    await expect(style.borderTopColor).toBe('rgb(13, 148, 136)');
+    await expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    await expect(style.backgroundImage).toBe('none');
   },
 });
 
@@ -82,7 +83,7 @@ export const FeedbackWithLinkAction = meta.story({
     },
   },
   play: async ({ canvas }) => {
-    // A lime ghost button, not a solid one
+    // A teal ghost button, not a solid one
     const link = canvas.getByRole('link', { name: 'Share feedback' });
     await expect(getComputedStyle(link).color).toBe(feedbackButtonColor);
     await expect(getComputedStyle(link).backgroundColor).toBe(

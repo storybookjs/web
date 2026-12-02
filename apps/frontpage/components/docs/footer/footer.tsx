@@ -10,11 +10,10 @@ import type { SendFeedback } from './types';
 export type ReactionsProps = null | 'up' | 'down';
 
 /**
- * The look of the feedback `Callout` in `@repo/ui`: an animated lime and amber
- * border around a lime-to-amber background
+ * The look of the feedback `Callout` in `@repo/ui`: a teal outline on the
+ * page's own background
  */
-const feedbackSurface =
-  'ui-gradient-callout [--callout-fill:linear-gradient(120deg,theme(colors.lime.100),theme(colors.amber.100))] [--callout-stops:theme(colors.lime.500),theme(colors.amber.500),theme(colors.lime.500)] dark:[--callout-fill:linear-gradient(120deg,rgb(163_230_53/0.1),rgb(251_191_36/0.1)),linear-gradient(theme(colors.slate.900),theme(colors.slate.900))] dark:[--callout-stops:theme(colors.lime.400),theme(colors.amber.400),theme(colors.lime.400)]';
+const feedbackSurface = 'border border-teal-600 dark:border-teal-500';
 const githubDocsBaseUrl = 'https://github.com/storybookjs/storybook/tree/next';
 
 interface FooterProps {
@@ -64,8 +63,8 @@ export function DocsFooter({ isIndexPage, sendFeedback }: FooterProps) {
             <button
               type="button"
               className={cn(
-                'h-8 w-8 rounded-full hover:bg-lime-200 dark:hover:bg-lime-300/15',
-                reaction === 'up' && 'bg-lime-200 dark:bg-lime-300/15',
+                'h-8 w-8 rounded-full hover:bg-teal-100 dark:hover:bg-teal-400/15',
+                reaction === 'up' && 'bg-teal-100 dark:bg-teal-400/15',
               )}
               onClick={() => {
                 selectReaction('up');
@@ -76,8 +75,8 @@ export function DocsFooter({ isIndexPage, sendFeedback }: FooterProps) {
             <button
               type="button"
               className={cn(
-                'h-8 w-8 rounded-full hover:bg-lime-200 dark:hover:bg-lime-300/15',
-                reaction === 'down' && 'bg-lime-200 dark:bg-lime-300/15',
+                'h-8 w-8 rounded-full hover:bg-teal-100 dark:hover:bg-teal-400/15',
+                reaction === 'down' && 'bg-teal-100 dark:bg-teal-400/15',
               )}
               onClick={() => {
                 selectReaction('down');

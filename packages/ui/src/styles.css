@@ -44,25 +44,16 @@
       border-box;
 }
 
-/*
- * A callout with an animated gradient border. --callout-stops sets the
- * border's colours and --callout-fill its background; without them, the
- * border runs blue to pink around a --callout-bg background.
- */
 .ui-gradient-callout {
   animation: 8s ui-gradient-badge-rotate linear infinite;
   border: 1px solid transparent;
   background:
-    var(--callout-fill, linear-gradient(var(--callout-bg), var(--callout-bg)))
-      padding-box,
+    linear-gradient(var(--callout-bg), var(--callout-bg)) padding-box,
     conic-gradient(
         from var(--gradient-badge-angle),
-        var(
-          --callout-stops,
-          rgb(71 145 255 / 1),
-          rgb(255 71 133 / 1),
-          rgb(71 145 255 / 1)
-        )
+        rgb(71 145 255 / 1),
+        rgb(255 71 133 / 1),
+        rgb(71 145 255 / 1)
       )
       border-box;
 }

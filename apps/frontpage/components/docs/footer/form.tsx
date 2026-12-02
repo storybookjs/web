@@ -84,7 +84,7 @@ export function Form({
           <textarea
             id="feedback"
             name="feedback"
-            className="h-24 w-full rounded-md border border-lime-300 bg-white/70 p-2 text-sm dark:border-lime-300/30 dark:bg-slate-950/60"
+            className="h-24 w-full rounded-md border border-teal-600 bg-transparent p-2 text-sm dark:border-teal-500"
             placeholder={`What ${reaction === 'up' ? 'was' : 'wasn’t'} helpful?`}
           />
           <label htmlFor="comment" style={inaccessiblyVisuallyHiddenStyles}>
@@ -109,7 +109,7 @@ export function Form({
           <div>Your feedback has been received!</div>
           {state.url ? (
             <a
-              className="text-lime-800 underline underline-offset-4 dark:text-lime-300"
+              className="text-teal-700 underline underline-offset-4 dark:text-teal-400"
               target="_blank"
               href={state.url}
               rel="noopener"
@@ -150,7 +150,7 @@ function SubmitButton() {
       // The light colours replace the button's own blue, which only another
       // `@repo/ui` class can; the dark ones are the site's, so they follow its
       // theme switch
-      className="ui-text-lime-800 hover:ui-bg-lime-600/15 dark:text-lime-300 dark:hover:bg-lime-300/10"
+      className="ui-text-teal-700 hover:ui-bg-teal-600/10 dark:text-teal-400 dark:hover:bg-teal-400/10"
     >
       {text}
     </Button>

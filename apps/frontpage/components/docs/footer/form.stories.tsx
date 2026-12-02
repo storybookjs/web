@@ -50,21 +50,21 @@ const fadedIn = (element: Element) =>
     }
   });
 
-/** The lime of the form's button and link text in the light theme */
-const lime = 'rgb(63, 98, 18)';
+/** The teal of the form's button and link text in the light theme */
+const teal = 'rgb(15, 118, 110)';
 
 export const Default = meta.story({
   play: async ({ canvas }) => {
-    // A lime ghost button, not a solid blue one
+    // A teal ghost button, not a solid blue one
     const submit = canvas.getByRole('button', { name: /send feedback/i });
     await fadedIn(submit);
-    await expect(getComputedStyle(submit).color).toBe(lime);
+    await expect(getComputedStyle(submit).color).toBe(teal);
     await expect(getComputedStyle(submit).backgroundColor).toBe(
       'rgba(0, 0, 0, 0)',
     );
     await expect(
       getComputedStyle(canvas.getByLabelText('Optional feedback')).borderColor,
-    ).toBe('rgb(190, 242, 100)');
+    ).toBe('rgb(13, 148, 136)');
   },
 });
 
@@ -79,7 +79,7 @@ export const Dark = meta.story({
   play: async ({ canvas }) => {
     const submit = canvas.getByRole('button', { name: /send feedback/i });
     await fadedIn(submit);
-    await expect(getComputedStyle(submit).color).toBe('rgb(190, 242, 100)');
+    await expect(getComputedStyle(submit).color).toBe('rgb(45, 212, 191)');
   },
 });
 
@@ -103,7 +103,7 @@ export const SuccessAfterSubmit = meta.story({
     await expect(
       getComputedStyle(canvas.getByRole('link', { name: /view on github/i }))
         .color,
-    ).toBe(lime);
+    ).toBe(teal);
   },
 });
 
