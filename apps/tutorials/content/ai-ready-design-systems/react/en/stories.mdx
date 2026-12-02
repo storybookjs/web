@@ -7,7 +7,7 @@ description: 'Discover how agents consume stories, and learn what stories work b
 Every story you've written to document your design system to humans, or test component behavior, is also available via the Storybook MCP and skills.
 
 <figure>
-  <img src="/ai-ready-design-systems/story-view.png" alt="Screenshot of the Storybook UI for a given story, alongside the 'docs-show-story' MCP tool output for the same story." />
+  <img src="/ai-ready-design-systems/stories/story-view.png" alt="Screenshot of the Storybook UI for a given story, alongside the 'docs-show-story' MCP tool output for the same story." />
   <figcaption>Human and agent views of the same story</figcaption>
 </figure>
 
@@ -18,7 +18,7 @@ The `docs-show` tool outputs a component's first three stories alongside docgen,
 Not all stories provide equal value to agents. In our evaluation, across 600 agent runs with a Storybook MCP, agents called `docs-show-story` with only 34 distinct stories, across 285 requests. Across all variations of Storybook content we tested, that's fewer than 7% of all stories.
 
 <figure>
-  <img src="/ai-ready-design-systems/story-reach-by-size.svg" alt="TODO" />
+  <img src="/ai-ready-design-systems/stories/story-reach-by-size.svg" alt="TODO" />
   <figcaption>Share of stories loaded explicitly, inlined by <code>docs-show</code>, or never loaded for 11 Storybook experimental cases. Numbers are averaged across 50 agent runs.</figcaption>
 </figure>
 
@@ -33,7 +33,7 @@ What's the minimum set of stories that agents should have access to? What compel
 We found two reasons dominate why agents reach for stories: agents either want examples of how a component is already used (43%), or they want to learn something they could not deduce from docgen (like default HTML attributes, or behaviour). For some tasks, agents also reach for specialist knowledge like ARIA attributes injected on a component, or examples of ARIA labels. In composition-heavy design systems, we expect anatomy and example stories to take a bigger role as they document how components are wired together.
 
 <figure>
-  <img src="/ai-ready-design-systems/reason-families.svg" alt="TODO" />
+  <img src="/ai-ready-design-systems/stories/reason-families.svg" alt="TODO" />
   <figcaption>Reasons why agents load an individual story.</figcaption>
 </figure>
 
@@ -52,7 +52,7 @@ In experiments we ran with very rich MDX documentation, we noticed some types of
 Most of the time, agents operated on very little knowledge when deciding to load a story. 61% of decisions to load a story relied on its name alone.
 
 <figure>
-  <img src="/ai-ready-design-systems/what-agent-had-seen.svg" alt="Graph showing agents fetch stories based on their name alone 61% of the time, based on name and a short description 31% of the time, based on previously seen story content 7% of the time and based on name guesses 1% of the time." />
+  <img src="/ai-ready-design-systems/stories/what-agent-had-seen.svg" alt="Graph showing agents fetch stories based on their name alone 61% of the time, based on name and a short description 31% of the time, based on previously seen story content 7% of the time and based on name guesses 1% of the time." />
   <figcaption>How much information agents had before deciding to fetch a story</figcaption>
 </figure>
 

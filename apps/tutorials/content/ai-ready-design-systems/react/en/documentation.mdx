@@ -10,7 +10,26 @@ Documentation is the heart of a design system. No amount of components and desig
 
 Storybook docs use [the MDX format](https://storybook.js.org/docs/writing-docs/mdx), an augmented version of Markdown that can embed custom React code (or Vue [with an addon](https://www.npmjs.com/package/storybook-addon-vue-mdx)). Storybook also supports loading [raw Markdown content](https://storybook.js.org/docs/api/doc-blocks/doc-block-markdown).
 
+When an agent requests information about a component, Storybook serves the MDX file attached to that component, alongside its docgen and its first three stories. Storybook also exposes a list of all the MDX documentation pages that are [not attached to a component](https://storybook.js.org/docs/writing-docs/mdx#writing-unattached-documentation), such as brand or accessibility guidelines. In our evals, we've seen agents reach for these guidelines when relevant to the task at hand, and ignore them when irrelevant.
+
+
+<figure>
+  <img src="/ai-ready-design-systems/documentation/reads-by-workflow.svg" alt="Graph showing how often different prompts read specific guideline pages. All UI creation prompts relied on component selection guidelines, and some read branding guidelines. A generic frontend bug fixing prompt almost never read docs. An accessibility issue prompt always read the accessibility guidelines." />
+  <figcaption>Guidelines on specific topics were loaded by agents only when relevant to the prompt. An accessibility issue prompt, for instance, always loaded the accessibility guidelines. This shows Storybook provides an effective summary of available docs content to agents.</figcaption>
+</figure>
+
+### MDX limitations
+
+In Storybook 11.0, we serve the source code of your MDX files to agents when they request documentation. Serving source code without any transformation provides great performance, but it means custom MDX docs blocks are not rendered, potentially leading to incomplete documentation from the agent's perspective.
+
+We are actively working to improve our MDX parser and aim to fully render custom MDX for agents in Storybook 11.1. We have a RFC open on this topic, and we welcome community feedback.
+
+<Callout variant="feedback" action={{ label: 'Give feedback', event: 'read_rfc_mdx_agents', href: "https://frog.tips/#TODO" }}>Participate to the RFC on custom MDX support in agent outputs</Callout>
+
+
 ### TODO: MDX ---- Manifest translation
+
+
 
 <div style={{ border: '3px solid red', padding: '3rem 1rem 0', position: 'relative'}}>
   <span style={{ position: 'absolute', top: '1rem', left: '1rem', fontWeight: 900, color: 'red'}}>TODO</span>
