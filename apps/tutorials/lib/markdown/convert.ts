@@ -18,6 +18,7 @@ import remarkStringify from 'remark-stringify';
 import { unified } from 'unified';
 import { visit } from 'unist-util-visit';
 import { absoluteUrl } from '../base-path';
+import { contentValue } from '../mdx/content-values';
 import { resolveHref } from '../mdx/resolve-href';
 import { site } from '../site';
 import { markdownUrl } from './urls';
@@ -477,23 +478,17 @@ function structure(children: RootContent[]): RootContent[] {
 }
 
 /**
- * The value of an attribute written as a string, or as an expression that is
- * a string literal
+ * The value of an attribute written as a string, or as an expression that
+ * stands for a string: a string literal, or a template string whose
+ * placeholders are names content may use, such as `${host}`
  */
 function attribute(node: JsxElement, name: string): string | undefined {
   for (const attr of node.attributes) {
     if (attr.type !== 'mdxJsxAttribute' || attr.name !== name) continue;
     const { value } = attr;
     if (typeof value === 'string') return value;
-    const [statement] = value?.data?.estree?.body ?? [];
-    if (
-      statement?.type === 'ExpressionStatement' &&
-      statement.expression.type === 'Literal' &&
-      typeof statement.expression.value === 'string'
-    ) {
-      return statement.expression.value;
-    }
-    return undefined;
+    const result = contentValue(value?.data?.estree);
+    return typeof result === 'string' ? result : undefined;
   }
   return undefined;
 }

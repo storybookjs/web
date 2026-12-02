@@ -11,6 +11,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { mdxComponents, NewsletterForm } from '@repo/ui';
 import { LocalImage } from '@repo/ui/server';
 import { afterEach, expect, test } from 'vitest';
+import { host } from '../../constants';
 import { A } from '../../components/mdx/a';
 import { TutorialCallout } from '../../components/mdx/callout';
 import { Badge, Badges } from '../../components/mdx/badges';
@@ -423,6 +424,18 @@ test('an explicit copy action keeps its text and gains the event', async () => {
     label: 'Copy the prompt',
     copy: 'It\'s "quoted" \\ here',
     labelOnSuccess: 'Done',
+    event: 'TutorialCalloutAction',
+  });
+});
+
+test('a copy action fills in the values content uses by name', async () => {
+  const [callout] = await calloutsOf(
+    // eslint-disable-next-line no-template-curly-in-string -- MDX as written
+    '<Callout variant="prompt" action={{ label: \'Copy prompt\', copy: `Read ${host}/tutorials/a.md` }}>Shown text.</Callout>',
+  );
+  expect(callout.action).toEqual({
+    label: 'Copy prompt',
+    copy: `Read ${host}/tutorials/a.md`,
     event: 'TutorialCalloutAction',
   });
 });

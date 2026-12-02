@@ -10,6 +10,7 @@ import remarkParse from 'remark-parse';
 import { unified } from 'unified';
 import { SKIP, visit } from 'unist-util-visit';
 import { expect, test } from 'vitest';
+import { host } from '../../constants';
 import { mdxToMarkdown } from './convert';
 
 const contentRoot = path.resolve(
@@ -593,6 +594,20 @@ test('images and files are absolute', () => {
       '[Download](https://storybook.js.org/tutorials/a/file.zip)',
       '',
     ),
+  );
+});
+
+test('attributes that use a value by name convert with it filled in', () => {
+  /* eslint-disable no-template-curly-in-string -- MDX as written */
+  const source = lines(
+    '<img src={`${host}/a.png`} alt={`Logo of ${host}`} />',
+    '',
+    '<img src={`${unknown}/b.png`} alt="Left out" />',
+  );
+  /* eslint-enable no-template-curly-in-string -- End of the MDX above */
+
+  expect(mdxToMarkdown(source)).toBe(
+    lines(`![Logo of ${host}](${host}/a.png)`, ''),
   );
 });
 

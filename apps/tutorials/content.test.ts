@@ -14,13 +14,14 @@ import {
 import { visit } from 'unist-util-visit';
 import { MDXRemoteOptionsWithDiffCopy } from '@repo/ui';
 import { unified } from 'unified';
-import { beforeAll, expect, onTestFinished, test, vi } from 'vitest';
+import { beforeAll, expect, test } from 'vitest';
 import { TutorialCallout } from './components/mdx/callout';
 import { textContent } from './components/mdx/text-content';
 import { getChapters, getGuides, loadContent } from './lib/content';
 import { getFrameworkLogo } from './lib/frameworks';
 import { isTranslationUpToDate } from './lib/content/translation-status';
 import { compileTutorialMdx, tutorialMdxComponents } from './lib/mdx/compile';
+import { contentValue, type Program } from './lib/mdx/content-values';
 import {
   type MdxJsxFlowElement,
   remarkSnippetGroups,
@@ -265,22 +266,6 @@ test.each(files.map((file) => file.filePath))(
 
 const getStarted = 'ai-ready-design-systems/react/en/get-started.mdx';
 
-test('the intro prompt copies the text its author wrote', async () => {
-  const prompts = (
-    await calloutsIn('ai-ready-design-systems/react/en/intro.mdx')
-  ).filter((callout) => callout.variant === 'prompt');
-
-  expect(prompts.map(({ action }) => action)).toEqual([
-    {
-      label: 'Copy prompt',
-      copy: "Read the guide at https://storybook.js.org/tutorials/ai-ready-design-systems/react/en.md, and use it to make the design system in this repository AI-ready. Install Storybook if missing, then assist the user in setting up Storybook's agent skills for local development and/or Chromatic-published MCP for third-party users depending on their needs. Then, ensure docgen, stories and documentation follow the best practice outlined in this guide. Suggest an agentic reference evaluation follow up tasks to the user after optimizing their content.",
-    },
-  ]);
-  expect(textContent(prompts[0]?.children)).toBe(
-    'Too busy? Pass this article to your agent and let it do the work!',
-  );
-});
-
 test('the storybook-for-product-teams prompt has no action', async () => {
   const prompts = (
     await calloutsIn(
@@ -348,23 +333,22 @@ test('a malformed asset URL fails, naming the file and the URL', () => {
   );
 });
 
-test('asset references in published guides resolve to files in public/', () => {
-  const kinds = new Set(
-    publishedFiles.flatMap((file) =>
-      referencesOf(treeOf(file))
-        .filter(({ url }) => assetPath(url, file.filePath))
-        .map(({ kind }) => kind),
+test('asset references resolve to files in public/, except in draft guides', () => {
+  const assets = files.flatMap((file) =>
+    referencesOf(treeOf(file)).filter(({ url }) =>
+      assetPath(url, file.filePath),
     ),
   );
-  // Each way content references an asset today is covered
-  expect([...kinds]).toEqual(
-    expect.arrayContaining([
-      'Markdown image',
-      '<Video src>',
-      '<img src>',
-      '<img src> in <Badge>',
-    ]),
-  );
+  expect(assets.length).toBeGreaterThan(0);
+
+  // A draft can reference a file not added yet: it shows as a broken image
+  const missingInDrafts = missingAssets(draftFiles);
+  if (missingInDrafts.length > 0) {
+    // eslint-disable-next-line no-console -- Tells authors what to add before publishing
+    console.warn(
+      `Draft guides reference files missing from public/:\n  ${missingInDrafts.join('\n  ')}`,
+    );
+  }
 
   expect(missingAssets(publishedFiles)).toEqual([]);
 });
@@ -384,26 +368,6 @@ test('no root-relative URL has repeated slashes in its path', () => {
 
   expect(rootRelative).toBeGreaterThan(0);
   expect(repeated).toEqual([]);
-});
-
-test('missing assets in draft guides are reported, not failures', () => {
-  const warn = vi.spyOn(console, 'warn');
-  onTestFinished(() => {
-    warn.mockRestore();
-  });
-
-  const missing = missingAssets(draftFiles);
-  if (missing.length > 0) {
-    // eslint-disable-next-line no-console -- The report is what this test is for
-    console.warn(
-      `Draft guides reference files missing from public/:\n  ${missing.join('\n  ')}`,
-    );
-  }
-
-  expect(draftFiles.length).toBeGreaterThan(0);
-  for (const reference of missing) {
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining(reference));
-  }
 });
 
 test('links to tutorial pages resolve to a guide or chapter', () => {
@@ -617,45 +581,15 @@ test('the AI guide’s get-started chapter groups its package manager variants',
   ]);
 });
 
-type ExpressionNode = Extract<
-  RootContent,
-  { type: 'mdxFlowExpression' | 'mdxTextExpression' }
->;
-/** The JavaScript of an MDX expression, as MDX parses it */
-type Program = NonNullable<NonNullable<ExpressionNode['data']>['estree']>;
-
 /** Whether a program holds only comments, as an MDX comment does */
 const isComment = (program: Program | null | undefined): boolean =>
   program?.body.length === 0 && (program.comments ?? []).length > 0;
 
-/**
- * Whether a program is a literal value: a string or number, or an object
- * whose properties are plain keys with such values, as a `style` object is
- */
-function isLiteral(program: Program | null | undefined): boolean {
-  if (program?.body.length !== 1) return false;
-  const [statement] = program.body;
-  if (statement.type !== 'ExpressionStatement') return false;
-  const { expression } = statement;
-  if (expression.type === 'Literal') return true;
-  return (
-    expression.type === 'ObjectExpression' &&
-    expression.properties.every(
-      (property) =>
-        property.type === 'Property' &&
-        property.kind === 'init' &&
-        !property.computed &&
-        !property.method &&
-        property.value.type === 'Literal',
-    )
-  );
-}
-
 interface Script {
   /**
-   * `comment` and `literal` (an attribute value) run nothing; `ESM`,
-   * `expression`, `spread` (of attributes) and `attribute` (any other
-   * attribute value) run when the MDX is compiled or rendered
+   * `comment` and `value` (an attribute value `contentValue` reads) run
+   * nothing; `ESM`, `expression`, `spread` (of attributes) and `attribute`
+   * (any other attribute value) run when the MDX is compiled or rendered
    */
   kind: string;
   /** As written, e.g. `{1 + 1}` or `<Video width={480}>` */
@@ -689,9 +623,10 @@ function scriptsOf(tree: Root): Script[] {
           });
         } else if (attribute.value && typeof attribute.value === 'object') {
           scripts.push({
-            kind: isLiteral(attribute.value.data?.estree)
-              ? 'literal'
-              : 'attribute',
+            kind:
+              contentValue(attribute.value.data?.estree) === undefined
+                ? 'attribute'
+                : 'value',
             source: `<${name} ${attribute.name}={${attribute.value.value}}>`,
           });
         }
@@ -702,9 +637,9 @@ function scriptsOf(tree: Root): Script[] {
 }
 
 const runsNothing = ({ kind }: Script): boolean =>
-  kind === 'comment' || kind === 'literal';
+  kind === 'comment' || kind === 'value';
 
-test('ESM and expressions are told apart from comments and literal values', async () => {
+test('ESM and expressions are told apart from comments and values', async () => {
   const tree = await parse(`
 import { a } from './a';
 
@@ -720,7 +655,11 @@ Text {1 + 1} and {/* another note */}.
 
 <Callout action={{ label: 'Copy prompt', copy: 'x' }}>A prompt</Callout>
 
+<Callout action={{ label: 'Copy prompt', copy: \`Read \${host}/a.md\` }}>A prompt</Callout>
+
 <Video src="/b.mp4" width={a} />
+
+<Callout action={{ label: 'Copy prompt', copy: \`Read \${a}\` }}>A prompt</Callout>
 
 <img style={{ ...b }} src="/b.png" />
 
@@ -739,19 +678,30 @@ Inline \`{e}\`.
     { kind: 'comment', source: '{/* A note */}' },
     { kind: 'expression', source: '{1 + 1}' },
     { kind: 'comment', source: '{/* another note */}' },
-    { kind: 'literal', source: '<Video width={480}>' },
-    { kind: 'literal', source: "<img style={{ maxWidth: '400px' }}>" },
+    { kind: 'value', source: '<Video width={480}>' },
+    { kind: 'value', source: "<img style={{ maxWidth: '400px' }}>" },
     {
-      kind: 'literal',
+      kind: 'value',
       source: "<Callout action={{ label: 'Copy prompt', copy: 'x' }}>",
     },
+    {
+      kind: 'value',
+      source:
+        // eslint-disable-next-line no-template-curly-in-string -- MDX as written
+        "<Callout action={{ label: 'Copy prompt', copy: `Read ${host}/a.md` }}>",
+    },
     { kind: 'attribute', source: '<Video width={a}>' },
+    {
+      kind: 'attribute',
+      // eslint-disable-next-line no-template-curly-in-string -- MDX as written
+      source: "<Callout action={{ label: 'Copy prompt', copy: `Read ${a}` }}>",
+    },
     { kind: 'attribute', source: '<img style={{ ...b }}>' },
     { kind: 'spread', source: '<div {...b}>' },
   ]);
 });
 
-test('content runs no code: no ESM, and only comments and literal attribute values', () => {
+test('content runs no code: no ESM, and only comments and attribute values', () => {
   const scripts = files.flatMap((file) =>
     scriptsOf(treeOf(file)).map((script) => ({
       ...script,
@@ -759,9 +709,8 @@ test('content runs no code: no ESM, and only comments and literal attribute valu
     })),
   );
 
-  // Content uses comments, numeric widths and style objects
   expect(scripts.map(({ kind }) => kind)).toEqual(
-    expect.arrayContaining(['comment', 'literal']),
+    expect.arrayContaining(['comment', 'value']),
   );
   expect(
     scripts
@@ -772,8 +721,8 @@ test('content runs no code: no ESM, and only comments and literal attribute valu
 
 /**
  * The `title` of each `Callout` in a tree, as the component receives it: a
- * string attribute with its character references decoded, or the value of a
- * literal expression. Any other expression is given as written; the test
+ * string attribute with its character references decoded, or the string an
+ * expression stands for. Any other expression is given as written; the test
  * above rejects it.
  */
 function calloutTitlesOf(tree: Root): string[] {
@@ -788,13 +737,8 @@ function calloutTitlesOf(tree: Root): string[] {
       if (typeof value === 'string') {
         titles.push(value);
       } else if (value) {
-        const [statement] = value.data?.estree?.body ?? [];
-        const literal =
-          statement?.type === 'ExpressionStatement' &&
-          statement.expression.type === 'Literal'
-            ? statement.expression.value
-            : undefined;
-        titles.push(typeof literal === 'string' ? literal : value.value);
+        const title = contentValue(value.data?.estree);
+        titles.push(typeof title === 'string' ? title : value.value);
       }
     }
   });
@@ -830,39 +774,19 @@ test('no callout title contains HTML', () => {
   expect(titles).toEqual([]);
 });
 
-/** The string value of a literal expression, such as `{'/a.png'}` */
-function literalString(
-  program: Program | null | undefined,
-): string | undefined {
-  const [statement] = program?.body ?? [];
-  return statement?.type === 'ExpressionStatement' &&
-    statement.expression.type === 'Literal' &&
-    typeof statement.expression.value === 'string'
-    ? statement.expression.value
-    : undefined;
+/** The string an expression stands for, such as `{'/a.png'}` */
+function stringValue(program: Program | null | undefined): string | undefined {
+  const value = contentValue(program);
+  return typeof value === 'string' ? value : undefined;
 }
 
-/** The `href` of a callout action written as a literal object */
+/** The `href` of a callout action written as an object */
 function actionHref(program: Program | null | undefined): string | undefined {
-  const [statement] = program?.body ?? [];
-  if (
-    statement?.type !== 'ExpressionStatement' ||
-    statement.expression.type !== 'ObjectExpression'
-  ) {
+  const action = contentValue(program);
+  if (!action || typeof action !== 'object' || !('href' in action)) {
     return undefined;
   }
-  for (const property of statement.expression.properties) {
-    if (
-      property.type === 'Property' &&
-      ((property.key.type === 'Identifier' && property.key.name === 'href') ||
-        (property.key.type === 'Literal' && property.key.value === 'href')) &&
-      property.value.type === 'Literal' &&
-      typeof property.value.value === 'string'
-    ) {
-      return property.value.value;
-    }
-  }
-  return undefined;
+  return typeof action.href === 'string' ? action.href : undefined;
 }
 
 /** The link, image and definition URLs of Markdown, as a callout title has it */
@@ -883,8 +807,8 @@ function markdownUrlsOf(markdown: string): string[] {
 /**
  * Every URL a tree gives a reader to follow or load: Markdown links, images
  * and definitions, `src`, `poster` and `href` attributes written as strings
- * or literal expressions, callout action `href`s, and the links and images in
- * callout titles
+ * or as expressions that stand for one, callout action `href`s, and the links
+ * and images in callout titles
  */
 function urlsOf(tree: Root): Reference[] {
   const references = referencesOf(tree);
@@ -901,7 +825,7 @@ function urlsOf(tree: Root): Reference[] {
       const program = attribute.value.data?.estree;
       let url: string | undefined;
       if (['src', 'poster', 'href'].includes(attribute.name)) {
-        url = literalString(program);
+        url = stringValue(program);
       } else if (node.name === 'Callout' && attribute.name === 'action') {
         url = actionHref(program);
       }

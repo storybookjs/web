@@ -51,11 +51,11 @@ Run `npm run test -w tutorials` before opening a pull request that changes conte
 - a chapter sets `commit` or `branch` only in a guide with a `codeGithubUrl`, since the link needs the repository;
 - every guide's `coverImagePath`, `thumbImagePath` and `public/<guide>/opengraph-cover.jpg` exist;
 - every `packageManager` fence meta is quoted, and every component used in content is one the site provides;
-- content runs no code: there is no `import` or `export`, and every expression outside code is a comment or a literal attribute value, such as `width={480}` or a `style` object, and no `Callout` title contains `<` or `>`;
+- content runs no code: there is no `import` or `export`, every expression outside code is a comment or an attribute value written out (see [Writing MDX](#writing-mdx)), and no `Callout` title contains `<` or `>`;
 - every URL in content (Markdown links and images, raw `href`, `src` and `poster` attributes, a `Callout` action's `href` and links in a `Callout` title) is an `http:`, `https:` or `mailto:` URL, or has no scheme: a root-relative or relative path or a hash. Any other scheme, such as `javascript:` or `data:`, fails. Title links are read as Markdown parsers read them, which misses some malformed links the page's title renderer still turns into links (Follow-up 9 in [MIGRATION-DECISIONS.md](./MIGRATION-DECISIONS.md));
 - no raw `p`, `ul`, `ol`, `li`, `hr`, `table`, `tr`, `td` or `th` element has attributes.
 
-A few tests also record the content as it is today: the list of guides and the number of chapters, the number of videos of each kind, that each guide index has exactly one `##` heading (`What you'll build`), the snippet groups and callouts of the AI guide's `get-started` chapter, and the prompts in its `intro` and `storybook-for-product-teams` chapters. When a change alters one of these on purpose, update the expected value in `content.test.ts` in the same pull request.
+A few tests also record the content as it is today: the list of guides and the number of chapters, the number of videos of each kind, that each guide index has exactly one `##` heading (`What you'll build`), the snippet groups and callouts of the AI guide's `get-started` chapter, and the prompt in its `storybook-for-product-teams` chapter. When a change alters one of these on purpose, update the expected value in `content.test.ts` in the same pull request.
 
 Three more tests cover the whole site:
 
@@ -269,7 +269,7 @@ authors:
 
 Chapters and guide bodies are [MDX](https://mdxjs.com/): Markdown with JSX. Markdown works as usual, including GitHub-flavoured tables and task lists. Headings get an anchor link. A few things differ from plain Markdown:
 
-- `{` and `}` start a JavaScript expression. Write them as `\{` and `\}` in prose (inside code spans and code blocks they are literal). Content uses expressions only for comments and literal attribute values (`width={480}`, `style={{ maxWidth: '400px' }}`), and has no `import` or `export`; the content tests reject anything else, so content never runs code.
+- `{` and `}` start a JavaScript expression. Write them as `\{` and `\}` in prose (inside code spans and code blocks they are literal). Content uses expressions only for comments and attribute values written out, and has no `import` or `export`; the content tests reject anything else, so content never runs code. An attribute value is a string, number or boolean (`width={480}`), an object of those (`style={{ maxWidth: '400px' }}`), or a template string whose placeholders are names the site provides: ``action={{ label: 'Copy prompt', copy: `Read ${host}/tutorials/…` }}``. `host` is the only name today: the site's origin, `http://localhost:3002` under `next dev` and `https://storybook.js.org` in every build, deploy previews included. Names are added to `contentScope` in `lib/mdx/content-values.ts`; the page and its Markdown both fill them in. Names are not available in prose: `{host}` in text fails the content tests.
 - `<` followed by a letter starts a JSX element. Write `\<` in prose.
 - Comments are `{/* … */}`, not `<!-- … -->`.
 - Indented code blocks do not exist; use fenced code blocks.
