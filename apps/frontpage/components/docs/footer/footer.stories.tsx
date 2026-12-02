@@ -1,4 +1,4 @@
-import { fn } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 import preview from '../../../.storybook/preview';
 import { DocsContext } from '../../../app/docs/provider';
 import { DocsFooter } from './footer';
@@ -38,3 +38,12 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({});
+
+export const AfterThumbsUp = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '👍' }));
+    await waitFor(() =>
+      expect(canvas.getByPlaceholderText('What was helpful?')).toHaveFocus(),
+    );
+  },
+});

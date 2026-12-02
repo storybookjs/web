@@ -62,7 +62,7 @@ export function Form({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration, ease }}
-      className="flex flex-col flex-1 gap-3 px-3 pb-3"
+      className="flex flex-1 flex-col gap-3 px-3 pb-3"
       action={formAction}
     >
       {!state.status ? (
@@ -84,7 +84,7 @@ export function Form({
           <textarea
             id="feedback"
             name="feedback"
-            className="w-full h-24 p-2 text-sm border rounded-md border-zinc-200"
+            className="h-24 w-full rounded-md border border-teal-600 bg-transparent p-2 text-sm dark:border-teal-500"
             placeholder={`What ${reaction === 'up' ? 'was' : 'wasn’t'} helpful?`}
           />
           <label htmlFor="comment" style={inaccessiblyVisuallyHiddenStyles}>
@@ -104,7 +104,7 @@ export function Form({
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="flex flex-col items-center justify-center flex-1 gap-1 text-sm bg-white"
+          className="flex flex-1 flex-col items-center justify-center gap-1 text-sm"
         >
           <div>Your feedback has been received!</div>
           {state.url ? (
@@ -124,7 +124,7 @@ export function Form({
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="flex flex-col items-center justify-center flex-1 gap-1 text-sm bg-white"
+          className="flex flex-1 flex-col items-center justify-center gap-1 text-sm"
         >
           <div>{state.message}</div>
         </motion.div>
