@@ -27,6 +27,7 @@ const languageMap = {
   html: 'sh',
   md: 'sh',
   yaml: 'sh',
+  diff: 'diff',
 } as const;
 
 export const Pre: FC<PreProps> = ({ children, raw, ...restProps }) => {

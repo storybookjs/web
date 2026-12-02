@@ -54,7 +54,41 @@ export const ShellIcon: FC<IconProps> = ({ className }) => (
       strokeLinejoin="round"
       strokeWidth="1.2"
     />
-    <rect height="17" rx="1.5" stroke="currentColor" width="17" x="0.5" y="0.5" />
+    <rect
+      height="17"
+      rx="1.5"
+      stroke="currentColor"
+      width="17"
+      x="0.5"
+      y="0.5"
+    />
+  </svg>
+);
+
+export const DiffIcon: FC<IconProps> = ({ className }) => (
+  <svg
+    className={className}
+    fill="none"
+    height={18}
+    viewBox="0 0 18 18"
+    width={18}
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M4.75 11.75H8.75M10.5 11.75H14.5M12.5 9.75V13.75"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.2"
+    />
+    <rect
+      height="17"
+      rx="1.5"
+      stroke="currentColor"
+      width="17"
+      x="0.5"
+      y="0.5"
+    />
   </svg>
 );
 
