@@ -204,14 +204,14 @@ function missingAssets(of: ContentFile[]): string[] {
 const publishedFiles = files.filter((file) => !draftGuides.has(file.guide));
 const draftFiles = files.filter((file) => draftGuides.has(file.guide));
 
-test('there are 4 guides and 319 chapters', () => {
+test('there are 4 guides and 320 chapters', () => {
   expect(guides.map((guide) => guide.slug).sort()).toEqual([
     'ai-ready-design-systems',
     'intro-to-storybook',
     'ui-testing-handbook',
     'visual-testing-handbook',
   ]);
-  expect(chapters).toHaveLength(319);
+  expect(chapters).toHaveLength(320);
   expect([...draftGuides]).toEqual(['ai-ready-design-systems']);
 });
 
@@ -261,19 +261,19 @@ test.each(files.map((file) => file.filePath))(
 
 const getStarted = 'ai-ready-design-systems/react/en/get-started.mdx';
 
-test('the get-started prompt copies the text its author wrote', async () => {
-  const prompts = (await calloutsIn(getStarted)).filter(
-    (callout) => callout.variant === 'prompt',
-  );
+test('the intro prompt copies the text its author wrote', async () => {
+  const prompts = (
+    await calloutsIn('ai-ready-design-systems/react/en/intro.mdx')
+  ).filter((callout) => callout.variant === 'prompt');
 
   expect(prompts.map(({ action }) => action)).toEqual([
     {
       label: 'Copy prompt',
-      copy: "TODO TODO TODO. Read the guide starting at HTTPS://URL, follow the next pages in the guide, and make the design system in this repository AI-ready. Install Storybook if it's missing, then guide the install in setting up Storybook's agent skills for local development, Chromatic-published MCP for third-party users, and then help the user reorganise their content to match the best practice highlighted in this guide.",
+      copy: "Read the guide at https://storybook.js.org/tutorials/ai-ready-design-systems/react/en.md, and use it to make the design system in this repository AI-ready. Install Storybook if missing, then assist the user in setting up Storybook's agent skills for local development and/or Chromatic-published MCP for third-party users depending on their needs. Then, ensure docgen, stories and documentation follow the best practice outlined in this guide. Suggest an agentic reference evaluation follow up tasks to the user after optimizing their content.",
     },
   ]);
   expect(textContent(prompts[0]?.children)).toBe(
-    'Too busy? Pass this article to your agent to improve your design system!',
+    'Too busy? Pass this article to your agent and let it do the work!',
   );
 });
 
@@ -296,6 +296,7 @@ test('asides with a variant class become callouts with that variant', async () =
   const callouts = await calloutsIn(getStarted);
 
   expect(callouts.map(({ variant }) => variant)).toEqual([
+    'info',
     'prompt',
     'info',
     'info',
@@ -396,12 +397,6 @@ test('missing assets in draft guides are reported, not failures', () => {
   }
 
   expect(draftFiles.length).toBeGreaterThan(0);
-  // A known gap until the image is added
-  const droppy =
-    'ai-ready-design-systems/index.mdx: /ai-ready-ds-guide/droppy.png';
-  expect(missing.includes(droppy)).toBe(
-    !isPublicFile('/ai-ready-ds-guide/droppy.png'),
-  );
   for (const reference of missing) {
     expect(warn).toHaveBeenCalledWith(expect.stringContaining(reference));
   }
@@ -545,9 +540,9 @@ test('videos keep their width or their controls', () => {
     });
   }
 
-  // 354 videos: 245 loop, 102 have a fixed width, 7 have controls
+  // 356 videos: 247 loop, 102 have a fixed width, 7 have controls
   expect(counts).toEqual({
-    'src only': 245,
+    'src only': 247,
     'width={480}': 77,
     'width={520}': 25,
     controls: 7,
@@ -595,7 +590,7 @@ test('no guide index contains a raw <h2>', () => {
   );
 });
 
-test('the AI guide’s get-started chapter has 4 snippet groups of 3', async () => {
+test('the AI guide’s get-started chapter groups its package manager variants', async () => {
   const tree = await parse(
     bodyOf('ai-ready-design-systems/react/en/get-started.mdx'),
   );
@@ -610,6 +605,7 @@ test('the AI guide’s get-started chapter has 4 snippet groups of 3', async () 
   expect(
     groups.map((blocks) => blocks.map((block) => block.packageManager)),
   ).toEqual([
+    ['npm'],
     ['npm', 'pnpm', 'yarn'],
     ['npm', 'pnpm', 'yarn'],
     ['npm', 'pnpm', 'yarn'],

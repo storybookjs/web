@@ -423,7 +423,7 @@ For example, `https://storybook.js.org/tutorials/intro-to-storybook/react/en.md`
 ### What each document contains
 
 - **Chapter:** the title as a `#` heading and the description, then a quoted line naming the guide, framework and language, with links to the chapter's page and to the whole guide's Markdown. Then the chapter's text, and a link to the next chapter's Markdown when there is one.
-- **Guide overview:** the title, the hero description, the overview, the guide page's text, the table of contents (chapter titles linking their Markdown, with descriptions) in React and English where the guide has them, else in its first translation, and a list of translations, each linking its whole-guide Markdown.
+- **Guide overview:** the title, the hero description, the overview and the guide page's text. Then a list of translations, each linking its whole-guide Markdown, and the table of contents (chapter titles linking their Markdown, with descriptions) in React and English where the guide has them, else in its first translation, with a line telling the reader to change the language in a chapter's URL for another translation.
 - **Whole guide:** the title, a quoted line naming the framework and language with links to the guide's page and its overview's Markdown, and the overview. Then every chapter of that translation in table-of-contents order, each under a `##` heading with its title and its description; the chapters' own headings move down one level.
 - **`llms.txt`:** the site's title and description, then for each guide its overview's Markdown, its whole-guide Markdown in every translation, and its chapters' Markdown in React and English where the guide has them, else in its first translation.
 
