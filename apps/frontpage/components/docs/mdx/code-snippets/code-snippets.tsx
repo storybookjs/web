@@ -1,22 +1,12 @@
-/* eslint-disable no-nested-ternary -- TODO: Refactor */
 'use client';
 
-import { useEffect, useState, type FC, type ReactNode } from 'react';
+import type { FC, ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { getVersion, type CodeSnippetsProps, latestVersion } from '@repo/utils';
-import { Button, CodeSnippetsWrapper, mdxComponents } from '@repo/ui';
+import { Button, CodeSnippets, mdxComponents } from '@repo/ui';
 import { CloseIcon, InfoIcon } from '@storybook/icons';
 import { useDocs } from '../../../../app/docs/provider';
 import { buildPathWithVersion } from '../../../../lib/build-path-with-version';
-import { getFilters } from './utils/get-filters';
-import {
-  getActiveContentTabs,
-  getActiveContent,
-} from './utils/get-active-content';
-import { Dropdown } from './dropdown';
-import { transformVueTabTitle } from './utils/transform-vue-tab-title';
-import { getTabVariants } from './utils/get-tab-variants';
-import { type Tab, Tabs } from './tabs';
 
 const Link = mdxComponents.A;
 
@@ -26,20 +16,6 @@ interface CodeSnippetsClientProps {
   snippetPath?: string;
   variant?: "default" | "new-users";
 }
-
-const getInitialTab = (tabs: Tab[], activeSnippetTabs: string[]) => {
-  let initialTab: Tab | undefined;
-
-  activeSnippetTabs.forEach((localTab) => {
-    const variants = getTabVariants(localTab);
-    initialTab ??= tabs.find((tab) => tab.id === localTab);
-    initialTab ??= tabs.find((tab) => variants.includes(tab.id));
-    initialTab ??= tabs.find((tab) =>
-      variants.some((variant) => tab.id.includes(variant) || variant.includes(tab.id)),
-    );
-  });
-  return initialTab;
-};
 
 function Error() {
   return (
@@ -163,149 +139,27 @@ export const CodeSnippetsClient: FC<CodeSnippetsClientProps> = ({
     setPackageManager,
     setSnippetTabs,
   } = useDocs();
-  const [activeTab, setActiveTab] = useState<Tab['id'] | null>(null);
 
   const pathname = usePathname();
   const activeRenderer = getActiveRenderer(activeRendererIn, pathname);
 
-  // Get filters - If preformatted text, we don't need filters
-  const filters = getFilters({ content: content ?? [], activeRenderer });
-
-  const handleLanguage = (id: string) => {
-    setLanguage(id);
-  };
-
-  const handlePackageManager = (id: string) => {
-    setPackageManager(id);
-  };
-
-  const handleTabChange = (id: string) => {
-    setActiveTab(id);
-    setSnippetTabs(id);
-  };
-
-  // Get possible tabs and their content
-  const { activeContentTabs, error: errorTabs } = getActiveContentTabs({
-    content: content ?? [],
-    filters,
-    activeLanguage,
-    activePackageManager,
-    activeRenderer,
-  });
-
-  const tabs = activeContentTabs
-    ?.filter((item) => Boolean(item.tabTitle))
-    .map((item) => {
-      let tabTitle = item.tabTitle;
-      if (tabTitle && activeRenderer === 'vue') {
-        tabTitle = transformVueTabTitle(tabTitle, activeContentTabs);
-      }
-      return {
-        id: item.tabTitle,
-        title: tabTitle,
-      };
-    }) as Tab[] | undefined;
-
-  useEffect(() => {
-    if (
-      activeLanguage &&
-      activePackageManager &&
-      activeRenderer &&
-      activeSnippetTabs &&
-      tabs &&
-      tabs.length > 0
-    ) {
-      const initialTab = activeSnippetTabs.length > 0 ? getInitialTab(tabs, activeSnippetTabs) : undefined;
-      if (initialTab) {
-        setActiveTab(initialTab.id);
-      } else if (!activeTab) {
-        setActiveTab(tabs[0].id);
-      }
-    } else if (tabs && tabs.length === 0 && activeTab) {
-      setActiveTab(null);
-    }
-  }, [activeTab, tabs, activeLanguage, activePackageManager, activeRenderer, activeSnippetTabs]);
-
-  if (!content)
-    return (
-      <CodeSnippetsWrapper>
-        <Error />
-      </CodeSnippetsWrapper>
-    );
-
-  // Get active snippet content
-  const { activeContent, error: errorActiveContent } = getActiveContent({
-    activeContentTabs,
-    content,
-    filters,
-    activeLanguage,
-    activePackageManager,
-    activeRenderer,
-    activeTab,
-  });
-
-  const error = errorTabs ?? errorActiveContent;
-
   return (
-    <CodeSnippetsWrapper
-      copy={activeContent?.raw ?? ''}
-      top={
-        tabs && tabs.length > 1 ? (
-          <Tabs activeTab={activeTab} onTabChange={handleTabChange} tabs={tabs} />
-        ) : null
-      }
-      bottom={<ActiveInfo {...{ activeTab, pathname }} />}
-      options={
-        <>
-          {filters && filters.languages.length > 1 ? (
-            <Dropdown
-              action={handleLanguage}
-              activeId={activeContent?.language ?? ''}
-              list={filters.languages}
-              type="language"
-            />
-          ) : null}
-          {filters && filters.packageManagers.length > 1 ? (
-            <Dropdown
-              action={handlePackageManager}
-              activeId={activeContent?.packageManager ?? ''}
-              list={filters.packageManagers}
-              type="packageManager"
-            />
-          ) : null}
-        </>
-      }
-      title={activeContent?.filename ?? ''}
-      iconLanguage={
-        activeContent?.packageManager
-          ? 'sh'
-          : activeContent?.language
-            ? ['ts', 'ts-4-9'].includes(activeContent.language)
-              ? 'ts'
-              : 'js'
-            : null
-      }
+    <CodeSnippets
+      content={content}
+      preferences={{
+        renderer: activeRenderer,
+        language: activeLanguage,
+        packageManager: activePackageManager,
+        tabs: activeSnippetTabs ?? [],
+      }}
+      onLanguageChange={setLanguage}
+      onPackageManagerChange={setPackageManager}
+      onTabChange={setSnippetTabs}
+      renderBottom={(activeTab) => <ActiveInfo {...{ activeTab, pathname }} />}
+      fallback={<Error />}
       copyEvent={copyEvent}
       snippetPath={snippetPath}
       variant={variant}
-    >
-      {activeContent?.content ? (
-        <>
-          {error ? (
-            <div className="flex items-center gap-2 px-4 py-3 mb-4 text-orange-900 bg-orange-100 border border-orange-300 rounded dark:border-orange-800 dark:bg-orange-950 dark:text-orange-400">
-              <InfoIcon />
-              {error}
-            </div>
-          ) : null}
-          <section
-            dangerouslySetInnerHTML={{
-              __html: activeContent.content,
-            }}
-          />
-        </>
-      ) : (
-        <Error />
-      )}
-    </CodeSnippetsWrapper>
+    />
   );
 };

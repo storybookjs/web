@@ -62,7 +62,7 @@ export function Form({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration, ease }}
-      className="flex flex-col flex-1 gap-3 px-3 pb-3"
+      className="flex flex-1 flex-col gap-3 px-3 pb-3"
       action={formAction}
     >
       {!state.status ? (
@@ -84,7 +84,7 @@ export function Form({
           <textarea
             id="feedback"
             name="feedback"
-            className="w-full h-24 p-2 text-sm border rounded-md border-zinc-200"
+            className="h-24 w-full rounded-md border border-teal-600 bg-transparent p-2 text-sm dark:border-teal-500"
             placeholder={`What ${reaction === 'up' ? 'was' : 'wasn’t'} helpful?`}
           />
           <label htmlFor="comment" style={inaccessiblyVisuallyHiddenStyles}>
@@ -104,12 +104,12 @@ export function Form({
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="flex flex-col items-center justify-center flex-1 gap-1 text-sm bg-white"
+          className="flex flex-1 flex-col items-center justify-center gap-1 text-sm"
         >
           <div>Your feedback has been received!</div>
           {state.url ? (
             <a
-              className="text-blue-500 underline underline-offset-4"
+              className="text-teal-700 underline underline-offset-4 dark:text-teal-400"
               target="_blank"
               href={state.url}
               rel="noopener"
@@ -124,7 +124,7 @@ export function Form({
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="flex flex-col items-center justify-center flex-1 gap-1 text-sm bg-white"
+          className="flex flex-1 flex-col items-center justify-center gap-1 text-sm"
         >
           <div>{state.message}</div>
         </motion.div>
@@ -142,7 +142,16 @@ function SubmitButton() {
   }, [pending]);
 
   return (
-    <Button variant="solid" size="md" type="submit" aria-disabled={pending}>
+    <Button
+      variant="ghost"
+      size="md"
+      type="submit"
+      aria-disabled={pending}
+      // The light colours replace the button's own blue, which only another
+      // `@repo/ui` class can; the dark ones are the site's, so they follow its
+      // theme switch
+      className="ui-text-teal-700 hover:ui-bg-teal-600/10 dark:text-teal-400 dark:hover:bg-teal-400/10"
+    >
       {text}
     </Button>
   );

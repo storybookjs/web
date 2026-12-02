@@ -2,10 +2,7 @@ import fs from 'node:fs';
 import type { CodeSnippetsProps, DocsVersion } from '@repo/utils';
 import { unified } from 'unified';
 import remarkParse from 'remark-parse';
-import rehypePrettyCode from 'rehype-pretty-code';
-import remarkRehype from 'remark-rehype';
-import rehypeStringify from 'rehype-stringify';
-import { rehypePrettyCodeOptions } from '@repo/ui';
+import { highlightCode } from '@repo/ui/server';
 import { removeCsfWarning } from './remove-csf-warning';
 
 interface MetadataProps {
@@ -42,14 +39,7 @@ export const getMetadata = async ({ path, activeVersion }: MetadataProps) => {
   const content: CodeSnippetsProps[] = await Promise.all(
     codeBlocks.map(async (block) => {
       const code = removeCsfWarning(block.value);
-      // We are bringing back the necessary values to render the code block
-      const valueWithBackticks = `\`\`\`${block.lang ?? 'unknown'}\n${code}\n\`\`\``;
-      const result = await unified()
-        .use(remarkParse)
-        .use(remarkRehype)
-        .use(rehypePrettyCode, rehypePrettyCodeOptions as never)
-        .use(rehypeStringify)
-        .process(valueWithBackticks);
+      const html = await highlightCode(code, block.lang ?? undefined);
 
       const matches = block.meta?.match(/(?:\w+)="(?:[^"]*)"/g);
 
@@ -72,7 +62,7 @@ export const getMetadata = async ({ path, activeVersion }: MetadataProps) => {
         language: block.lang ?? undefined,
         ...metadata,
         raw: code,
-        content: result.value,
+        content: html,
       };
     }),
   );

@@ -2,14 +2,32 @@
 
 import type { ReactNode } from 'react';
 import { useAnalytics } from '@repo/utils/analytics';
-import { JSIcon, TSIcon, ShellIcon } from './icons';
+import {
+  DiffIcon,
+  JSIcon,
+  MarkdownIcon,
+  MDXIcon,
+  ShellIcon,
+  SvelteIcon,
+  TSIcon,
+  VueIcon,
+} from './icons';
 import { Copy } from './copy';
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- With an interface, we get this error in ./index: https://github.com/microsoft/TypeScript/issues/5711
 type CodeSnippetsWrapperProps = {
   children: ReactNode;
   copy?: ReactNode;
-  iconLanguage?: 'js' | 'ts' | 'sh' | null;
+  iconLanguage?:
+    | 'js'
+    | 'ts'
+    | 'sh'
+    | 'diff'
+    | 'md'
+    | 'mdx'
+    | 'vue'
+    | 'svelte'
+    | null;
   options?: ReactNode;
   title?: string;
   top?: ReactNode;
@@ -23,6 +41,11 @@ const languageIcons = {
   js: <JSIcon />,
   ts: <TSIcon />,
   sh: <ShellIcon />,
+  diff: <DiffIcon />,
+  md: <MarkdownIcon />,
+  mdx: <MDXIcon />,
+  vue: <VueIcon />,
+  svelte: <SvelteIcon />,
 };
 
 export function CodeSnippetsWrapper({
@@ -40,7 +63,10 @@ export function CodeSnippetsWrapper({
   const track = useAnalytics();
 
   return (
-    <div className="ui-my-6 ui-w-full ui-overflow-hidden ui-rounded ui-border ui-border-zinc-300 dark:ui-border-slate-700">
+    <div
+      className="ui-my-6 ui-w-full ui-overflow-hidden ui-rounded ui-border ui-border-zinc-300 dark:ui-border-slate-700"
+      dir="ltr"
+    >
       <div className="ui-bg-slate-50 dark:ui-bg-slate-950">
         {top ? <div className="ui-px-3 ui-pb-1 ui-pt-3">{top}</div> : null}
         <div className="ui-flex ui-h-12 ui-items-center ui-justify-between ui-border-b ui-border-b-zinc-300 ui-py-2 ui-pl-5 ui-pr-4 dark:ui-border-slate-700">

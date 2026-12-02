@@ -11,13 +11,13 @@ type PreProps = {
   'data-language'?: string;
 };
 
-const languageMap = {
+/** The icon of each language, and of each file extension */
+const icons = {
   js: 'js',
   jsx: 'js',
   javascript: 'js',
   json: 'js',
   jsonc: 'js',
-  mdx: 'js',
   ts: 'ts',
   tsx: 'ts',
   typescript: 'ts',
@@ -25,19 +25,45 @@ const languageMap = {
   shell: 'sh',
   bash: 'sh',
   html: 'sh',
-  md: 'sh',
   yaml: 'sh',
+  yml: 'sh',
+  md: 'md',
+  markdown: 'md',
+  mdx: 'mdx',
+  vue: 'vue',
+  svelte: 'svelte',
+  diff: 'diff',
 } as const;
+
+type Icon = (typeof icons)[keyof typeof icons];
+
+const iconOf = (name: string | undefined): Icon | undefined =>
+  name && Object.prototype.hasOwnProperty.call(icons, name)
+    ? icons[name as keyof typeof icons]
+    : undefined;
+
+/**
+ * The icon of a code block: a diff's, else the icon of the file its title
+ * names (`Task.vue` is Vue, even in an `html` block), else its language's.
+ * Undefined for a language without an icon, which gets the wrapper's default.
+ */
+function iconLanguageOf(
+  language: string | undefined,
+  title: string,
+): Icon | null | undefined {
+  if (language === 'diff') return 'diff';
+  const dot = title.lastIndexOf('.');
+  const fromFile =
+    dot === -1 ? undefined : iconOf(title.slice(dot + 1).toLowerCase());
+  if (fromFile) return fromFile;
+  return language ? iconOf(language) : null;
+}
 
 export const Pre: FC<PreProps> = ({ children, raw, ...restProps }) => {
   const context = useContext(FigureContext);
   const { title } = context ?? {};
 
-  const language = restProps['data-language'];
-  const iconLanguage = language
-    ? // @ts-expect-error - This is fine, it falls back to null if nothing is found
-      (languageMap[language] as (typeof languageMap)[keyof typeof languageMap])
-    : null;
+  const iconLanguage = iconLanguageOf(restProps['data-language'], title ?? '');
 
   return (
     <CodeSnippetsWrapper
