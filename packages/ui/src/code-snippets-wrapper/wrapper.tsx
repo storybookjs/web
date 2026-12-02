@@ -2,14 +2,14 @@
 
 import type { ReactNode } from 'react';
 import { useAnalytics } from '@repo/utils/analytics';
-import { JSIcon, TSIcon, ShellIcon } from './icons';
+import { DiffIcon, JSIcon, TSIcon, ShellIcon } from './icons';
 import { Copy } from './copy';
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- With an interface, we get this error in ./index: https://github.com/microsoft/TypeScript/issues/5711
 type CodeSnippetsWrapperProps = {
   children: ReactNode;
   copy?: ReactNode;
-  iconLanguage?: 'js' | 'ts' | 'sh' | null;
+  iconLanguage?: 'js' | 'ts' | 'sh' | 'diff' | null;
   options?: ReactNode;
   title?: string;
   top?: ReactNode;
@@ -23,6 +23,7 @@ const languageIcons = {
   js: <JSIcon />,
   ts: <TSIcon />,
   sh: <ShellIcon />,
+  diff: <DiffIcon />,
 };
 
 export function CodeSnippetsWrapper({

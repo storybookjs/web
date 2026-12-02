@@ -40,6 +40,20 @@ export const Shell = meta.story({
   },
 });
 
+export const Diff = meta.story({
+  args: {
+    iconLanguage: 'diff',
+    title: 'ci.yml',
+    children: (
+      <pre>
+        <code>{`     steps:
+-      - run: npm test
++      - run: npm run test-storybook`}</code>
+      </pre>
+    ),
+  },
+});
+
 export const NoTitle = meta.story({
   args: { title: undefined },
 });
