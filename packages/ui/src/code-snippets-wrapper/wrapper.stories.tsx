@@ -55,6 +55,60 @@ export const Diff = meta.story({
   },
 });
 
+export const Markdown = meta.story({
+  args: {
+    iconLanguage: 'md',
+    title: 'README.md',
+    children: (
+      <pre>
+        <code>{`# Design system
+
+Run \`npm run storybook\` to browse the components.`}</code>
+      </pre>
+    ),
+  },
+});
+
+export const MDX = meta.story({
+  args: {
+    iconLanguage: 'mdx',
+    title: 'Introduction.mdx',
+    children: (
+      <pre>
+        <code>{`<Meta title="Introduction" />
+
+# Introduction`}</code>
+      </pre>
+    ),
+  },
+});
+
+export const Vue = meta.story({
+  args: {
+    iconLanguage: 'vue',
+    title: 'Task.vue',
+    children: (
+      <pre>
+        <code>{`<template>
+  <button type="button" @click="onClick">{{ label }}</button>
+</template>`}</code>
+      </pre>
+    ),
+  },
+});
+
+export const Svelte = meta.story({
+  args: {
+    iconLanguage: 'svelte',
+    title: 'Task.svelte',
+    children: (
+      <pre>
+        <code>{`<button type="button" on:click>{label}</button>`}</code>
+      </pre>
+    ),
+  },
+});
+
 export const NoTitle = meta.story({
   args: { title: undefined },
 });

@@ -92,6 +92,109 @@ export const DiffIcon: FC<IconProps> = ({ className }) => (
   </svg>
 );
 
+/** The Markdown mark's glyphs (CC0, via Simple Icons) */
+export const MarkdownIcon: FC<IconProps> = ({ className }) => (
+  <svg
+    className={className}
+    fill="none"
+    height={18}
+    viewBox="0 0 18 18"
+    width={18}
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M6.049 14.685V12.153L7.348 13.776 8.646 12.153V14.685H9.945V10.27H8.646L7.348 11.894 6.049 10.27H4.75V14.686ZM14.75 12.477H13.451V10.27H12.153V12.477H10.854L12.801 14.75Z"
+      fill="currentColor"
+    />
+    <rect
+      height="17"
+      rx="1.5"
+      stroke="currentColor"
+      width="17"
+      x="0.5"
+      y="0.5"
+    />
+  </svg>
+);
+
+/** The MDX logo's glyphs (via Simple Icons), thickened to read at this size */
+export const MDXIcon: FC<IconProps> = ({ className }) => (
+  <svg
+    className={className}
+    fill="none"
+    height={18}
+    viewBox="0 0 18 18"
+    width={18}
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M3.398 14.643V12.73L4.556 13.888 5.74 12.703V14.616H6.387V11.142L4.555 12.974 2.75 11.169V14.643ZM8.57 13.512L7.666 12.61 7.209 13.067 8.892 14.75 10.575 13.067 10.117 12.61 9.215 13.512V11.061H8.569V13.512ZM14.722 14.117L13.39 12.784 14.75 11.424 14.293 10.967 12.933 12.327 11.572 10.967 11.114 11.424 12.475 12.784 11.141 14.118 11.598 14.575 12.933 13.241 14.266 14.574 14.722 14.117Z"
+      fill="currentColor"
+      stroke="currentColor"
+      strokeLinejoin="round"
+      strokeWidth="0.5"
+    />
+    <rect
+      height="17"
+      rx="1.5"
+      stroke="currentColor"
+      width="17"
+      x="0.5"
+      y="0.5"
+    />
+  </svg>
+);
+
+/** The Vue logo (via Simple Icons) */
+export const VueIcon: FC<IconProps> = ({ className }) => (
+  <svg
+    className={className}
+    fill="none"
+    height={18}
+    viewBox="0 0 18 18"
+    width={18}
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M14.75 7.75H11.402L10.708 8.946 10.014 7.75H6.665L10.708 14.75ZM10.708 11.951L8.404 7.959H9.896L10.708 9.367l0.811-1.408h1.493Z"
+      fill="currentColor"
+    />
+    <rect
+      height="17"
+      rx="1.5"
+      stroke="currentColor"
+      width="17"
+      x="0.5"
+      y="0.5"
+    />
+  </svg>
+);
+
+/** The Svelte logo (via Simple Icons) */
+export const SvelteIcon: FC<IconProps> = ({ className }) => (
+  <svg
+    className={className}
+    fill="none"
+    height={18}
+    viewBox="0 0 18 18"
+    width={18}
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M10.631 13.732a1.572 1.572 0 0 1-1.688-0.626 1.455 1.455 0 0 1-0.249-1.1 1.381 1.381 0 0 1 0.048-0.185l0.037-0.114 0.102 0.075a2.554 2.554 0 0 0 0.774 0.386l0.073 0.023-0.007 0.073a0.444 0.444 0 0 0 0.08 0.294 0.474 0.474 0 0 0 0.509 0.189 0.436 0.436 0 0 0 0.121-0.053l1.98-1.262a0.412 0.412 0 0 0 0.185-0.275 0.44 0.44 0 0 0-0.074-0.332 0.474 0.474 0 0 0-0.509-0.189 0.436 0.436 0 0 0-0.121 0.053l-0.755 0.482a1.444 1.444 0 0 1-0.402 0.177 1.572 1.572 0 0 1-1.688-0.626 1.455 1.455 0 0 1-0.249-1.101 1.365 1.365 0 0 1 0.617-0.914l1.98-1.262a1.442 1.442 0 0 1 0.402-0.177 1.572 1.572 0 0 1 1.687 0.626 1.455 1.455 0 0 1 0.249 1.101 1.396 1.396 0 0 1-0.047 0.184l-0.037 0.114-0.102-0.074a2.551 2.551 0 0 0-0.774-0.387l-0.074-0.023 0.007-0.073a0.444 0.444 0 0 0-0.08-0.294 0.474 0.474 0 0 0-0.508-0.189 0.436 0.436 0 0 0-0.122 0.053L10.017 9.568a0.412 0.412 0 0 0-0.186 0.276 0.439 0.439 0 0 0 0.075 0.331 0.474 0.474 0 0 0 0.508 0.189 0.437 0.437 0 0 0 0.122-0.053l0.755-0.482a1.44 1.44 0 0 1 0.402-0.176 1.572 1.572 0 0 1 1.688 0.625 1.455 1.455 0 0 1 0.248 1.101 1.366 1.366 0 0 1-0.617 0.915l-1.979 1.261a1.442 1.442 0 0 1-0.402 0.177m3.668-6.357C13.51 6.245 11.951 5.91 10.824 6.628L8.844 7.89a2.271 2.271 0 0 0-1.025 1.521 2.392 2.392 0 0 0 0.236 1.536 2.277 2.277 0 0 0-0.34 0.848 2.42 2.42 0 0 0 0.413 1.83c0.789 1.13 2.348 1.464 3.475 0.747l1.98-1.262a2.27 2.27 0 0 0 1.026-1.521 2.393 2.393 0 0 0-0.236-1.535 2.277 2.277 0 0 0 0.34-0.849 2.419 2.419 0 0 0-0.414-1.83Z"
+      fill="currentColor"
+    />
+    <rect
+      height="17"
+      rx="1.5"
+      stroke="currentColor"
+      width="17"
+      x="0.5"
+      y="0.5"
+    />
+  </svg>
+);
+
 export const JSIcon: FC<IconProps> = ({ className }) => (
   <svg
     className={className}
