@@ -1,13 +1,14 @@
 ---
 title: 'Get started with AI in Storybook'
-tocTitle: 'Get started with Storybook'
+tocTitle: 'Get started'
 description: 'Set up Storybook MCP and skills to provide context to your coding agents'
+branch: ai-ready-ds-guide/after-agentic-setup
 ---
 
 In this chapter, we'll learn how to install Storybook and its AI tools, verify that they work as intended, and publish a MCP server to Chromatic for your colleagues to use. We'll use the Droppy design system as an example, which is based on React.
 
 <Callout variant="info">
-The following frameworks support Storybook's AI features: Angular, React (including Next, Next Vite and TanStack), Vue (including Nuxt), Svelte, SolidJS and Astro.
+The following frameworks support Storybook's AI features: Angular Vite, React, Next (Webpack and Vite), TanStack, Vue 3, Nuxt, Web Components, Svelte, SvelteKit, SolidJS and Astro.
 </Callout>
 
 ## Clone the example repository
@@ -137,37 +138,46 @@ jobs:
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
 ```
-<div style={{ border: '3px solid red', padding: '3rem 1rem 0', position: 'relative'}}>
-  <span style={{ position: 'absolute', top: '1rem', left: '1rem', fontWeight: 900, color: 'red'}}>TODO</span>
 
-  Wait on workflows team to fix the droppy-ds project so I can share a sample here, and share screenshots of where to find one's permalink URL.
+Once you've run the workflow, your Storybook build will be published to Chromatic. You can find the MCP URL in the Chromatic UI. Open your project page, go to "Manage", open the "Collaborate" tab and scroll down to find the MCP server URL.
 
-  Every project in Chromatic has a unique `appId`. You can find the published Storybook (and MCP server) for a given branch or release by using the following URL: `https://<branch>--<appId>.chromatic.com`. Assuming your release branch is `main`, and your `appId` is `1234567890`, the URL to your MCP server is found by appending `/mcp`: `https://main--1234567890.chromatic.com/mcp`.
-</div>
+<Video src="/ai-ready-design-systems/get-started/chromatic-copy-url.webm" />
 
+<Callout variant="info" icon="💡">If you maintain multiple versions of your design system, you can publish each version to a different branch, and have a unique URL for each version's MCP server.</Callout>
 
 ## Set the MCP up for developers' agents
 
 Now that your design system has a MCP server online, product teams can install it in their local repositories for their agents to use.
+Let's try this out with MealDrop, the meal delivery app that uses the Droppy design system. Let's first set up the project locally.
+
+```sh
+git clone https://github.com/storybookjs/mealdrop.git
+cd mealdrop
+git checkout ai-ready-ds-guide/initial
+yarn install
+```
+
+We can now use the `mcp-add` package to add the MCP server. It supports a wide range of agentic development environments.
 
 ```sh packageManager="npm"
-npx mcp-add --type http --url "https://main--1234567890.chromatic.com/mcp" --client-id "cdf3737dff9d485485968e50b63fd8b4" --scope project --name Storybook
+npx mcp-add --type http --url "https://main--6a6b3f5765e7f685e7f73656.chromatic.com/mcp" --client-id "cdf3737dff9d485485968e50b63fd8b4" --scope project --name "Droppy DS Storybook"
 ```
 
 ```sh packageManager="pnpm"
-pnpx mcp-add --type http --url "https://main--1234567890.chromatic.com/mcp" --client-id "cdf3737dff9d485485968e50b63fd8b4" --scope project --name Storybook
+pnpx mcp-add --type http --url "https://main--6a6b3f5765e7f685e7f73656.chromatic.com/mcp" --client-id "cdf3737dff9d485485968e50b63fd8b4" --scope project --name "Droppy DS Storybook"
 ```
 
 ```sh packageManager="yarn"
-yarn exec mcp-add --type http --url "https://main--1234567890.chromatic.com/mcp" --client-id "cdf3737dff9d485485968e50b63fd8b4" --scope project --name Storybook
+yarn dlx mcp-add --type http --url "https://main--6a6b3f5765e7f685e7f73656.chromatic.com/mcp" --client-id "cdf3737dff9d485485968e50b63fd8b4" --scope project --name "Droppy DS Storybook"
 ```
 
-The MCP should now be reachable. Developers can check their agent has access to the MCP by asking it to list available components in the design system. The agent should then call the `docs-list` tool from the MCP server, and list the components in your design system.
+After running this command, the MCP should be reachable. We can verify this by running our agent tool and asking our agent to list available components in Droppy. The agent should then call the `docs-list` tool from the MCP server, and list the components.
+
+<Video src="/ai-ready-design-systems/get-started/use-chromatic-mcp.webm" />
 
 <Callout variant="info">
-
-In some agents like Claude Code, developers must manually approve new MCP servers. Developers should check the MCP server is enabled with their agent's tools in case it is not found.
-
+In some agents like Claude Code, developers must manually approve new MCP servers. Developers should check the MCP server is enabled in their agent in case it is not found.
 </Callout>
 
-Now that you have a Storybook instance up and running, it's time to look into the off-the-shelf benefits of Storybook and the type of content you can add to support your agents.
+
+Now that you know how to install Storybook and publish its MCP server, it's time to look into the off-the-shelf benefits of Storybook and the type of content you can add to support your agents.
