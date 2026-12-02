@@ -569,7 +569,6 @@ test('the AI guide’s get-started chapter groups its package manager variants',
   expect(
     groups.map((blocks) => blocks.map((block) => block.packageManager)),
   ).toEqual([
-    ['npm'],
     ['npm', 'pnpm', 'yarn'],
     ['npm', 'pnpm', 'yarn'],
     ['npm', 'pnpm', 'yarn'],
