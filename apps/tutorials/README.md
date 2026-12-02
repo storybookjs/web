@@ -331,7 +331,7 @@ An aside, set off from the text. The content is Markdown.
 
 `Callout` also takes these props, all optional:
 
-- `variant`: `neutral` (the default), `positive`, `info`, `warning` or `prompt`. `info`, `warning` and `prompt` come with an icon.
+- `variant`: `neutral` (the default), `positive`, `info`, `warning`, `prompt` or `feedback`. `info`, `warning`, `prompt` and `feedback` come with an icon. A `feedback` callout asks readers for their input and stands out in lime and amber: write the request as its text and, with an `action`, link to where feedback goes. It has no default action, and its button is lime rather than blue.
 - `title`: a line above the text, in the text's weight. It takes inline Markdown, such as `**Breaking change**` for a bold title or a link, not HTML: the content tests reject `<` and `>` in a title.
 - `icon`: an emoji that sets or replaces the variant's icon, e.g. `icon="✅"`.
 - `action`: a button at the end of the callout. It either copies a text, `action={{ label: 'Copy prompt', copy: '…' }}`, or opens a link, `action={{ label: 'Read more', href: 'https://…' }}`. A copy button reads "Copied!" for a moment after it is clicked; `labelOnSuccess: '…'` changes that text, and `labelOnSuccess: null` keeps the label. Write the values as quoted strings (or `null` for `labelOnSuccess`): the content tests reject anything else. The site sends the same analytics event for every callout action, so `action` takes no `event`. A link's `href` is used as written: unlike a [link](#links) in the text, a root-relative `href` does not get `/tutorials` and its target is not checked, so write a full URL. It must be an `http:`, `https:` or `mailto:` URL or a path; any other scheme, such as `javascript:`, fails the content tests and the build.
@@ -343,6 +343,10 @@ This API was removed in 9.0.
 </Callout>
 
 <Callout variant="prompt">Add stories for every state of the Button component.</Callout>
+
+<Callout variant="feedback" action={{ label: 'Share feedback', href: 'https://…' }}>
+How is this guide working for you? Tell us what helped and what got in the way.
+</Callout>
 ```
 
 A `prompt` callout without an `action` has a "Copy prompt" button that copies the callout's text as a reader sees it: a link copies as its text, not its URL. To copy something else, such as a longer prompt than the callout shows, give it an `action` with `copy`.
