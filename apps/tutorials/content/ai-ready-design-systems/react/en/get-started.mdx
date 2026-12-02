@@ -71,20 +71,14 @@ We recommend running the prompt if your design system is colocated on the same r
 
 <Callout variant="prompt">Run `npx storybook skills setup` and follow its instructions precisely.</Callout>
 
-<div style={{ border: '3px solid red', padding: '3rem 1rem 0', position: 'relative'}}>
-  <span style={{ position: 'absolute', top: '1rem', left: '1rem', fontWeight: 900, color: 'red'}}>TODO</span>
-  {/* TODO/FIXME, re-record with improved logic to get themes+background wired correctly. */}
-  <p><b>Waiting on https://github.com/storybookjs/storybook/pull/37874</b></p>
+For example, in the `droppy-ds` repository, agentic setup did the following when run with Fable 5.2 on effort `xhigh`:
+* It created 33 stories for 10 commonly used components, with [interaction tests](https://storybook.js.org/docs/writing-tests/interaction-testing) for those components' interaction contracts
+* It set up CSS imports to ensure components were styled
+* It configured the [themes addon](https://storybook.js.org/docs/essentials/themes) to match the HTML attribute used by Droppy for theming
+* It extracted generic background colors from Droppy's design tokens for the [backgrounds addon](https://storybook.js.org/docs/essentials/backgrounds), which react to theme changes
+* It added a CSS theme story that acts as a non-regression test for theming support
 
-  For example, in the `droppy-ds` repository, agentic setup did the following when run with Opus 5.5 on effort `xhigh`:
-  * It created 33 stories for 10 commonly used components, with [interaction tests](https://storybook.js.org/docs/writing-tests/interaction-testing) for those components' interaction contracts
-  * It set up CSS imports to ensure components were styled
-  * It configured the [themes addon](https://storybook.js.org/docs/essentials/themes) to match the HTML attribute used by Droppy for theming
-  * It added a CSS theme story that acts as a non-regression test for theming support
-
-  To see the branch at this stage, run `git checkout ai-ready-ds-guide/after-agentic-setup`. We'll see in the next chapters how to optimize your Storybook content and how to exploit Storybook's AI skills. But first, let's ensure your product teams' agents can also reach the stories you wrote.
-</div>
-
+To see the branch at this stage, run `git checkout ai-ready-ds-guide/after-agentic-setup`. We'll see in the next chapters how to optimize your Storybook content. But first, let's ensure your colleagues' agents can also access your freshly written stories.
 
 
 ## Publish your first Storybook MCP
