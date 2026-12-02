@@ -1,4 +1,4 @@
-import { fn, expect, userEvent } from 'storybook/test';
+import { fn, expect, userEvent, waitFor } from 'storybook/test';
 import preview from '../../../.storybook/preview';
 import { DocsContext } from '../../../app/docs/provider';
 import { Form } from './form';
@@ -39,7 +39,49 @@ const meta = preview.meta({
   },
 });
 
-export const Default = meta.story({});
+/**
+ * Waits until an element and its ancestors have faded in, so the checks
+ * after it, the accessibility checks included, see its final colours
+ */
+const fadedIn = (element: Element) =>
+  waitFor(async () => {
+    for (let node: Element | null = element; node; node = node.parentElement) {
+      await expect(getComputedStyle(node).opacity).toBe('1');
+    }
+  });
+
+/** The lime of the form's button and link text in the light theme */
+const lime = 'rgb(63, 98, 18)';
+
+export const Default = meta.story({
+  play: async ({ canvas }) => {
+    // A lime ghost button, not a solid blue one
+    const submit = canvas.getByRole('button', { name: /send feedback/i });
+    await fadedIn(submit);
+    await expect(getComputedStyle(submit).color).toBe(lime);
+    await expect(getComputedStyle(submit).backgroundColor).toBe(
+      'rgba(0, 0, 0, 0)',
+    );
+    await expect(
+      getComputedStyle(canvas.getByLabelText('Optional feedback')).borderColor,
+    ).toBe('rgb(190, 242, 100)');
+  },
+});
+
+export const Dark = meta.story({
+  decorators: [
+    (Story) => (
+      <div className="dark bg-slate-950 p-3 text-slate-300">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const submit = canvas.getByRole('button', { name: /send feedback/i });
+    await fadedIn(submit);
+    await expect(getComputedStyle(submit).color).toBe('rgb(190, 242, 100)');
+  },
+});
 
 export const SuccessAfterSubmit = meta.story({
   args: {
@@ -54,9 +96,14 @@ export const SuccessAfterSubmit = meta.story({
     const submit = canvas.getByRole('button', { name: /send feedback/i });
     await userEvent.click(submit);
     await expect(args.sendFeedback).toHaveBeenCalled();
+    const received = await canvas.findByText(
+      /your feedback has been received/i,
+    );
+    await fadedIn(received);
     await expect(
-      await canvas.findByText(/your feedback has been received/i),
-    ).toBeInTheDocument();
+      getComputedStyle(canvas.getByRole('link', { name: /view on github/i }))
+        .color,
+    ).toBe(lime);
   },
 });
 
@@ -73,8 +120,6 @@ export const FailureAfterSubmit = meta.story({
     const submit = canvas.getByRole('button', { name: /send feedback/i });
     await userEvent.click(submit);
     await expect(args.sendFeedback).toHaveBeenCalled();
-    await expect(
-      await canvas.findByText(/could not submit feedback/i),
-    ).toBeInTheDocument();
+    await fadedIn(await canvas.findByText(/could not submit feedback/i));
   },
 });
