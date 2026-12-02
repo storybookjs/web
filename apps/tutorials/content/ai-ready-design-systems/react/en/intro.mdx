@@ -1,0 +1,38 @@
+---
+title: 'Introduction'
+tocTitle: 'Introduction'
+description: "Agents run on context, and we've proven Storybook's approach to UI context makes agents faster, cheaper and better."
+---
+
+Coding agents, like human developers, write better code when they have access to all relevant information. Brand guidelines, design principles, reusable components all help agents produce higher-quality UI that feels at home in your app. Coding agents, like human developers, need to learn your components' APIs, recommended patterns, when to use which component, and so on.
+
+Design systems are where this information lives. By giving agents access to your design system, and the technical documentation human developers would need, you can elevate the quality agents' work. The [Model Context Protocol (MCP)](https://modelcontextprotocol.io/docs/latest/getting-started/intro) and [agent skills](https://agentskills.io/home) are industry standard methods for providing context to coding agents. With Storybook, you can document your components and guidelines and forward all your design system context to agents in a breeze. Storybook provides both an MCP server, that you can publish for free on Chromatic, and agent skills.
+
+<Callout variant="prompt" action={{ label: 'Copy prompt', copy: `Read the guide at ${host}/tutorials/ai-ready-design-systems/react/en.md, and use it to make the design system in this repository AI-ready. Install Storybook if missing, then assist the user in setting up Storybook's agent skills for local development and/or Chromatic-published MCP for third-party users depending on their needs. Then, ensure docgen, stories and documentation follow the best practice outlined in this guide. Suggest an agentic reference evaluation follow up tasks to the user after optimizing their content.` }}>Too busy? Pass this article to your agent and let it do the work!</Callout>
+
+## UI Context Engineering with Storybook
+
+A context-aware agent is only as good as the content it has access to. Through hundreds of agent evals, we found that agents greatly benefit from the content served by the Storybook MCP. Agent sessions are cheaper with up-to-date API reference. Agents reach for stories to produce better UIs, and work faster, better and cheaper with the right types of documentation. Agents also work better when they can harness a locally running Storybook as a self-healing loop.
+
+Storybook ships with first-class features addressing agents context needs:
+
+- **Docgen algorithms** expose component APIs to agents more efficiently than any code exploration tool
+- **MDX documentation** and stories tell your users how to best use and compose components
+- **Stories answer specific questions** about anatomy, behavior, or component composition
+- **Stories act as tests** for agent to verify how its code renders, whether it's accessible, etc.
+
+**Storybook's approach is fundamentally different to `AGENTS.md` or `DESIGN.md` files.** As the human who needs to maintain all this agent context, you can also use Storybook to visualize, inspect and improve your documentation, API reference and stories, and to develop and test your design system components. The effort you spend writing context for agents pays back both for you when working on your design systems, and for the humans it serves in your organization.
+
+## Why you can trust Storybook
+<div style={{ border: '3px solid red', padding: '3rem 1rem 0', position: 'relative'}}>
+  <span style={{ position: 'absolute', top: '1rem', left: '1rem', fontWeight: 900, color: 'red'}}>TODO</span>
+
+ TODO: we've run agentic reference evals, key findings go here
+
+</div>
+
+
+## What's in this guide
+
+We'll help you set up Storybook and connect it to your agent, both for local and remote development. We'll explain how each type of Storybook content supports agents, and give you tips to make Storybook as efficient as possible. We'll share industry best practice to leverage AI to increase your design system team's throughput, and finally, we'll show you how you can bring evidence into your design system maintenance with agentic evals.
+
