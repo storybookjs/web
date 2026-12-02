@@ -258,6 +258,12 @@ test('a commit that YAML reads as a number is rejected, naming the file', () => 
   );
 });
 
+test('a chapter with both a commit and a branch is rejected, naming the file', () => {
+  expect(() => loadContent(fixture('commit-and-branch'))).toThrow(
+    /alpha\/react\/en\/one\.mdx[\s\S]*branch: .*either a commit or a branch/,
+  );
+});
+
 test('an unknown language directory is rejected', () => {
   expect(() => loadContent(unknownLanguageRoot)).toThrow(/alpha\/react\/xx/);
 });

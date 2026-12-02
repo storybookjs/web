@@ -48,6 +48,7 @@ Run `npm run test -w tutorials` before opening a pull request that changes conte
 - every root-relative link to a tutorial page points at a guide or chapter that exists;
 - every framework and language directory has an entry in the translation-status file, and every framework has a logo in `public/frameworks/`;
 - every entry in a guide's `toc` exists in at least one framework and language of that guide;
+- a chapter sets `commit` or `branch` only in a guide with a `codeGithubUrl`, since the link needs the repository;
 - every guide's `coverImagePath`, `thumbImagePath` and `public/<guide>/opengraph-cover.jpg` exist;
 - every `packageManager` fence meta is quoted, and every component used in content is one the site provides;
 - content runs no code: there is no `import` or `export`, and every expression outside code is a comment or a literal attribute value, such as `width={480}` or a `style` object, and no `Callout` title contains `<` or `>`;
@@ -231,7 +232,7 @@ Optional:
 | `themeGradientName` | string         | A named gradient used instead of `themeColor` on the card and hero: `sunrise` or `aiAurora`, defined in `packages/ui/src/guide/theme-background.ts`. An unknown name falls back to `themeColor`, which is still required |
 | `heroAnimationName` | string or null | `float` makes the hero image float gently (not for readers who prefer reduced motion). Any other value, or `null`, shows it still                                                                                        |
 | `isNew`             | boolean        | Shows a "New" marker on the guide's card. Remove it once the guide is no longer new                                                                                                                                      |
-| `codeGithubUrl`     | string         | The repository with the guide's example code. With a chapter's `commit`, it adds a link to that commit at the end of the chapter                                                                                         |
+| `codeGithubUrl`     | string         | The repository with the guide's example code. With a chapter's `commit` or `branch`, it adds a link to that commit or branch at the end of the chapter                                                                   |
 | `contributorCount`  | string         | Shown as the "Contributors" figure in the hero, e.g. `'42+'`. It is counted by hand                                                                                                                                      |
 | `authors`           | list of people | Shown under "Author" or "Authors" on the guide page                                                                                                                                                                      |
 | `contributors`      | list of people | Shown under "Reviewed by" on the guide page                                                                                                                                                                              |
@@ -256,12 +257,13 @@ authors:
 
 ### Chapter frontmatter
 
-| Field         | Required | Used for                                                                                                                                                                                                                                      |
-| ------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`       | yes      | The chapter's heading and page title                                                                                                                                                                                                          |
-| `description` | yes      | Shown under the title, in the guide's table of contents, on the "Next chapter" link and as the page description                                                                                                                               |
-| `tocTitle`    | no       | A shorter title for the chapter lists                                                                                                                                                                                                         |
-| `commit`      | no       | The short hash of the commit in the guide's `codeGithubUrl` repository that matches the end of the chapter. Quote it (`commit: '1e576c5'`): unquoted, YAML reads some hashes, such as `1234567` or `1e57605`, as numbers, and the build fails |
+| Field         | Required | Used for                                                                                                                                                                                                                                                              |
+| ------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`       | yes      | The chapter's heading and page title                                                                                                                                                                                                                                  |
+| `description` | yes      | Shown under the title, in the guide's table of contents, on the "Next chapter" link and as the page description                                                                                                                                                       |
+| `tocTitle`    | no       | A shorter title for the chapter lists                                                                                                                                                                                                                                 |
+| `commit`      | no       | The short hash of the commit in the guide's `codeGithubUrl` repository that matches the end of the chapter. Quote it (`commit: '1e576c5'`): unquoted, YAML reads some hashes, such as `1234567` or `1e57605`, as numbers, and the build fails                         |
+| `branch`      | no       | The branch of the guide's `codeGithubUrl` repository whose code matches the end of the chapter, for example `branch: 'chapter-2'`. Use it instead of `commit`: a chapter with both fails the build. A name YAML reads as a number, such as `2024`, must be quoted too |
 
 ## Writing MDX
 

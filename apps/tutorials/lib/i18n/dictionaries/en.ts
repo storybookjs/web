@@ -10,6 +10,8 @@ export const en: Dictionary = {
   helpTranslate: 'Help us translate',
   codeInSync:
     'Keep your code in sync with this chapter. View {commit} on GitHub.',
+  codeInSyncBranch:
+    'Keep your code in sync with this chapter. View the {branch} branch on GitHub.',
   shareOnTwitter:
     'Is this free guide helping you? Tweet to give kudos and help other devs find it.',
 };

@@ -34,4 +34,5 @@ export { GuideCard, type GuideCardProps } from './guide/guide-card';
 export { GuideHero, type GuideHeroProps } from './guide/guide-hero';
 export { getThemeBackground, guideGradients } from './guide/theme-background';
 export { LinkCard, type LinkCardProps } from './link-card';
+export { LinkCardGrid, type LinkCardGridProps } from './link-card-grid';
 export { User, type UserProps } from './user';
