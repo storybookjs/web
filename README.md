@@ -9,7 +9,7 @@ This project is structured around [Turborepo](https://turbo.build/repo). This do
 
 - `apps/frontpage` - Main website + Docs
 - `apps/addon-catalog` - Addon catalog, served at `/addons`
-- `apps/tutorials` - Tutorials, served at `/tutorials` (see [its README](apps/tutorials/README.md))
+- `apps/tutorials` - Tutorials, served at `/tutorials`
 - `packages/utils` - Any functions useful across apps
 - `packages/ui` - Component library across apps
 
