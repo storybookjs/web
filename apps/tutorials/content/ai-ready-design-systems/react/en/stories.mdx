@@ -1,7 +1,7 @@
 ---
 title: 'Stories'
 tocTitle: 'Stories'
-description: 'Discover how agents consume stories, and learn what stories work best for them'
+description: 'Discover how agents consume stories, and learn what stories work best for them.'
 ---
 
 Every story you've written to document your design system to humans, or test component behavior, is also available via the Storybook MCP and skills.
@@ -18,7 +18,7 @@ The `docs-show` tool outputs a component's first three stories alongside docgen,
 Not all stories provide equal value to agents. In our evaluation, across 600 agent runs with a Storybook MCP, agents called `docs-show-story` with only 34 distinct stories, across 285 requests. Across all variations of Storybook content we tested, that's fewer than 7% of all stories.
 
 <figure>
-  <img src="/ai-ready-design-systems/stories/story-reach-by-size.svg" alt="TODO" />
+  <img src="/ai-ready-design-systems/stories/story-reach-by-size.svg" alt="Diagram showing how many stories are explicitly loaded by agents, depending on the number of total available stories. The number of explicitly loaded stories remains weak, and does not grow significantly as the total number of stories increases." />
   <figcaption>Share of stories loaded explicitly, inlined by <code>docs-show</code>, or never loaded for 11 Storybook experimental cases. Numbers are averaged across 50 agent runs.</figcaption>
 </figure>
 
@@ -33,7 +33,7 @@ What's the minimum set of stories that agents should have access to? What compel
 We found two reasons dominate why agents reach for stories: agents either want examples of how a component is already used (43%), or they want to learn something they could not deduce from docgen (like default HTML attributes, or behaviour). For some tasks, agents also reach for specialist knowledge like ARIA attributes injected on a component, or examples of ARIA labels. In composition-heavy design systems, we expect anatomy and example stories to take a bigger role as they document how components are wired together.
 
 <figure>
-  <img src="/ai-ready-design-systems/stories/reason-families.svg" alt="TODO" />
+  <img src="/ai-ready-design-systems/stories/reason-families.svg" alt="When agents provided reasoning as to why they loaded a story, they did so to have a real-world example 43% of the time, to learn something not deducible from docgen 28% of the time, to discover the component's anatomy or variants 10% of the time, for accessibility facts 8% of the time." />
   <figcaption>Reasons why agents load an individual story.</figcaption>
 </figure>
 
@@ -63,15 +63,22 @@ We recommend choosing story names that reflect the unique information that a sto
 - Special topics like accessibility, animation or performance
 - Tests (and what is asserted in the test)
 
+For instance, the following story names communicate information about how to use components:
+
+| Component        | Good name   | Bad name | Reasoning                                                                  |
+|-----------------:|----------------|-------------|------------------------------------------------------------------------------|
+| `Button`   | <span className="dark:text-lime-300 text-lime-900">RoundIconOnly</span>    | <span className="dark:text-red-400 text-red-900">IconOnly, Round</span>     | The name conveys a usage convention: icon-only `Button`s should be round. |
+| `PageTemplate`   | <span className="dark:text-lime-300 text-lime-900">ContentOnly</span>    | <span className="dark:text-red-400 text-red-900">Minimal</span>     | Shows `PageTemplate` without a `header` or a `footer`, only a `content` prop. Minimal would not clarify which slots are empty. |
+
+And the following story names tell agents the component state showcased by the story:
+
+| Component        | Good name   | Bad name | Reasoning                                                                  |
+|-----------------:|----------------|-------------|------------------------------------------------------------------------------|
+| `Accordion`   | <span className="dark:text-lime-300 text-lime-900">WithDisabledItem</span>    | <span className="dark:text-red-400 text-red-900">Disabled</span>     | It is the item that is disabled rather than the whole `Accordion`. |
+| `Input`   | <span className="dark:text-lime-300 text-lime-900">WithError</span>    | <span className="dark:text-red-400 text-red-900">Validation</span>     | Validation alone doesn't convey the outcome being represented in this `Input`. |
+
+
 By default, story names are derived from the name of the exported story in your CSF file. You can also [set an explicit name](https://storybook.js.org/docs/writing-stories/csf#story-names) using the `name` property of a story.
-
-
-<div style={{ border: '3px solid red', padding: '3rem 1rem 0', position: 'relative'}}>
-  <span style={{ position: 'absolute', top: '1rem', left: '1rem', fontWeight: 900, color: 'red'}}>TODO</span>
-
-  Add examples of good and bad story names
-</div>
-
 
 ## The other role of stories
 
