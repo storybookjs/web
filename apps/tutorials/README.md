@@ -2,8 +2,6 @@
 
 This app serves [storybook.js.org/tutorials](https://storybook.js.org/tutorials/): the index of guides, one page per guide and one page per chapter, in every framework and language a chapter is written in. It is a Next.js app (App Router) with `basePath: '/tutorials'` and trailing slashes on every URL. Pages are generated statically from the MDX files in `content/`; images and videos live in `public/`. Presentational components come from `@repo/ui`, so chapters share their prose styles, code blocks and snippets with the docs.
 
-How this app differs from the Gatsby site it replaces is recorded in [MIGRATION-DECISIONS.md](./MIGRATION-DECISIONS.md).
-
 ## Running the app
 
 From the repository root:
@@ -32,43 +30,19 @@ Other scripts, run with `npm run <script> -w tutorials`:
 
 ### Environment variables
 
-| Variable                      | Purpose                                                                                                                                                                                    |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `NEXT_PUBLIC_ALGOLIA_API_KEY` | Search in the header and on the 404 page                                                                                                                                                   |
-| `CONTEXT`                     | Set by Netlify to the kind of deploy. When it is `production`, draft guides are left out of the build. Anywhere else, including a local `npm run dev` or `npm run build`, drafts are built |
+| Variable                      | Purpose                                                                                                |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_ALGOLIA_API_KEY` | Search in the header and on the 404 page                                                               |
+| `CONTEXT`                     | Set by Netlify to the kind of deploy. When it is `production`, draft guides are left out of the build. |
 
 To see what production will contain, build with `CONTEXT=production npm run build -w tutorials`.
-
-### Tests
-
-Run `npm run test -w tutorials` before opening a pull request that changes content. Besides the unit tests in `lib/` and `components/`, `content.test.ts` checks the whole content tree:
-
-- every guide and chapter compiles through the site's MDX pipeline, and every `Callout` in it renders, so a malformed `action` fails;
-- every root-relative image, video or file referenced in a published guide exists in `public/` (in a draft guide a missing file is printed as a warning instead);
-- every root-relative link to a tutorial page points at a guide or chapter that exists;
-- every framework and language directory has an entry in the translation-status file, and every framework has a logo in `public/frameworks/`;
-- every entry in a guide's `toc` exists in at least one framework and language of that guide;
-- a chapter sets `commit` or `branch` only in a guide with a `codeGithubUrl`, since the link needs the repository;
-- every guide's `coverImagePath`, `thumbImagePath` and `public/<guide>/opengraph-cover.jpg` exist;
-- every `packageManager` fence meta is quoted, and every component used in content is one the site provides;
-- content runs no code: there is no `import` or `export`, every expression outside code is a comment or an attribute value written out (see [Writing MDX](#writing-mdx)), and no `Callout` title contains `<` or `>`;
-- every URL in content (Markdown links and images, raw `href`, `src` and `poster` attributes, a `Callout` action's `href` and links in a `Callout` title) is an `http:`, `https:` or `mailto:` URL, or has no scheme: a root-relative or relative path or a hash. Any other scheme, such as `javascript:` or `data:`, fails. Title links are read as Markdown parsers read them, which misses some malformed links the page's title renderer still turns into links (Follow-up 9 in [MIGRATION-DECISIONS.md](./MIGRATION-DECISIONS.md));
-- no raw `p`, `ul`, `ol`, `li`, `hr`, `table`, `tr`, `td` or `th` element has attributes.
-
-A few tests also record the content as it is today: the list of guides and the number of chapters, the number of videos of each kind, that each guide index has exactly one `##` heading (`What you'll build`), the snippet groups and callouts of the AI guide's `get-started` chapter, and the prompt in its `storybook-for-product-teams` chapter. When a change alters one of these on purpose, update the expected value in `content.test.ts` in the same pull request.
-
-Three more tests cover the whole site:
-
-- `markdown.test.ts` generates the Markdown of every guide, whole guide and chapter in the content tree, and `llms.txt` (see [Markdown for agents](#markdown-for-agents)). It checks that no JSX or MDX comment is left outside code and, in published guides, that every link and image URL is absolute or a hash, that every link to tutorial Markdown names a published document, and that titles appear as written. A content change can fail it, as it can fail `content.test.ts`.
-- `cache-headers.test.ts` checks that the page URLs answering HTML or Markdown by `Accept` are exactly the URLs that carry `Netlify-Vary: header=Accept`, and that every Markdown response sends `Vary: Accept`, so that no cache serves a browser the Markdown of a page or an agent its HTML.
-- `next-config.test.ts` checks that `route.dev.ts` files are routes in the development server and in no production phase.
 
 ## Deploying
 
 The app is deployed as its own Netlify site. storybook.js.org reaches it through this proxy rule in `apps/frontpage/lib/generateRedirects/static-redirects`:
 
 ```
-/tutorials/*    https://storybook-tutorials.netlify.app/tutorials/:splat    200
+/tutorials/*    https://storybook-tutorials-next.netlify.app/tutorials/:splat    200
 ```
 
 The main site also reads this app's sitemap, `/tutorials/sitemap/sitemap-0.xml`, in `apps/frontpage/app/tutorials/sitemap.ts` and `apps/frontpage/scripts/copy-other-sitemaps.ts`.
@@ -91,8 +65,6 @@ The build output is Next's `.next` directory, not a static export: the redirects
 
 The index, guide and chapter page URLs answer with HTML or, to a request that asks for Markdown and not HTML, with the page's Markdown. Their responses therefore carry `Netlify-Vary: header=Accept`, so Netlify's CDN caches the two apart; the Markdown responses also send `Vary: Accept` for other caches. A new page that answers by `Accept` must be added to `negotiatedPages` in `next.config.mjs`, which drives both the rewrites and that header.
 
-The site goes live when the `storybook-tutorials` Netlify site is pointed at this repository with these settings, or when a new site is created and the host in the proxy rule above is changed to it.
-
 ### Checking a deploy preview
 
 This app serves its `public/` directory under a base path, which no other app in this repository does on Netlify, and every image and video depends on it. Before the proxy points at a new site, open a deploy preview and load:
@@ -111,7 +83,7 @@ Run this check on every deploy preview that changes how pages or their Markdown 
 Set `SITE` to the deploy preview's origin, for example:
 
 ```bash
-SITE=https://deploy-preview-123--storybook-tutorials.netlify.app
+SITE=https://deploy-preview-123--storybook-tutorials-next.netlify.app
 ```
 
 1. Fetch a chapter's Markdown, a whole guide and `llms.txt`. Each must answer `200`, the first two with `text/markdown; charset=utf-8` and `llms.txt` with `text/plain; charset=utf-8`.

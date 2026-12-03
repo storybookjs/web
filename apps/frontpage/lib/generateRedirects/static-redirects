@@ -94,6 +94,6 @@
 /blog/*                                                 https://storybook-blog.netlify.app/blog/:splat                                  200
 /day/*                                                  https://storybook-day-2023.netlify.app/day/:splat                               200
 /showcase/*                                             https://storybook-component-catalog.netlify.app/showcase/:splat                 200
-/tutorials/*                                            https://storybook-tutorials.netlify.app/tutorials/:splat                        200
+/tutorials/*                                            https://storybook-tutorials-next.netlify.app/tutorials/:splat                        200
 /proxy/api/event                                        https://plausible.io/api/event                                                  200
 /whats-new/v1/*                                         https://storybook-dx.netlify.app/.netlify/functions/whats-new/:splat            200
