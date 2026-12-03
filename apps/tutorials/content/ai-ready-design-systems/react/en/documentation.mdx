@@ -8,10 +8,25 @@ Documentation is the heart of a design system. No amount of components and desig
 
 ## Writing docs in Storybook
 
-Storybook docs use [the MDX format](https://storybook.js.org/docs/writing-docs/mdx), an augmented version of Markdown that can embed custom React code (or Vue [with an addon](https://www.npmjs.com/package/storybook-addon-vue-mdx)). Storybook also supports loading [raw Markdown content](https://storybook.js.org/docs/api/doc-blocks/doc-block-markdown).
+Storybook docs use [the MDX format](https://storybook.js.org/docs/writing-docs/mdx), an augmented version of Markdown that can embed custom React code, Vue code [with an addon](https://www.npmjs.com/package/storybook-addon-vue-mdx)), or [existing Markdown files](https://storybook.js.org/docs/api/doc-blocks/doc-block-markdown).
 
-When an agent requests information about a component, Storybook serves the MDX file attached to that component, alongside its docgen and its first three stories. Storybook also exposes a list of all the MDX documentation pages that are [not attached to a component](https://storybook.js.org/docs/writing-docs/mdx#writing-unattached-documentation), such as brand or accessibility guidelines. In our evals, we've seen agents reach for these guidelines when relevant to the task at hand, and ignore them when irrelevant.
+### Component documentation
 
+When an agent requests information about a component, Storybook serves the MDX file attached to that component, alongside its docgen and its first three stories. We know from our evals that docgen and stories already provide a lot of context to agents, but component-specific documentation can fill in the gaps on usage rationales and product conventions in a way that code cannot.
+
+<Todo>
+  Basic exemple of attached docs
+</Todo>
+
+<Todo>
+  Create the attached docs for all components in my droppy branch
+</Todo>
+
+### General documentation
+
+Storybook also exposes a list of all the MDX documentation pages that are [not attached to a component](https://storybook.js.org/docs/writing-docs/mdx#writing-unattached-documentation), such as brand or accessibility guidelines.
+
+In our evals, we've seen agents reach for these guidelines when relevant to the task at hand, and ignore them when irrelevant. Sharing that documentation through Storybook means agents learn *all* of your context in a single tool call.
 
 <figure>
   <img src="/ai-ready-design-systems/documentation/reads-by-workflow.svg" alt="Graph showing how often different prompts read specific guideline pages. All UI creation prompts relied on component selection guidelines, and some read branding guidelines. A generic frontend bug fixing prompt almost never read docs. An accessibility issue prompt always read the accessibility guidelines." />
@@ -26,21 +41,7 @@ We are actively working to improve our MDX parser and aim to fully render custom
 
 <Callout variant="feedback" action={{ label: 'Give feedback', event: 'read_rfc_mdx_agents', href: "https://frog.tips/#TODO" }}>Participate to the RFC on custom MDX support in agent outputs</Callout>
 
-
-### TODO: MDX ---- Manifest translation
-
-
-
-<div style={{ border: '3px solid red', padding: '3rem 1rem 0', position: 'relative'}}>
-  <span style={{ position: 'absolute', top: '1rem', left: '1rem', fontWeight: 900, color: 'red'}}>TODO</span>
-    The MDX format (and limitations, custom blocks not translated, addressed in 11.1/2)
-</div>
-
-<div style={{ border: '3px solid red', padding: '3rem 1rem 0', position: 'relative'}}>
-  <span style={{ position: 'absolute', top: '1rem', left: '1rem', fontWeight: 900, color: 'red'}}>TODO</span>
-
-  RFC: How to support DocBlocks and custom MDX in agent outputs
-</div>
+<Todo>Meanwhile should we recommend people write summary info to agents as HTML comments?</Todo>
 
 ### Importing external Markdown
 
@@ -60,32 +61,29 @@ import Brand from '../../docs/BRAND.md?raw';
 This file is a mirror. Do not edit directly.
 ```
 
-<div style={{ border: '3px solid red', padding: '3rem 1rem 0', position: 'relative'}}>
-  <span style={{ position: 'absolute', top: '1rem', left: '1rem', fontWeight: 900, color: 'red'}}>TODO</span>
+<Todo>
   Screenshot and/or schema showing how the MD becomes a sidebar entry and content page
-</div>
+</Todo>
 
 
-<div style={{ border: '3px solid red', padding: '3rem 1rem 0', position: 'relative'}}>
-  <span style={{ position: 'absolute', top: '1rem', left: '1rem', fontWeight: 900, color: 'red'}}>TODO</span>
+<Todo>
   RFC for Indexer API and CMS support
-</div>
+</Todo>
 
-<div style={{ border: '3px solid red', padding: '3rem 1rem 0', position: 'relative'}}>
-  <span style={{ position: 'absolute', top: '1rem', left: '1rem', fontWeight: 900, color: 'red'}}>TODO</span>
+<Todo>
   RFC for native Markdown indexing (frontmatter vs inference)
-</div>
+</Todo>
 
 
 
 ## How documentation benefits agents
   - General findings (cost, time, quality)
-    - **8. Written documentation drives the speed gain. Stories and docgen alone do not**
+    - **8. Written documentation drives the speed gain. Stories and docgen alone do not** Docs-only Storybook: −30% time (very significant, q = 2×10⁻¹⁷). Stories-only: −5%, and docgen only: −5%, both non-significant. Scope: all jobs pooled (F13 discusses the same metric specifically for UI creation).
     - **11. Small, focused doc sets cut task time by a third, and most also cut cost**
     - **15. Documentation helps with bug fixing / UI improvement tasks**
     - **18. Docgen get the design system used; documentation gets it used correctly**
   - Diminishing returns with too much doc
-    - **10. Serving too much content cancels cost and speed benefits**
+    - **10. Serving too much content cancels cost and speed benefits** Our fullest Storybook instance (full docs + many stories + docgen) wasn't significantly different from no Storybook, even trending towards being more expensive. More content per lookup means more tokens read for the same answer. Scope: all jobs pooled.
     - **12. Fast is not automatically cheap: content volume eats the cost savings**
     - **16. Heavy content hurts performance most with bug fixing tasks**
 
@@ -113,6 +111,9 @@ This file is a mirror. Do not edit directly.
   - **17. New-UI tasks are where the savings matter most**
   - RFC: How to customise docs served to agents based on task at hand
 
+
+
+
 ## Bring your own docs!
 - Centralise context in a single interface
   - Export your external docs
@@ -121,44 +122,3 @@ This file is a mirror. Do not edit directly.
   - RFC: Synchronising external KBs
 
 
-
-
-
----------
-
-
-
-
-## How SB processes docs
-
-### Load MD pages
-
-### Sync external KB with scripts
-
-### Known limitations
-
-## How documentation benefits agents
-
-#### **8. Written documentation drives the speed gain. Stories and docgen alone do not**
-
-Docs-only Storybook: −30% time (very significant, q = 2×10⁻¹⁷). Stories-only: −5%, and docgen only: −5%, both non-significant. Scope: all jobs pooled (F13 discusses the same metric specifically for UI creation).
-
-#### **10. Serving too much content cancels cost and speed benefits**
-
-Our fullest Storybook instance (full docs + many stories + docgen) wasn't significantly different from no Storybook, even trending towards being more expensive. More content per lookup means more tokens read for the same answer. Scope: all jobs pooled.
-
-### When to use
-
-### Dos and donts
-
-## Unattached MDX docs
-
-### Brand (overperformed in DS misuse metric)
-
-### A11y
-
-### Design tokens
-
-## RFCs
-
-This chapter is in progress. It will cover structuring documentation so that people and agents both consume it well.
