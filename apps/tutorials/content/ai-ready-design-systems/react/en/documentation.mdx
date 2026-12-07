@@ -9,7 +9,7 @@ Documentation is the heart of a design system. No amount of components and desig
 
 ## Writing docs in Storybook
 
-Storybook docs use [the MDX format](https://storybook.js.org/docs/writing-docs/mdx), an augmented version of Markdown that can embed custom React code, Vue code [with an addon](https://www.npmjs.com/package/storybook-addon-vue-mdx)), or [existing Markdown files](https://storybook.js.org/docs/api/doc-blocks/doc-block-markdown).
+Storybook docs use [the MDX format](https://storybook.js.org/docs/writing-docs/mdx), an augmented version of Markdown that can embed custom React code, Vue code [with an addon](https://www.npmjs.com/package/storybook-addon-vue-mdx), or [existing Markdown files](https://storybook.js.org/docs/api/doc-blocks/doc-block-markdown).
 
 ### Component documentation
 
@@ -68,12 +68,12 @@ We can track what use these docs pages were to agents with our DS misuse judge. 
 
 ### MDX limitations
 
-In Storybook 11.0, we serve the source code of your MDX files to agents when they request documentation. Serving source code without any transformation provides great performance, but it means custom MDX docs blocks are not rendered, potentially leading to incomplete documentation from the agent's perspective.
+In Storybook 11.0, we serve the source code of your MDX files to agents when they request documentation. Serving source code without any transformation provides great performance, but it means custom MDX doc blocks are not rendered, potentially leading to incomplete documentation from the agent's perspective.
 
 We are actively working to improve our MDX parser and aim to fully render custom MDX for agents in a nearby release. We have a RFC open on this topic, and we welcome community feedback.
 
-<Callout variant="feedback" action={{ label: 'Give feedback', event: 'read_rfc_mdx_agents', href: "https://frog.tips/#TODO" }}>Participate to the RFC on custom MDX support in agent outputs.</Callout>
-<Todo>Write the RFC!!!</Todo>
+<Callout variant="feedback" action={{ label: 'Give feedback', event: 'read_rfc_mdx_agents', href: "#" }}>Participate to the RFC on custom MDX support in agent outputs.</Callout>
+<Todo>Write RFC</Todo>
 
 ### Writing agent-only output
 
@@ -121,8 +121,8 @@ Almost all of these focused docs sets significantly reduced cost, from <Annotati
 Docgen get the design system used; documentation gets it used correctly. The Storybook instance that most increased DS coverage on UI generation and refactoring prompts was the instance with only docgen (no stories and no docs) at <Annotation tooltip="p = 0.001">+ 0.6%</Annotation>. That's triple what the average Storybook achieved at <Annotation tooltip="p = 0.008">+ 0.2%</Annotation>. But that same configuration trended toward *worse* component choices on our DS misuse judge, at <Annotation tooltip="p = 0.022">− 0.048</Annotation> versus a **non-significant** improvement of <Annotation tooltip="p = 0.219">+ 0.019</Annotation>.
 
 <figure>
-  <img src="/ai-ready-design-systems/documentation/docgen-docs-coverage-misuse-2d-abs.png" alt="TODO" />
-  <figcaption>TODO</figcaption>
+  <img src="/ai-ready-design-systems/documentation/docgen-docs-coverage-misuse-2d-abs.png" alt="Some types of documentation provide a better balance of DS coverage and correct usage of the DS. Storybooks with full documentation provided the best quality. In contrast, Storybooks with only docgen provided more coverage, but made more mistakes when using the DS." />
+  <figcaption>Some types of documentation provide a better balance of DS coverage and correct usage of the DS. Storybooks with full documentation provided the best quality. In contrast, Storybooks with only docgen provided more coverage, but made more mistakes when using the DS.</figcaption>
 </figure>
 
 ### Component usage guidelines are the most impactful
@@ -179,27 +179,17 @@ import * as ModalStories from './Modal.stories'
 - Don't abuse `Modal`: only use it when users must be interrupted or when it flows naturally from user action
 ```
 
-## Other lessons learned
-  - Mitigated or missing results
-    - Decision history / known issues had less impact than thought
-    - We did not extensively test design token docs
-  - **17. New-UI tasks are where the savings matter most**
-  - RFC: How to customise docs served to agents based on task at hand
+### Decision histories had no impact
+
+It is considered good practice in the design system community to keep a history of decisions made on components. It's also considered good practice to communicate on component bugs and known issues. We bundled these two types of information about component states in a Storybook instance. We expected this type of documentation to decrease the number of conversation turns per run, by discouraging agents from entering costly self-healing loops for known problems. Unfortunately, it performed worse than most other variants we tested on all metrics. We don't recommend exposing this type of information to agents.
 
 
+## What's coming for docs in Storybook
+
+We want to give you more control over how your documentation is consumed by agents, to alleviate the cost of having lots of documentation, whilst providing specialized knowledge to agents when a prompt calls for it. One idea we're exploring is to build semantic [doc blocks](https://storybook.js.org/docs/writing-docs/doc-blocks) that would let you encapsulate which parts of your documentation are about accessibility, do's and don'ts, component choice guidelines, etc. Now is a great time to provide feedback on your team's needs.
 
 
-{/*all workflows, q = 8×10⁻⁴). But that same configuration trended toward *worse* component choices (−0.04, possibly significant, p = 0.039).
+<Callout variant="feedback" action={{ label: 'Give feedback', event: 'read_rfc_semantic_doc_blocks', href: "#" }}>Participate to the RFC on semantic Docs Blocks.</Callout>
+<Todo>Write semantic docs RFC</Todo>
 
-Among doc types, component-choice guidance had the strongest coverage lift (+0.23, q = 0.007). Other documentation-bearing setups improved component choice by +0.06–0.08 (very significant for full docs, do/don't docs alone, and full docs without docgen). Scope: all jobs pooled.
-
-In other words: we know different content types provide different benefits. By tailoring content to the task at hand, we might be able to further improve agent performance.
-
-  - General findings (cost, time, quality)
-    - **15. Documentation helps with bug fixing / UI improvement tasks**
-    - **18. Docgen get the design system used; documentation gets it used correctly**
- */}
-
-<Todo> Finish with semantic docs RFC</Todo>
-
-<Callout variant="feedback" action={{ label: 'Give feedback', event: 'read_rfc_mdx_agents', href: "https://frog.tips/#TODO" }}>Participate to the RFC on semantic Docs Blocks.</Callout>
+It's now time to turn our attention to stories, the concept at the very center of Storybook.
