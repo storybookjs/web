@@ -382,6 +382,14 @@ function convertElement(node: JsxElement): RootContent[] {
       const text = badgeText(node);
       return text ? [{ type: 'text', value: text }] : [];
     }
+    case 'Annotation': {
+      // As the page reads it out: the text, then its annotation in brackets
+      const tooltip = attribute(node, 'tooltip')?.trim();
+      const content = phrasing(node.children);
+      return tooltip
+        ? mergeText([...content, { type: 'text', value: ` (${tooltip})` }])
+        : content;
+    }
     case 'a': {
       const href = attribute(node, 'href')?.trim();
       const content = phrasing(node.children);

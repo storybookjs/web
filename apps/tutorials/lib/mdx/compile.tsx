@@ -2,6 +2,7 @@ import type { MDXComponents } from 'mdx/types';
 import { compileMDX } from 'next-mdx-remote/rsc';
 import type { ReactElement } from 'react';
 import {
+  Annotation,
   mdxComponents,
   MDXRemoteOptionsWithDiffCopy,
   NewsletterForm,
@@ -48,6 +49,7 @@ export const tutorialMdxComponents: MDXComponents = {
   Badges,
   Badge,
   Todo,
+  Annotation,
 };
 
 /**

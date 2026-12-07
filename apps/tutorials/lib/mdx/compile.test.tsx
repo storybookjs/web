@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { mdxComponents, NewsletterForm } from '@repo/ui';
+import { Annotation, mdxComponents, NewsletterForm } from '@repo/ui';
 import { LocalImage } from '@repo/ui/server';
 import { afterEach, expect, test } from 'vitest';
 import { host } from '../../constants';
@@ -178,6 +178,15 @@ See [the setup](/intro-to-storybook/react/en/get-started#setup).
   expect(textOf(ofType(elements, Badge)[0])).toContain('React');
   expect(textOf(ofType(elements, Todo)[0])).toBe('Check the numbers.');
   expect(ofType(elements, NewsletterForm)).toHaveLength(1);
+});
+
+test('an annotation keeps its text and its tooltip', async () => {
+  const elements = await elementsOf(
+    'Storybook is <Annotation tooltip="p < 0.001">23.1%</Annotation> faster.',
+  );
+  const [annotation] = ofType(elements, Annotation);
+  expect(annotation.props.tooltip).toBe('p < 0.001');
+  expect(textOf(annotation)).toBe('23.1%');
 });
 
 test('the overrides serve root-relative URLs under the base path', async () => {

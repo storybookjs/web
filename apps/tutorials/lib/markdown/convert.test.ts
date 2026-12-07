@@ -267,6 +267,22 @@ test('badges become one comma-separated line', () => {
   );
 });
 
+test('annotations become their text with the annotation in brackets', () => {
+  const source = lines(
+    'Storybook is <Annotation tooltip="p < 0.001">23.1%</Annotation> faster.',
+    '',
+    'A bare <Annotation>term</Annotation> stays text.',
+  );
+  expect(mdxToMarkdown(source)).toBe(
+    lines(
+      'Storybook is 23.1% (p < 0.001) faster.',
+      '',
+      'A bare term stays text.',
+      '',
+    ),
+  );
+});
+
 test('raw html with markdown equivalents converts', () => {
   const source = lines(
     '<p>A <strong>bold</strong>,<b> bold </b>and <em>italic</em> or <i>italic</i> word, <code>code</code> and <a href="https://example.com">a link</a>.</p>',
