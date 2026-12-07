@@ -8,6 +8,7 @@ import {
   NewsletterForm,
 } from '@repo/ui';
 import { A } from '../../components/mdx/a';
+import { Annotation } from '../../components/mdx/annotation';
 import { Badge, Badges } from '../../components/mdx/badges';
 import { TutorialCallout } from '../../components/mdx/callout';
 import { CodeSnippets } from '../../components/mdx/code-snippets';
@@ -43,6 +44,7 @@ export const tutorialMdxComponents: MDXComponents = {
   Badges,
   Badge,
   Todo,
+  Annotation,
 };
 
 /**
