@@ -14,6 +14,9 @@ Every story you've written to document your design system to humans, or test com
 
 The `docs-show` tool outputs a component's first three stories alongside docgen, so agents have examples to rely on. When agents want more context, they can call `docs-show-story` to get a specific story. We have a [RFC open](https://github.com/storybookjs/storybook/discussions/37343) on how to configure the stories included in `docs-show` in the future.
 
+<Callout variant="feedback" action={{ label: 'Give feedback', event: 'read_rfc_story_selection', href: "https://github.com/storybookjs/storybook/discussions/37343" }}>Participate to the RFC on story selection in `docs-show`.</Callout>
+
+
 ## Agents don't explore every story
 
 Not all stories provide equal value to agents. In our evaluation, across 600 agent runs with a Storybook MCP, agents called `docs-show-story` with only 34 distinct stories, across 285 requests. Across all variations of Storybook content we tested, that's fewer than 7% of all stories.
