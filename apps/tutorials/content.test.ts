@@ -205,15 +205,15 @@ function missingAssets(of: ContentFile[]): string[] {
 const publishedFiles = files.filter((file) => !draftGuides.has(file.guide));
 const draftFiles = files.filter((file) => draftGuides.has(file.guide));
 
-test('there are 4 guides and 320 chapters', () => {
+test('there are 4 guides and 317 chapters', () => {
   expect(guides.map((guide) => guide.slug).sort()).toEqual([
     'ai-ready-design-systems',
     'intro-to-storybook',
     'ui-testing-handbook',
     'visual-testing-handbook',
   ]);
-  expect(chapters).toHaveLength(320);
-  expect([...draftGuides]).toEqual(['ai-ready-design-systems']);
+  expect(chapters).toHaveLength(317);
+  expect([...draftGuides]).toEqual([]);
 });
 
 /** The elements in `node`, in document order, without rendering any */
@@ -262,18 +262,16 @@ test.each(files.map((file) => file.filePath))(
 
 const getStarted = 'ai-ready-design-systems/react/en/get-started.mdx';
 
-test('the storybook-for-product-teams prompt has no action', async () => {
-  const prompts = (
-    await calloutsIn(
-      'ai-ready-design-systems/react/en/storybook-for-product-teams.mdx',
-    )
-  ).filter((callout) => callout.variant === 'prompt');
+test('the get-started setup prompt has no action', async () => {
+  const prompts = (await calloutsIn(getStarted)).filter(
+    (callout) => callout.variant === 'prompt',
+  );
 
   expect(prompts).toHaveLength(1);
   expect(prompts[0]?.action).toBeUndefined();
   // The backticks are part of the text, not inline code
   expect(textContent(prompts[0]?.children)).toBe(
-    'Run `pnpm exec storybook skills setup` and follow its instructions precisely.',
+    'Run `npx storybook skills setup` and follow its instructions precisely.',
   );
 });
 
