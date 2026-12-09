@@ -1,0 +1,38 @@
+name: 'Tutorials'
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The app and its stories import the @repo/ui stylesheet
+      - name: Build packages
+        run: npm run build:ui
+
+      - name: Lint
+        run: npm run lint -w tutorials
+
+      - name: Typecheck
+        run: npm run typecheck -w tutorials
+
+      # The stories run as tests in headless Chromium
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      # Unit tests, the content tests that keep MDX from running code and
+      # reject unsafe URLs, and the component stories
+      - name: Test
+        run: npm run test -w tutorials
