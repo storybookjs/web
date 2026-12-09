@@ -147,7 +147,11 @@ export default async function Page({ params }: PageProps) {
               <TranslationNotice
                 href={fileUrl}
                 linkLabel={dictionary.translationOutdatedLink}
-                message={dictionary.translationOutdated}
+                message={
+                  language === 'en'
+                    ? dictionary.guideOutdated
+                    : dictionary.translationOutdated
+                }
               />
             ) : null}
             <div className={bodyClassName}>{body}</div>
