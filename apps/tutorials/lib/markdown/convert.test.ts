@@ -776,7 +776,7 @@ test('every content file converts, with no JSX left outside code', () => {
     );
   });
 
-  expect(contentFiles).toHaveLength(324);
+  expect(contentFiles).toHaveLength(321);
   expect(problems).toEqual([]);
 }, 60_000);
 

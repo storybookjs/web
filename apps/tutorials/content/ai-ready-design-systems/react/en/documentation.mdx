@@ -5,109 +5,25 @@ description: "Write impactful documentation that improves your agents' performan
 branch: ai-ready-ds-guide/after-documentation
 ---
 
-Documentation is the heart of a design system. No amount of components and design tokens can, on their own, convey how to build UIs that feel cohesive with your brand and UX standards. Storybook is the perfect place to deliver documentation to your agents alongside components. In this chapter, we'll explore how to write docs in Storybook, and how to maximize its impact on agent performance.
+Documentation is the heart of a design system. No amount of components and design tokens can, on their own, convey how to build UIs that feel cohesive with your brand and UX standards. In this chapter, we'll show which documentation helps agents most, then how to write it in Storybook.
 
-## Writing docs in Storybook
+## How documentation helps agents
 
-Storybook docs use [the MDX format](https://storybook.js.org/docs/writing-docs/mdx), an augmented version of Markdown that can embed custom React code, Vue code [with an addon](https://www.npmjs.com/package/storybook-addon-vue-mdx), or [existing Markdown files](https://storybook.js.org/docs/api/doc-blocks/doc-block-markdown).
+Documentation fills the gap between how components work (docgen) and what good examples look like (stories). It explains when and why to use your components, and it helps agents reason about complex scenarios.
 
-### Component documentation
+This makes agents faster. Agents worked <Annotation tooltip="p < 0.0001">30.0%</Annotation> more quickly with a Storybook MCP that had only documentation and minimal docgen and stories. With only docgen or only stories, agents were not significantly faster than when they worked without the Storybook MCP.
 
-When an agent requests information about a component, Storybook serves the MDX file attached to that component, alongside its docgen and its first three stories. We know from our evals that docgen and stories already provide a lot of context to agents, but component-specific documentation is uniquely well suited to fill in the gaps on usage rationales and product conventions.
-
-Consider the following docs for a Breadcrumbs component. We can provide a short description, import statement, usage example, and then go on to talk about usage guidelines, expected behavior, accessibility, performance, branding, etc. The [`Meta`](https://storybook.js.org/docs/api/doc-blocks/doc-block-meta) component connects your arbitrary docs content to a component, and [`Canvas`](https://storybook.js.org/docs/api/doc-blocks/doc-block-canvas) can place specific stories where you think they belong. The docs page will replace autodocs in the Storybook UI for that component.
-
-````mdx title="Breadcrumbs.mdx"
-import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks'
-import * as BreadcrumbStories from './Breadcrumb.stories'
-
-<Meta of={BreadcrumbStories} />
-
-# Breadcrumb
-
-A trail of ancestor pages leading to the current one — categories, restaurants, anything with a browsable hierarchy above it.
-
-```tsx
-import { Breadcrumb } from '@droppy/design-system'
-```
-
-<Canvas of={BreadcrumbStories.Default} />
-
-
-## Features
-
-...
-
-````
-
-<figure>
-  <img src="/ai-ready-design-systems/documentation/attached-docs.png" alt="A screenshot of the docs page presented in the above code snippet, rendered in the Storybook UI. The Canvas was replaced by a live story." />
-  <figcaption>The above docs page for Breadcrumbs in Droppy DS</figcaption>
-</figure>
-
-
-### General documentation
-
-Storybook also lets you write MDX documentation pages that are [not attached to a component](https://storybook.js.org/docs/writing-docs/mdx#writing-unattached-documentation), such as brand or accessibility guidelines. These pages are exposed to agents as well.
-
-In our evals, we've seen agents reach for these guidelines when relevant to the task at hand, and ignore them when irrelevant. Sharing this type of documentation through Storybook gives agents a chance to learn *all* of your context in a single tool call.
-
-<figure>
-  <img src="/ai-ready-design-systems/documentation/reads-by-workflow.svg" alt="Graph showing how often different prompts read specific guideline pages. All UI creation prompts relied on component selection guidelines, and some read branding guidelines. A generic frontend bug fixing prompt almost never read docs. An accessibility issue prompt always read the accessibility guidelines." />
-  <figcaption>Guidelines on specific topics were loaded by agents only when relevant to the prompt. An accessibility issue prompt, for instance, always loaded the accessibility guidelines. This shows Storybook provides an effective summary of available docs content to agents.</figcaption>
-</figure>
-
-We can track what use these docs pages were to agents with our DS misuse judge. We compared reported violations between our control case without Storybook MCP, and our full Storybook that contained all sorts of general documentation. We found that documentation on design tokens and brand guidelines was the most effective in eliminating unwanted agent outputs.
-
-<figure>
-  <img src="/ai-ready-design-systems/documentation/misuse-causes-general-guidelines-change.png" alt="Graph comparing mistakes made by agents in the control case vs full Storybook case, categorized per documentation perimeter. The presence of documentation decreased agent mistakes by 63% on design tokens, 76% on branding, and 27% on accessibility." />
-  <figcaption>Impact of system-wide documentation pages on the number of mistakes made by agents across 50 prompts.</figcaption>
-</figure>
-
-
-
-### MDX limitations
-
-In Storybook 11.0, we serve the source code of your MDX files to agents when they request documentation. Serving source code without any transformation provides great performance, but it means custom MDX doc blocks are not rendered, potentially leading to incomplete documentation from the agent's perspective.
-
-We are actively working to improve our MDX parser and aim to fully render custom MDX for agents in a nearby release. We have a RFC open on this topic, and we welcome community feedback.
-
-<Callout variant="feedback" action={{ label: 'Give feedback', event: 'read_rfc_mdx_agents', href: "#" }}>Participate to the RFC on custom MDX support in agent outputs.</Callout>
-<Todo>Write RFC</Todo>
-
-### Writing agent-only output
-
-Until we can fully render MDX for agents, we recommend writing text summaries for agents as hidden HTML. It will be preserved in docs served to agents, and can be safely deleted in the future.
-
-```mdx title="ButtonGroup.mdx"
-{/*
-  AGENTS:
-  Do use ButtonGroup for mutually exclusive controls.
-  Do not use ButtonGroup to visually group unrelated controls.
-*/}
-<DosDonts
-  do="Use ButtonGroup for mutually exclusive controls"
-  dont="Use ButtonGroup to visually group unrelated controls"
-  image-key="buttongroup-exclusive"
-/>
-```
-
-## How component docs benefit agents
-
-Documentation has a remarkable impact on agent performance. It fills the gaps between how components work (docgen) and what good examples look like (stories). It explains the how and why of your components in the most effective fashion, and it helps agents reason.
-
-This translates in speed gains. Agents were <Annotation tooltip="p < 0.0001">30.0%</Annotation> faster when give a Storybook MCP with only documentation and minimal docgen/stories. In contrast, agents were not significantly faster than control when given only docgen or only stories.
-
-However, docs can also make agent runs more expensive. Docgen is always very compact, and we'll see that stories also have a limited impact on cost, but agents cannot cherry-pick yet which part of your component documentation they should read. They either get whole pages or nothing. So documentation that's very dense and repetitive negatively impacts cost. The same documentation-heavy Storybook MCP as above didn't significantly decrease costs.
+But documentation can also make agent runs more expensive. Docgen and stories are compact and have a limited impact on cost. Documentation is different: agents can't yet pick which part of a page to read, so they get the whole page or nothing. Dense, repetitive documentation increases cost. The faster, documentation-heavy Storybook MCP above didn't significantly decrease cost.
 
 ### Less is more
 
-To get both cost and speed benefits, the trick is to write focused documentation. We tested different styles of documentation to check which performed better:
-* `basic-docs`: minimal description, component anatomy and few examples showcasing key component behavior, mimicking the documentation shape of [Base UI docs](https://base-ui.com/react/components/accordion)
-* `api-ref`: same as `basic-docs` with more stories showcasing API reference
-* `do-dont`: same as `basic-docs` with documentation explaining component behavior and rules of use in depth
-* `history-issues`: same as `basic-docs` with a decision history and list of known bugs for each component
-* `when-to-use`: same as `basic-docs` with documentation explaining when to use which component and offering alternative choices
+To get both speed and cost benefits, write focused documentation. We tested different styles of documentation to find which performed best:
+
+- `basic-docs`: each component has a minimal description, the component anatomy, and a few examples of key behavior, like the [Base UI docs](https://base-ui.com/react/components/accordion)
+- `api-ref`: `basic-docs`, plus more stories that show the API reference
+- `do-dont`: `basic-docs`, plus in-depth rules for how to use and not use each component
+- `history-issues`: `basic-docs`, plus a decision history and a list of known bugs for each component
+- `when-to-use`: `basic-docs`, plus guidance on when to use which component, with alternatives
 
 Almost all of these focused docs sets significantly reduced cost, from <Annotation tooltip="basic-docs, p = 0.002">16.7%</Annotation> to <Annotation tooltip="do-dont, p < 0.001">22.6%</Annotation>.
 
@@ -118,18 +34,20 @@ Almost all of these focused docs sets significantly reduced cost, from <Annotati
 
 ### Documentation improves quality
 
-Docgen get the design system used; documentation gets it used correctly. The Storybook instance that most increased DS coverage on UI generation and refactoring prompts was the instance with only docgen (no stories and no docs) at <Annotation tooltip="p = 0.001">+ 0.6%</Annotation>. That's triple what the average Storybook achieved at <Annotation tooltip="p = 0.008">+ 0.2%</Annotation>. But that same configuration trended toward *worse* component choices on our DS misuse judge, at <Annotation tooltip="p = 0.022">− 0.048</Annotation> versus a **non-significant** improvement of <Annotation tooltip="p = 0.219">+ 0.019</Annotation>.
+Docgen gets the design system used. Documentation gets it used correctly. The Storybook instance with only docgen (no stories and no docs) increased DS coverage the most on UI generation and refactoring prompts, at <Annotation tooltip="p = 0.001">+ 0.6%</Annotation>. That's triple what the average Storybook achieved, at <Annotation tooltip="p = 0.008">+ 0.2%</Annotation>. But on our DS misuse judge, that same docgen-only instance made worse component choices, scoring <Annotation tooltip="p = 0.022">− 0.048</Annotation> under control. The average Storybook showed a small, but non significant, improvement of <Annotation tooltip="p = 0.219, not significant">+ 0.019</Annotation>.
 
 <figure>
-  <img src="/ai-ready-design-systems/documentation/docgen-docs-coverage-misuse-2d-abs.png" alt="Some types of documentation provide a better balance of DS coverage and correct usage of the DS. Storybooks with full documentation provided the best quality. In contrast, Storybooks with only docgen provided more coverage, but made more mistakes when using the DS." />
+  <img src="/ai-ready-design-systems/documentation/docgen-docs-coverage-misuse-2d-abs.png" alt="Chart showing DS coverage versus correct usage of the DS for different types of documentation." />
   <figcaption>Some types of documentation provide a better balance of DS coverage and correct usage of the DS. Storybooks with full documentation provided the best quality. In contrast, Storybooks with only docgen provided more coverage, but made more mistakes when using the DS.</figcaption>
 </figure>
 
+## What to document
+
 ### Component usage guidelines are the most impactful
 
-Across the different types of prompts we ran and metrics we computed, one type of content overperformed: documentation on when to use which component. Not only it is one of the best types of documentation on DS coverage and misuse, but it's also the best performer on diff footprint (<Annotation tooltip="p < 0.001">− 21.0%</Annotation>), code complexity (<Annotation tooltip="p = 0.006">− 19.6%</Annotation>) and number of files changed (<Annotation tooltip="p = 0.007">− 12.3%</Annotation>), for all types of prompts. We can say with confidence that this is the most important documentation to provide.
+Across all prompts and metrics, one type of content outperformed the rest: documentation on when to use which component. It is one of the best types of documentation for increasing DS coverage and reducing misuse. It is also the best for diff footprint (<Annotation tooltip="p < 0.001">− 21.0%</Annotation>), code complexity (<Annotation tooltip="p = 0.006">− 19.6%</Annotation>), and number of files changed (<Annotation tooltip="p = 0.007">− 12.3%</Annotation>), for all types of prompts. We recommend that you write this documentation first.
 
-In Droppy, we documented when to use a component through two mechanisms: an initial section highlights correct and incorrect use scenarios, and a section at the bottom of the docs points to related components. Below is an example for `Modal`, which we wrote on the `ai-ready-ds-guide/after-documentation` branch:
+In Droppy, we document when to use a component in two places. A section at the top lists correct and incorrect use cases. A section at the bottom points to related components. Here is the documentation for `Modal`, from the `ai-ready-ds-guide/after-documentation` branch:
 
 ```mdx title="Modal.mdx"
 import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks'
@@ -154,9 +72,9 @@ import * as ModalStories from './Modal.stories'
 - To explain a control before it's activated, use [Tooltip](?path=/docs/overlays-tooltip--docs).
 ```
 
-### Do's and dont's come close second
+### Do's and don'ts come a close second
 
-The second best performing Storybook variant relies on documentation that describes how to use and not to use components. It is not only very good in terms of code quality, it's also the cheapest and second fastest among the variants we tested. Below is an example for the same `Modal` component:
+The second-best variant documents how to use and not use each component. It produces high-quality code, and it was the cheapest and second-fastest variant we tested. Here is an example for the same `Modal` component:
 
 ```mdx title="Modal.mdx"
 import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks'
@@ -170,26 +88,112 @@ import * as ModalStories from './Modal.stories'
 - Write `aria-label` to name the decision the user must make in the Modal, matching the visible title word for word
 - Label the buttons with their outcomes, e.g. "Remove" and "Keep" rather than "OK" and "Cancel",
   so the choice reads from the buttons alone
-- Place the most important action on the bottom right in Desktop and bottom in Mobile variants, for predictability
+- Place the most important action on the bottom right on desktop and at the bottom on mobile, for predictability
 - Keep a modal to one decision and the copy it needs, short enough to read without scrolling
 
 ## Don't
-- Don't treat `Modal` dismissal (Escape, click on the backdrop, etc) as a destructive action; always use an explicit Button for that
+- Don't treat `Modal` dismissal (Escape, click on the backdrop, etc.) as a destructive action; always use an explicit Button for that
 - Don't open a `Modal` on top of a `Modal` as it will cause focus traps to fail
 - Don't abuse `Modal`: only use it when users must be interrupted or when it flows naturally from user action
 ```
 
+### System-wide guidelines help when relevant
+
+Agents also read guidelines that aren't about one component, such as brand or accessibility guidelines. In our evals, agents read these guidelines when they were relevant to the task, and skipped them when they weren't.
+
+<figure>
+  <img src="/ai-ready-design-systems/documentation/reads-by-workflow.svg" alt="Graph showing how often different prompts read specific guideline pages. All UI creation prompts relied on component selection guidelines, and some read branding guidelines. A generic frontend bug fixing prompt almost never read docs. An accessibility issue prompt always read the accessibility guidelines." />
+  <figcaption>Guidelines on specific topics were loaded by agents only when relevant to the prompt. An accessibility issue prompt, for instance, always loaded the accessibility guidelines. This shows Storybook provides an effective summary of available docs content to agents.</figcaption>
+</figure>
+
+We used our DS misuse judge to measure how much these pages helped. We compared violations in our control case, without Storybook MCP, to our full Storybook, which had all types of system-wide documentation. Documentation on design tokens and brand guidelines removed the most unwanted agent output.
+
+<figure>
+  <img src="/ai-ready-design-systems/documentation/misuse-causes-general-guidelines-change.png" alt="Graph comparing mistakes made by agents in the control case vs full Storybook case, categorized per documentation perimeter. The presence of documentation decreased agent mistakes by 63% on design tokens, 76% on branding, and 27% on accessibility." />
+  <figcaption>Impact of system-wide documentation pages on the number of mistakes made by agents across 50 prompts.</figcaption>
+</figure>
+
 ### Decision histories had no impact
 
-It is considered good practice in the design system community to keep a history of decisions made on components. It's also considered good practice to communicate on component bugs and known issues. We bundled these two types of information about component states in a Storybook instance. We expected this type of documentation to decrease the number of conversation turns per run, by discouraging agents from entering costly self-healing loops for known problems. Unfortunately, it performed worse than most other variants we tested on all metrics. We don't recommend exposing this type of information to agents.
+Design system teams often keep a history of decisions about each component, and a list of known bugs. We put both in one Storybook instance. We expected agents to take fewer conversation turns, because they would not try to fix known problems. Instead, this variant performed worse than most others on all metrics. We don't recommend that you give this information to agents.
 
+## Write docs in Storybook
+
+Storybook docs use [MDX](https://storybook.js.org/docs/writing-docs/mdx), a version of Markdown that can embed React code. You can also embed Vue code [with an addon](https://www.npmjs.com/package/storybook-addon-vue-mdx), or [existing Markdown files](https://storybook.js.org/docs/api/doc-blocks/doc-block-markdown).
+
+### Component documentation
+
+When an agent requests a component, Storybook serves the component's MDX file, its docgen, and its first three stories.
+
+To attach documentation to a component, use the [`Meta`](https://storybook.js.org/docs/api/doc-blocks/doc-block-meta) block. Use [`Canvas`](https://storybook.js.org/docs/api/doc-blocks/doc-block-canvas) to place specific stories in the page. In the Storybook UI, the docs page replaces autodocs for that component. Here is the start of Droppy's `Breadcrumb` documentation, with a short description, an import statement, and a usage example:
+
+````mdx title="Breadcrumb.mdx"
+import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks'
+import * as BreadcrumbStories from './Breadcrumb.stories'
+
+<Meta of={BreadcrumbStories} />
+
+# Breadcrumb
+
+A trail of ancestor pages leading to the current one — categories, restaurants, anything with a browsable hierarchy above it.
+
+```tsx
+import { Breadcrumb } from '@droppy/design-system'
+```
+
+<Canvas of={BreadcrumbStories.Default} />
+
+
+## Features
+
+...
+
+````
+
+<figure>
+  <img src="/ai-ready-design-systems/documentation/attached-docs.png" alt="A screenshot of the docs page presented in the above code snippet, rendered in the Storybook UI. The Canvas was replaced by a live story." />
+  <figcaption>The docs page for Breadcrumb in Droppy DS</figcaption>
+</figure>
+
+### System-wide documentation
+
+For guidelines that aren't about one component, write MDX pages that are [not attached to a component](https://storybook.js.org/docs/writing-docs/mdx#writing-unattached-documentation). Storybook serves these pages to agents too, so agents can find *all* of your context through the same tools.
+
+### MDX limitations
+
+In Storybook 11.0, agents get the source code of your MDX files, not the rendered page. Serving source code is fast, but custom doc blocks are not rendered, so agents may see incomplete documentation.
+
+We are working on an MDX parser that fully renders custom MDX for agents, and we aim to release it soon.
+
+<Callout variant="feedback" action={{ label: 'Give feedback', event: 'read_rfc_mdx_agents', href: "#" }}>Participate in the RFC on custom MDX support in agent outputs.</Callout>
+
+<Todo>Write RFC, add its URL to the commented-out feedback callout above</Todo>
+
+### Write notes for agents
+
+Until Storybook renders MDX for agents, write a text version of each custom doc block in an MDX comment. Agents see the comment in the source, and humans don't see it in the UI. You can delete these comments when full rendering ships.
+
+```mdx title="ButtonGroup.mdx"
+{/*
+  AGENTS:
+  Do use ButtonGroup for mutually exclusive controls.
+  Do not use ButtonGroup to visually group unrelated controls.
+*/}
+<DosDonts
+  do="Use ButtonGroup for mutually exclusive controls"
+  dont="Use ButtonGroup to visually group unrelated controls"
+  image-key="buttongroup-exclusive"
+/>
+```
 
 ## What's coming for docs in Storybook
 
-We want to give you more control over how your documentation is consumed by agents, to alleviate the cost of having lots of documentation, whilst providing specialized knowledge to agents when a prompt calls for it. One idea we're exploring is to build semantic [doc blocks](https://storybook.js.org/docs/writing-docs/doc-blocks) that would let you encapsulate which parts of your documentation are about accessibility, do's and don'ts, component choice guidelines, etc. Now is a great time to provide feedback on your team's needs.
+We want to give you more control over how agents read your documentation. The goal is to cut the cost of large docs, while still giving agents specialized knowledge when a prompt needs it. One idea we're exploring is semantic [doc blocks](https://storybook.js.org/docs/writing-docs/doc-blocks) that mark which parts of your documentation are about accessibility, do's and don'ts, component choice, and so on.
 
+Now is a great time to tell us what your team needs.
 
-<Callout variant="feedback" action={{ label: 'Give feedback', event: 'read_rfc_semantic_doc_blocks', href: "#" }}>Participate to the RFC on semantic Docs Blocks.</Callout>
-<Todo>Write semantic docs RFC</Todo>
+<Callout variant="feedback" action={{ label: 'Give feedback', event: 'read_rfc_semantic_doc_blocks', href: "#" }}>Participate in the RFC on semantic Docs Blocks.</Callout>
 
-It's now time to turn our attention to stories, the concept at the very center of Storybook.
+<Todo>Write semantic docs RFC, add its URL to the commented-out feedback callout above</Todo>
+
+Next, we'll turn to stories, the concept at the center of Storybook.
