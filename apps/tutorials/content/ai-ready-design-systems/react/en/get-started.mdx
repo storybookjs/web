@@ -5,18 +5,22 @@ description: 'Set up Storybook MCP and skills to provide context to your coding 
 branch: ai-ready-ds-guide/after-agentic-setup
 ---
 
-In this chapter, we'll learn how to install Storybook and its AI tools, verify that they work as intended, and publish a MCP server to Chromatic for your colleagues to use. We'll use the Droppy design system as an example, which is based on React.
+In this chapter, you'll install Storybook and its AI tools, check that they work, and publish an MCP server to Chromatic for your colleagues to use. We'll use Droppy, a React design system, as the example.
 
 <Callout variant="info">
-The following frameworks support Storybook's AI features: Angular Vite, React, Next (Webpack and Vite), TanStack, Vue 3, Nuxt, Web Components, Svelte, SvelteKit, SolidJS and Astro.
+
+The following frameworks (using Vite, unless stated otherwise) support Storybook's AI features: Angular, React, Next (including Webpack), TanStack React, Vue 3, Nuxt, Web Components, Svelte, SvelteKit, SolidJS and Astro.
+
 </Callout>
 
 ## Clone the example repository
 
-We've set up a stripped version of Droppy DS without Storybook, for you to follow along with this tutorial. If you prefer, you can use your own design system repository instead.
+We've set up a version of Droppy DS without Storybook for you to follow along. If you prefer, you can use your own design system repository instead.
+
+Later in this chapter, you'll publish Storybook from GitHub Actions, which needs a repository you can push to. Either [fork the Droppy repository](https://github.com/storybookjs/droppy-ds/fork) first, then clone your fork, or work with your own design system repository.
 
 ```sh
-git clone https://github.com/storybookjs/droppy-ds.git
+git clone https://github.com/<your-username>/droppy-ds.git
 cd droppy-ds
 git checkout ai-ready-ds-guide/initial
 pnpm install
@@ -38,14 +42,14 @@ pnpm --allow-build=esbuild create storybook@latest
 yarn create storybook@latest
 ```
 
-As the install progresses, Storybook will offer to install the docs addon, the vitest addon and agent skills in your project. This guide needs all three to be installed. The docs and vitest addons let you write documentation pages and transform your stories into tests. Skills help you develop design system components and write stories more efficiently.
+During the install, Storybook offers to add the docs addon, the Vitest addon, and agent skills to your project. Accept all three; you will need them to follow this tutorial. The docs addon lets you write documentation pages. The Vitest addon turns your stories into browser tests. Skills help agents develop components and write stories.
 
 <figure>
   <img src="/ai-ready-design-systems/get-started/create-storybook-choices.png" alt="Screenshot of the Storybook CLI asking the user if they want to enable AI features" />
   <figcaption>The Storybook CLI is interactive and will guide you through the setup process.</figcaption>
 </figure>
 
-If you want to install skills for another agent later, you can use the following command, which supports [dozens of agents](https://github.com/vercel-labs/skills/blob/main/docs/agents.md):
+To install skills for another agent later, use the following command. It supports [dozens of agents](https://github.com/vercel-labs/skills/blob/main/docs/agents.md). Replace `opencode` with the name of your agent:
 
 ```sh packageManager="npm"
 npx skills add storybookjs/skills --yes --copy --agent opencode
@@ -59,33 +63,35 @@ pnpx --allow-build=esbuild skills add storybookjs/skills --yes --copy --agent op
 yarn exec skills add storybookjs/skills --yes --copy --agent opencode
 ```
 
-Once the installation process is over, you'll see a few files in your repository: a `.storybook` config folder, example stories in `src/stories`, agent skills folders with a `skills-lock.json` file containing your Storybook configuration, and updates to your `package.json`, lock files and ESLint and Vite config files.
-To see the branch at this stage, run `git checkout ai-ready-ds-guide/after-create-storybook`.
+When the install is complete, you'll see new files in your repository: a `.storybook` config folder, example stories in `src/stories`, agent skills folders, and a `skills-lock.json` file. Storybook also updates your `package.json`, lock file, and ESLint and Vite config files.
 
+To see the repository at this stage, run `git checkout ai-ready-ds-guide/after-create-storybook`.
 
 ## Run the agentic setup prompt (optional)
 
-The CLI output suggests a setup prompt to run after installing Storybook. This prompt inspects your local source code and builds stories for a handful of components.
+After the install, the CLI suggests a setup prompt for your agent. The prompt inspects your source code and writes stories for a handful of components.
 
-We recommend running the prompt if your design system is colocated on the same repository as your frontend app, because it will inspect the app to build appropriate mocks in Storybook. If your design system has complex dependencies or requires specific setup, e.g. to connect a router or i18n library, the prompt can also help with that.
+We recommend this prompt if your design system is in the same repository as your frontend app, because the agent inspects the app to build the right mocks for Storybook. The prompt also helps when your design system needs specific setup, for example to connect a router or an i18n library.
 
 <Callout variant="prompt">Run `npx storybook skills setup` and follow its instructions precisely.</Callout>
 
-For example, in the `droppy-ds` repository, agentic setup did the following when run with Fable 5.2 on effort `xhigh`:
-* It created 33 stories for 10 commonly used components, with [interaction tests](https://storybook.js.org/docs/writing-tests/interaction-testing) for those components' interaction contracts
-* It set up CSS imports to ensure components were styled
-* It configured the [themes addon](https://storybook.js.org/docs/essentials/themes) to match the HTML attribute used by Droppy for theming
-* It extracted generic background colors from Droppy's design tokens for the [backgrounds addon](https://storybook.js.org/docs/essentials/backgrounds), which react to theme changes
-* It added a CSS theme story that acts as a non-regression test for theming support
+For example, in the `droppy-ds` repository, we ran agentic setup with Fable 5.2 on effort `xhigh`. The agent:
 
-To see the branch at this stage, run `git checkout ai-ready-ds-guide/after-agentic-setup`. We'll see in the next chapters how to optimize your Storybook content. But first, let's ensure your colleagues' agents can also access your freshly written stories.
+- Created 33 stories for 10 commonly used components, with [interaction tests](https://storybook.js.org/docs/writing-tests/interaction-testing) for those components' interaction contracts
+- Set up CSS imports so that components are styled
+- Configured the [themes addon](https://storybook.js.org/docs/essentials/themes) to match the HTML attribute that Droppy uses for theming
+- Extracted background colors from Droppy's design tokens for the [backgrounds addon](https://storybook.js.org/docs/essentials/backgrounds), which react to theme changes
+- Added a CSS theme story that acts as a regression test for theming
 
+To see the repository at this stage, run `git checkout ai-ready-ds-guide/after-agentic-setup`. Later chapters build on these stories, so check out this branch if you skipped the prompt.
+
+The next chapters show how to improve your Storybook content. But first, let's make your stories available to your colleagues' agents.
 
 ## Publish your first Storybook MCP
 
-Skills work for your local project, but not for your product teams that consume Storybook as a documentation website. To support remote teams, you'll need to publish a Storybook MCP server. Your organization's teams can then use the server as a source of truth for design system context.
+Skills work in your local project. Just as product teams use your published Storybook as a documentation website, agents need a Storybook MCP server in order to fetch stories and documentation. Both serve as a central source of truth for your design system.
 
-Chromatic offers free MCP server publishing to Storybook users. To get started with Chromatic, [sign up for a free account](https://chromatic.com/start), install Chromatic on your project and run a Chromatic build. If you have specific requirements like SSO, see the [Chromatic quick start](https://www.chromatic.com/docs/quickstart/) guide.
+Chromatic publishes MCP servers for free. To get started, [sign up for a free account](https://chromatic.com/start) and create a project to get a project token. Then install Chromatic and run a build. If you have specific requirements like SSO, see the [Chromatic quick start](https://www.chromatic.com/docs/quickstart/).
 
 ```sh packageManager="npm"
 npm install --save-dev chromatic
@@ -102,11 +108,11 @@ yarn add --dev chromatic
 yarn chromatic --project-token <your-project-token>
 ```
 
-Once you've created and initialized your Chromatic project, you'll want to publish your main branch to Chromatic. This is how your developer teams will have a permalink to an up-to-date MCP server. We show an example workflow for GitHub Actions, but you can refer to the [Chromatic docs](https://www.chromatic.com/docs/) for other CI/CD providers.
+Next, publish your `main` branch to Chromatic on every push. This gives your developer teams a permanent URL to an up-to-date MCP server. We show a GitHub Actions workflow here. For other CI providers, see the [Chromatic docs](https://www.chromatic.com/docs/).
 
-To automate publishing your Storybook to Chromatic on every push to the main branch, add your Chromatic project token to your repository's secrets as `CHROMATIC_PROJECT_TOKEN`, and create a `.github/workflows/chromatic.yml` file in your repository:
+Add your Chromatic project token to your repository's secrets as `CHROMATIC_PROJECT_TOKEN`. Then create the workflow file:
 
-```yaml
+```yaml title=".github/workflows/chromatic.yml"
 name: "Chromatic"
 
 on:
@@ -127,14 +133,14 @@ jobs:
         with:
           node-version: 24.20.0
       - name: Install dependencies
-        run: npm ci
+        run: npm install -g pnpm && pnpm install --frozen-lockfile
       - name: Run Chromatic
         uses: chromaui/action@latest
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
 ```
 
-Once you've run the workflow, your Storybook build will be published to Chromatic. You can find the MCP URL in the Chromatic UI. Open your project page, go to "Manage", open the "Collaborate" tab and scroll down to find the MCP server URL.
+Push the workflow to `main`. When the workflow completes, your Storybook is published to Chromatic. To find the MCP server URL, open your project in Chromatic, go to **Manage**, open the **Collaborate** tab, and scroll down.
 
 <Video src="/ai-ready-design-systems/get-started/chromatic-copy-url.webm" />
 
@@ -142,8 +148,7 @@ Once you've run the workflow, your Storybook build will be published to Chromati
 
 ## Set the MCP up for developers' agents
 
-Now that your design system has a MCP server online, product teams can install it in their local repositories for their agents to use.
-Let's try this out with MealDrop, the meal delivery app that uses the Droppy design system. Let's first set up the project locally.
+Now that your design system has an MCP server online, product teams can add it to their local repositories for their agents to use. Let's try this with Mealdrop, the meal delivery app that uses Droppy. First, set up the project locally:
 
 ```sh
 git clone https://github.com/storybookjs/mealdrop.git
@@ -152,7 +157,7 @@ git checkout ai-ready-ds-guide/initial
 yarn install
 ```
 
-We can now use the `mcp-add` package to add the MCP server. It supports a wide range of agentic development environments.
+Then use the `mcp-add` package to add the MCP server. It supports a wide range of agents. The commands below use the URL of our published Droppy Storybook. To use your own, replace the `--url` value with the URL you copied from Chromatic:
 
 ```sh packageManager="npm"
 npx mcp-add --type http --url "https://main--6a6b3f5765e7f685e7f73656.chromatic.com/mcp" --client-id "cdf3737dff9d485485968e50b63fd8b4" --scope project --name "Droppy DS Storybook"
@@ -166,15 +171,18 @@ pnpx mcp-add --type http --url "https://main--6a6b3f5765e7f685e7f73656.chromatic
 yarn dlx mcp-add --type http --url "https://main--6a6b3f5765e7f685e7f73656.chromatic.com/mcp" --client-id "cdf3737dff9d485485968e50b63fd8b4" --scope project --name "Droppy DS Storybook"
 ```
 
-After running this command, the MCP should be reachable. We can verify this by running our agent tool and asking our agent to list available components in Droppy. The agent should then call the `docs-list` tool from the MCP server, and list the components.
+The `client-id` value is static and [specific to Chromatic](https://www.chromatic.com/docs/storybook-mcp/#enable-authentication). It is used for authenticating requests from your agent to the MCP server.
+
+To check that the MCP server works, start your agent and ask it to list the components in Droppy. The agent should call the `docs-list` tool from the MCP server and list the components.
 
 <Video src="/ai-ready-design-systems/get-started/use-chromatic-mcp.webm" />
 
 <Todo>Re-record with 11.0.1 perf improvements!</Todo>
 
 <Callout variant="info">
-In some agents like Claude Code, developers must manually approve new MCP servers. Developers should check the MCP server is enabled in their agent in case it is not found.
+
+Some agents, like Claude Code, ask developers to approve new MCP servers. If the agent can't find the server, make sure it is enabled in the agent.
+
 </Callout>
 
-
-Now that you know how to install Storybook and publish its MCP server, it's time to look into the off-the-shelf benefits of Storybook and the type of content you can add to support your agents.
+Your design system now has Storybook, agent skills, and a published MCP server. In the next chapter, we'll look at docgen: the component API information that Storybook gives agents with no extra work.

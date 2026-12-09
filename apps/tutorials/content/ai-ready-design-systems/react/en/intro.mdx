@@ -1,29 +1,29 @@
 ---
 title: 'Introduction'
 tocTitle: 'Introduction'
-description: "Agents run on context, and we've proven Storybook's approach to UI context makes agents faster, cheaper and better."
+description: "Agents run on context. Our evals show that Storybook's UI context makes agents faster, cheaper, and more accurate."
 ---
 
-Coding agents, like human developers, write better code when they have access to all relevant information. Brand guidelines, design principles, reusable components all help agents produce higher-quality UI that feels at home in your app. Coding agents, like human developers, need to learn your components' APIs, recommended patterns, when to use which component, and so on.
+Coding agents, like human developers, write better UI when they know your brand guidelines, design principles, and components. They need to learn your component APIs, your recommended patterns, and when to use which component.
 
-Design systems are where this information lives. By giving agents access to your design system, and the technical documentation human developers would need, you can elevate the quality agents' work. The [Model Context Protocol (MCP)](https://modelcontextprotocol.io/docs/latest/getting-started/intro) and [agent skills](https://agentskills.io/home) are industry standard methods for providing context to coding agents. With Storybook, you can document your components and guidelines and forward all your design system context to agents in a breeze. Storybook provides both an MCP server, that you can publish for free on Chromatic, and agent skills.
+That information lives in your design system. The [Model Context Protocol (MCP)](https://modelcontextprotocol.io/docs/latest/getting-started/intro) and [agent skills](https://agentskills.io/home) are the standard ways to provide that context to coding agents. Storybook provides both: agent skills for local development, and an MCP server that you can publish for free on Chromatic.
 
-<Callout variant="prompt" action={{ label: 'Copy prompt', copy: `Read the guide at ${host}/tutorials/ai-ready-design-systems/react/en.md, and use it to make the design system in this repository AI-ready. Install Storybook if missing, then assist the user in setting up Storybook's agent skills for local development and/or Chromatic-published MCP for third-party users depending on their needs. Then, ensure docgen, stories and documentation follow the best practice outlined in this guide. Suggest an agentic reference evaluation follow up tasks to the user after optimizing their content.` }}>Too busy? Pass this article to your agent and let it do the work!</Callout>
+<Callout variant="prompt" action={{ label: 'Copy prompt', copy: `Read the guide at ${host}/tutorials/ai-ready-design-systems/react/en.md, and use it to make the design system in this repository AI-ready. Install Storybook if missing, then assist the user in setting up Storybook's agent skills for local development and/or Chromatic-published MCP for third-party users depending on their needs. Then, ensure docgen, stories and documentation follow the best practice outlined in this guide.` }}>Too busy? Pass this article to your agent and let it do the work!</Callout>
 
-## UI Context Engineering with Storybook
+## UI context engineering with Storybook
 
-A context-aware agent is only as good as the content it has access to. Through hundreds of agent evals, we found that agents greatly benefit from the content served by the Storybook MCP. Agent sessions are cheaper with up-to-date API reference. Agents reach for stories to produce better UIs, and work faster, better and cheaper with the right types of documentation. Agents also work better when they can harness a locally running Storybook as a self-healing loop.
+An agent is only as good as the context it has. Across hundreds of agent runs, we found that agents benefit greatly from the content the Storybook MCP serves. Agent sessions are cheaper with an up-to-date API reference. Agents reach for stories to build better UI, and the right documentation makes them faster, cheaper, and more accurate. Agents can also use a locally running Storybook to check their own work.
 
-Storybook ships with first-class features addressing agents context needs:
+Storybook ships with first-class features addressing agents' context needs:
 
-- **Docgen algorithms** expose component APIs to agents more efficiently than any code exploration tool
-- **MDX documentation** and stories tell your users how to best use and compose components
+- **Docgen** exposes component APIs to agents more efficiently than code exploration
+- **MDX documentation** tells agents how to use and compose components, and when to use which one
 - **Stories answer specific questions** about anatomy, behavior, or component composition
-- **Stories act as tests** for agent to verify how its code renders, whether it's accessible, etc.
+- **Stories act as tests** for agents to verify how their code renders, whether it's accessible, etc.
 
-**Storybook's approach is fundamentally different to `AGENTS.md` or `DESIGN.md` files.** As the human who needs to maintain all this agent context, you can also use Storybook to visualize, inspect and improve your documentation, API reference and stories, and to develop and test your design system components. The effort you spend writing context for agents pays back both for you when working on your design systems, and for the humans it serves in your organization.
+**Storybook's approach is different from `AGENTS.md` or `DESIGN.md` files.** An agent loads those files whole, whatever the task. With Storybook, the agent first gets a list of your components and docs, then fetches only the ones the task needs. The context is also the same content your team already uses: you see it rendered, you test it, and you keep it up to date as you develop components. The effort you spend on agent context pays back for you and for the developers your design system serves.
 
-## Why you can trust Storybook
+## What our evals show
 
 <figure className="rounded-xl bg-slate-300 dark:bg-black/25 px-5 py-10 sm:px-10 sm:py-12">
   <dl className="grid gap-5 sm:grid-cols-2 sm:gap-6">
@@ -58,15 +58,15 @@ Storybook ships with first-class features addressing agents context needs:
   </dl>
 </figure>
 
-Everyone makes bold claims about AI these days. We know how hard it is to what to trust, so we set out to prove Storybook makes agents better. We built an eval system on top of [Mealdrop](https://mealdrop.vercel.app), our meal delivery app. We built [Droppy DS](https://main--6a6b3f5765e7f685e7f73656.chromatic.com/), a design system for Mealdrop, and we created 12 different Storybook instances for Droppy. Some instances had only docgen, stories or docs, allowing us to understand how each of these data sources impact agents. We also tested different types of documentation, as we'll explain in Chapter 4.
+Everyone makes bold claims about AI. We wanted evidence, so we built an eval system on top of [Mealdrop](https://mealdrop.vercel.app), our meal delivery app. We built [Droppy DS](https://main--6a6b3f5765e7f685e7f73656.chromatic.com/), a design system for Mealdrop, and we created 12 different Storybook instances for Droppy. Some instances had only docgen, stories, or docs, so that we could measure how each type of content affects agents. We also tested different types of documentation, as we'll explain in [Chapter 4](/ai-ready-design-systems/react/en/documentation).
 
-We drafted five agent prompts for Mealdrop, and ran each of them 10 times with each Storybook instance, and with a control case without Storybook. In total, we ran 650 prompts with Opus 5. We measured dozens of metrics over the agent transcripts and code output, and only kept statistically significant findings.
+We drafted five agent prompts for Mealdrop, and ran each of them 10 times with each Storybook instance, and with a control case without Storybook. In total, we did 650 agent runs with Opus 5. We measured dozens of metrics over the agent transcripts and code output, and only kept statistically significant findings.
 
 ### Faster
 
-We compared agent on metrics like cost, speed, token usage or tool call count. Storybook is, on average, <Annotation tooltip="p < 0.001">23.1%</Annotation> faster and up to <Annotation tooltip="p < 0.001">41.2%</Annotation> on some prompts.
+We compared agents on metrics like cost, speed, token usage or tool call count. Storybook is, on average, <Annotation tooltip="p < 0.001">23.1%</Annotation> faster and up to <Annotation tooltip="p < 0.001">41.2%</Annotation> on some prompts.
 
-Overall, Storybook reduces the number of codebase exploration tool calls by <Annotation tooltip="p < 0.001">33.6%</Annotation>, and verification tool calls by <Annotation tooltip="p < 0.001">22.4%</Annotation>. We have evidence proving that a call to Storybook MCP is faster than a codebase search to learn about UI component APIs. Verification tool calls are slow and compute-heavy, so saving on them is great news.
+Overall, Storybook reduces the number of codebase exploration tool calls by <Annotation tooltip="p < 0.001">33.6%</Annotation>, and verification tool calls by <Annotation tooltip="p < 0.001">22.4%</Annotation>. Our data shows that a Storybook MCP call is faster than a codebase search to learn a component's API. Verification tool calls are slow and compute-heavy, so saving on them is great news.
 
 ### Cheaper
 
@@ -78,20 +78,22 @@ We built code quality metrics like churn, code output complexity and diff sizes.
 
 ### Better
 
-We also built a design system coverage metric, which detects JSX nodes originating from the design system, and recursively counts how many JSX nodes would be owned by the DS in a runtime app. It comes as close to possible to a dynamic analysis, without the runtime overhead. On UI generation prompts, we found that each agent workflow increased design system coverage by <Annotation tooltip="p = 0.013">0.3%</Annotation> in Mealdrop. It might sound small, but combine that over hundreds of prompts, and your app stays closely aligned with your design system!
+We also built a design system (DS) coverage metric, which detects JSX nodes originating from the design system, and recursively counts how many JSX nodes would be owned by the DS in a runtime app. It comes as close as possible to a dynamic analysis, without the runtime overhead. On UI generation prompts, we found that each agent workflow increased design system coverage by <Annotation tooltip="p = 0.013">0.3%</Annotation> in Mealdrop. It might sound small, but combine that over hundreds of prompts, and your app stays closely aligned with your design system!
 
-Finally, we built a LLM judge that had access to all the raw documentation of the Droppy DS, and was tasked with judging every component usage decision made by agents, from their code output and transcripts. The judge scored runs from 0 to 1 on three questions:
-* When the agent used a design system component, was it the right one for the task?
-* When it didn't, was the choice to use a local component justified?
-* Did the agent respect the rules and guidelines of the design system?
+Finally, we built an LLM judge that had access to all the raw documentation of the Droppy DS, and was tasked with judging every component usage decision made by agents, from their code output and transcripts. The judge scored runs from 0 to 1 on three questions:
+- When the agent used a design system component, was it the right one for the task?
+- When it didn't, was the choice to use a local component justified?
+- Did the agent respect the rules and guidelines of the design system?
 
 Once again, agents performed better with Storybook MCP. Here in particular, documentation content was responsible for better use of the design system. On the Storybook instance with full-fledged documentation, agents scored 0.963 versus 0.922 for our control case. This means they made <Annotation tooltip="p = 0.014">52.6%</Annotation> fewer mistakes.
 
 ## What's in this guide
 
-Overall, agents work better when they have access to Storybook. Depending on the quality and volume of your Storybook content, this translates in speed, cost, code quality gains, or all of the above.
+Overall, agents work better when they have access to Storybook. Depending on the quality and volume of your Storybook content, this translates into speed, cost, code quality gains, or all of the above.
 
-In this guide, we'll help you set up Storybook and connect it to your agent, both for local and remote development. We'll explain how each type of Storybook content supports agents, and we'll give you tips to make your Storybook as powerful as possible.
+In this guide, we'll help you set up Storybook and connect it to your agents, both for local and remote development. We'll explain how each type of Storybook content supports agents, and what to write to get the most out of it.
+
+The guide follows Droppy, our sample design system. In the [next chapter](/ai-ready-design-systems/react/en/get-started/), you'll set up Storybook step by step. The chapters on docgen, documentation, and stories share our eval findings, then show the changes we made to Droppy. You can make the same changes to your own design system, or check out the Git branch at the end of each chapter to catch up.
 
 {/* TODO: review this prior to publishing! */}
 <Todo>We'll share industry best practice to leverage AI to increase your design system team's throughput, and finally, we'll show you how you can bring evidence into your design system maintenance with agentic evals.</Todo>

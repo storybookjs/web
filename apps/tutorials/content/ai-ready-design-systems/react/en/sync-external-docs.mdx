@@ -12,7 +12,7 @@ description: 'Bring your existing docs and component metadata into Storybook'
 
 It's likely you've already written some documentation outside of Storybook. We recommend serving your documentation via the Storybook MCP. Our MCP combines stories, docgen and documentation snippets when an agent requests context on a component, making it more efficient than serving documentation separately.
 
-Let's set aside how to export data out of an external knowledge base for now. Let's assume we have a `docs/BRAND.md` file in the Droppy repository, synchronised with an upstream source. To load that file, we'll create a MDX file, indexed by Storybook, and import the Markdown content inside it. We can use [Storybook tags](https://storybook.js.org/docs/writing-stories/tags) and custom content to enrich that Markdown file.
+Let's set aside how to export data out of an external knowledge base for now. Let's assume we have a `docs/BRAND.md` file in the Droppy repository, synchronised with an upstream source. To load that file, we'll create an MDX file, indexed by Storybook, and import the Markdown content inside it. We can use [Storybook tags](https://storybook.js.org/docs/writing-stories/tags) and custom content to enrich that Markdown file.
 
 ```mdx title="src/docs/BRAND.mdx"
 import { Meta, Markdown } from '@storybook/addon-docs/blocks';
@@ -41,7 +41,7 @@ This file is a mirror. Do not edit directly.
 
 
 
-<Callout variant="feedback" action={{ label: 'Give feedback', event: 'read_rfc_docs_indexer', href: "https://frog.tips/#TODO" }}>Participate to the RFC on docs support in the Indexer API.</Callout>
+<Callout variant="feedback" action={{ label: 'Give feedback', event: 'read_rfc_docs_indexer', href: "https://frog.tips/#TODO" }}>Participate in the RFC on docs support in the Indexer API.</Callout>
 
 ## Bring your own docs!
 - Centralise context in a single interface
