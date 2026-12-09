@@ -93,6 +93,6 @@ Let's apply this to the stories that `storybook skills setup` wrote for Droppy. 
 
 Agents don't need hundreds of stories to understand components. A few well-crafted stories are enough. But stories are also the basis of [UI testing](https://storybook.js.org/tutorials/ui-testing-handbook/) and [visual testing](https://storybook.js.org/tutorials/visual-testing-handbook/).
 
-Extra stories don't cost agents anything, so you don't need to hide them. However, if a story could mislead agents (for example, a test story that renders an unrealistic state or an illustration of an antipattern), add the `!manifest` tag to hide it from the MCP and skills. Hidden stories still run as tests.
+Extra stories don't cost agents anything, so you don't need to hide them. However, if a story could mislead agents (for example, a test story that renders an unrealistic state or an illustration of an antipattern), add the `!manifest` tag to hide it from the MCP and skills. Hidden stories still run as tests unless you also add the `!test` tag.
 
 In the next chapter, we'll see how agents use stories as tests to check their own work and prevent regressions.
