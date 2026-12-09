@@ -12,7 +12,7 @@ interface LocalImageProps {
 
 /**
  * Renders a local image at its intrinsic dimensions. Renders nothing when the
- * file is missing or unreadable.
+ * file is missing. Throws when the file is not an image it can read.
  */
 export function LocalImage({ src, filePath, alt, className }: LocalImageProps) {
   const dimensions = readImageSize(filePath);
