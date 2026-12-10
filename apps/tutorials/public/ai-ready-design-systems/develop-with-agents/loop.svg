@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 372" width="920" height="372" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" role="img">
+<title>The self-healing loop</title>
+<desc>The agent looks up components, writes code and stories, then runs the story tests. Failing stories and accessibility violations send it back to writing. When the tests pass, you review the stories in Storybook, and your feedback sends the agent back to writing.</desc>
+<defs>
+<marker id="arrow-neutral" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#5c5b56"/></marker>
+<marker id="arrow-fail" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#D55E00"/></marker>
+<marker id="arrow-pass" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#009E73"/></marker>
+<marker id="arrow-you" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#0072B2"/></marker>
+</defs>
+<rect id="background" width="920" height="372" fill="#ffffff"/>
+<text id="title" x="30" y="44" font-size="20" font-weight="600" fill="#1f1f1e">The self-healing loop</text>
+
+<g id="lanes" font-size="11" font-weight="600" fill="#5c5b56" letter-spacing="1.2">
+<text x="30" y="102">YOUR AGENT</text>
+<line x1="30" y1="110" x2="660" y2="110" stroke="#5c5b56" stroke-width="1"/>
+<text x="720" y="102">YOU</text>
+<line x1="720" y1="110" x2="890" y2="110" stroke="#0072B2" stroke-width="1"/>
+</g>
+
+<g id="steps" fill="#ffffff" stroke="#1f1f1e" stroke-width="1.5">
+<rect id="step-look-up" x="30" y="130" width="170" height="84" rx="8"/>
+<rect id="step-write" x="260" y="130" width="170" height="84" rx="8"/>
+<rect id="step-test" x="490" y="130" width="170" height="84" rx="8"/>
+<rect id="step-review" x="720" y="130" width="170" height="84" rx="8" stroke="#0072B2"/>
+</g>
+
+<g id="step-titles" font-size="14" font-weight="600" fill="#1f1f1e" text-anchor="middle">
+<text x="115" y="168">Look up components</text>
+<text x="345" y="168">Write code and stories</text>
+<text x="575" y="168">Run story tests</text>
+<text x="805" y="168">Review in Storybook</text>
+</g>
+
+<g id="step-commands" font-size="12" fill="#5c5b56" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+<text x="115" y="191">/component-docs</text>
+<text x="345" y="191">/write-stories</text>
+<text x="575" y="191">test run --changed</text>
+<text x="805" y="191">/ui-review</text>
+</g>
+
+<g id="forward" fill="none" stroke-width="1.5">
+<line x1="200" y1="172" x2="258" y2="172" stroke="#5c5b56" marker-end="url(#arrow-neutral)"/>
+<line x1="430" y1="172" x2="488" y2="172" stroke="#5c5b56" marker-end="url(#arrow-neutral)"/>
+<line x1="660" y1="172" x2="718" y2="172" stroke="#009E73" stroke-width="2" marker-end="url(#arrow-pass)"/>
+</g>
+<text id="label-pass" x="690" y="160" font-size="12" font-weight="600" fill="#1f1f1e" text-anchor="middle">pass</text>
+
+<path id="loop-fail" d="M575,214 V254 Q575,262 567,262 H383 Q375,262 375,254 V217" fill="none" stroke="#D55E00" stroke-width="2" marker-end="url(#arrow-fail)"/>
+<text id="label-fail" x="475" y="284" font-size="12.5" fill="#1f1f1e" text-anchor="middle">Failing stories and accessibility violations</text>
+
+<path id="loop-feedback" d="M805,214 V314 Q805,322 797,322 H323 Q315,322 315,314 V217" fill="none" stroke="#0072B2" stroke-width="2" marker-end="url(#arrow-you)"/>
+<text id="label-feedback" x="560" y="344" font-size="12.5" fill="#1f1f1e" text-anchor="middle">Your feedback on what you saw</text>
+</svg>
