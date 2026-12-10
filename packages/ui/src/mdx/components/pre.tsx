@@ -1,7 +1,10 @@
 'use client';
 
 import { useContext, type FC, type ReactNode } from 'react';
-import { CodeSnippetsWrapper } from '../../code-snippets-wrapper/wrapper';
+import {
+  CodeSnippetsWrapper,
+  type IconLanguage,
+} from '../../code-snippets-wrapper/wrapper';
 import { FigureContext } from './figure-provider';
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- With an interface, we get this error in ./index: https://github.com/microsoft/TypeScript/issues/5711
@@ -33,7 +36,7 @@ const icons = {
   vue: 'vue',
   svelte: 'svelte',
   diff: 'diff',
-} as const;
+} as const satisfies Record<string, IconLanguage>;
 
 type Icon = (typeof icons)[keyof typeof icons];
 

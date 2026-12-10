@@ -71,9 +71,6 @@ const copyAsWritten: CopyText = (code) => code;
  * Each app calls this for its own content, with the copy behaviour and the
  * plugins that content needs. What next-mdx-remote takes besides
  * `mdxOptions`, like `parseFrontmatter` and `scope`, is the caller's to set.
- *
- * TODO: I think this file may need to do the same processing as in
- * apps/frontpage/components/docs/mdx/code-snippets/utils/get-metadata.ts
  */
 export function createMdxOptions({
   copyText = copyAsWritten,
