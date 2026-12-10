@@ -10,8 +10,16 @@ export { StorybookIcon } from './logos/storybook-icon';
 export { BlueSkyIcon } from './logos/bluesky';
 export { mdxComponents } from './mdx/components';
 export * from './mdx/options';
+export { Video } from './mdx/components/video';
 export { CodeSnippetsWrapper } from './code-snippets-wrapper/wrapper';
+export {
+  CodeSnippets,
+  type CodeSnippetsViewProps,
+  type SnippetPreferences,
+} from './code-snippets/code-snippets';
 export { NewsletterForm } from './newsletter-form';
+export { NotFound } from './not-found';
+export { SearchIllustration } from './not-found/search-illustration';
 export { Search } from './search';
 export { GradientBadge } from './gradient-badge/gradient-badge';
 export { Pill } from './pill';
