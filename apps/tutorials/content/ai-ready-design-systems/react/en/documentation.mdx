@@ -159,19 +159,11 @@ import { Breadcrumb } from '@droppy/design-system'
 
 For guidelines that aren't about one component, write MDX pages that are [not attached to a component](https://storybook.js.org/docs/writing-docs/mdx#writing-unattached-documentation). Storybook serves these pages to agents too, so agents can find *all* of your context through the same tools.
 
-### MDX limitations
+### Write notes to agents alongside custom MDX
 
-In Storybook 11.0, agents get the source code of your MDX files, not the rendered page. Serving source code is fast, but custom doc blocks are not rendered, so agents may see incomplete documentation.
+In Storybook 11.0, agents get the source code of your MDX files, not the rendered page. Serving source code is fast, but custom doc blocks are not rendered, so agents may see incomplete documentation. We are working on an MDX parser that fully renders custom MDX for agents, and we aim to release it soon.
 
-We are working on an MDX parser that fully renders custom MDX for agents, and we aim to release it soon.
-
-<Callout variant="feedback" action={{ label: 'Give feedback', event: 'read_rfc_mdx_agents', href: "#" }}>Participate in the RFC on custom MDX support in agent outputs.</Callout>
-
-<Todo>Write RFC, add its URL to the commented-out feedback callout above</Todo>
-
-### Write notes for agents
-
-Until Storybook renders MDX for agents, write a text version of each custom doc block in an MDX comment. Agents see the comment in the source, and humans don't see it in the UI. You can delete these comments when full rendering ships.
+In the meantime, write a text version of each custom doc block in an MDX comment. Agents see the comment in the source, and humans don't see it in the UI. You can delete these comments when full rendering ships.
 
 ```mdx title="ButtonGroup.mdx"
 {/*
@@ -192,8 +184,6 @@ We want to give you more control over how agents read your documentation. The go
 
 Now is a great time to tell us what your team needs.
 
-<Callout variant="feedback" action={{ label: 'Give feedback', event: 'read_rfc_semantic_doc_blocks', href: "#" }}>Participate in the RFC on semantic Docs Blocks.</Callout>
-
-<Todo>Write semantic docs RFC, add its URL to the commented-out feedback callout above</Todo>
+<Callout variant="feedback" action={{ label: 'Give feedback', event: 'read_rfc_semantic_doc_blocks', href: "https://github.com/storybookjs/storybook/discussions/38215" }}>Participate in the RFC on semantic Docs Blocks.</Callout>
 
 Next, we'll turn to stories, the concept at the center of Storybook.
