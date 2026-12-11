@@ -7,6 +7,10 @@
     "storybook-ui": {
       "url": "http://localhost:6002/mcp",
       "type": "http"
+    },
+    "storybook-tutorials": {
+      "url": "http://localhost:6003/mcp",
+      "type": "http"
     }
   }
 }
