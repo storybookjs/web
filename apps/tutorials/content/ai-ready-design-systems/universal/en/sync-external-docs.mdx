@@ -1,0 +1,53 @@
+---
+title: "Synchronize external knowledge bases"
+tocTitle: 'Sync external knowledge'
+description: 'Bring your existing docs and component metadata into Storybook'
+---
+
+<Todo>This chapter is in progress. Bla bla</Todo>
+
+
+
+### Importing external Markdown
+
+It's likely you've already written some documentation outside of Storybook. We recommend serving your documentation via the Storybook MCP. Our MCP combines stories, docgen and documentation snippets when an agent requests context on a component, making it more efficient than serving documentation separately.
+
+Let's set aside how to export data out of an external knowledge base for now. Let's assume we have a `docs/BRAND.md` file in the Droppy repository, synchronised with an upstream source. To load that file, we'll create an MDX file, indexed by Storybook, and import the Markdown content inside it. We can use [Storybook tags](https://storybook.js.org/docs/writing-stories/tags) and custom content to enrich that Markdown file.
+
+```mdx title="src/docs/BRAND.mdx"
+import { Meta, Markdown } from '@storybook/addon-docs/blocks';
+import Brand from '../../docs/BRAND.md?raw';
+
+<Meta title="Brand Guidelines" tags={["!dev", "external-cms"]} />
+
+<Markdown>{Brand}</Markdown>
+
+----
+This file is a mirror. Do not edit directly.
+```
+
+<Todo>
+  Screenshot and/or schema showing how the MD becomes a sidebar entry and content page
+</Todo>
+
+
+<Todo>
+  RFC for Indexer API and CMS support
+</Todo>
+
+<Todo>
+  RFC for native Markdown indexing (frontmatter vs inference)
+</Todo>
+
+
+
+<Callout variant="feedback" action={{ label: 'Give feedback', event: 'read_rfc_docs_indexer', href: "https://github.com/storybookjs/storybook/discussions/38222" }}>Participate in the RFC on docs support in the Indexer API.</Callout>
+
+## Bring your own docs!
+- Centralise context in a single interface
+  - Export your external docs
+  - Synchronise it in your GH repo as Markdown
+  - Load it into Storybook
+  - RFC: Synchronising external KBs
+
+

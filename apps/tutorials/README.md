@@ -141,7 +141,7 @@ public/
   <guide>/…                                the guide's images and videos
 ```
 
-The file path is the URL: `content/intro-to-storybook/react/en/get-started.mdx` is served at `/tutorials/intro-to-storybook/react/en/get-started/`. Every guide has a framework level, even when it covers a single framework; a language directory directly under a guide fails the build. Language directories are named after locales listed in `lib/i18n/locales.ts` (`en`, `es`, `pt`, `ja`, `ko`, `zh-CN`, `zh-TW`, `it`, `fr`, `nl`, `de`, `ar`); any other name fails the build.
+The file path is the URL: `content/intro-to-storybook/react/en/get-started.mdx` is served at `/tutorials/intro-to-storybook/react/en/get-started/`. Every guide has a framework level, even when it covers a single framework; a language directory directly under a guide fails the build. A guide whose content applies to every framework uses `universal` as its framework directory, shown to readers as "All frameworks" with a globe icon. Language directories are named after locales listed in `lib/i18n/locales.ts` (`en`, `es`, `pt`, `ja`, `ko`, `zh-CN`, `zh-TW`, `it`, `fr`, `nl`, `de`, `ar`); any other name fails the build.
 
 Frontmatter is validated when the content is read (`lib/content/schema.ts`). A missing required field, a value of the wrong type or a field the schema does not know fails the build with the file name and the field.
 
@@ -154,7 +154,7 @@ Frontmatter is validated when the content is read (`lib/content/schema.ts`). A m
 5. Set `draft: true` while the guide is unfinished (see [Drafts and author notes](#drafts-and-author-notes)).
 6. Open `http://localhost:3002/tutorials/<guide>/`.
 
-The guide page's table of contents, chapter count and "Get started" button use the guide's React English chapters (`<guide>/react/en/`), so a guide needs those.
+The guide page's table of contents, chapter count and "Get started" button use the guide's React English chapters (`<guide>/react/en/`) when it has them, else its first framework and language.
 
 ### Add a chapter
 
@@ -184,7 +184,7 @@ Readers who switch language on a chapter land on the same chapter in that langua
 `lib/content/translation-status.ts` holds `storybookVersion`, the Storybook major version the guides are written for, and `tutorialStatus`, the version each translation was last updated for, by guide, framework and language:
 
 ```ts
-export const storybookVersion = 10;
+export const storybookVersion = 11;
 
 export const tutorialStatus = {
   'intro-to-storybook': {
@@ -220,7 +220,7 @@ Optional:
 | `themeGradientName` | string         | A named gradient used instead of `themeColor` on the card and hero: `sunrise` or `aiAurora`, defined in `components/guide/theme-background.ts`. An unknown name falls back to `themeColor`, which is still required |
 | `heroAnimationName` | string or null | `float` makes the hero image float gently (not for readers who prefer reduced motion). Any other value, or `null`, shows it still                                                                                   |
 | `isNew`             | boolean        | Shows a "New" marker on the guide's card. Remove it once the guide is no longer new                                                                                                                                 |
-| `codeGithubUrl`     | string         | The repository with the guide's example code. With a chapter's `commit`, it adds a link to that commit at the end of the chapter                                                                                    |
+| `codeGithubUrl`     | string         | The repository with the guide's example code. With a chapter's `commit` or `branch`, it adds a link to that commit or branch at the end of the chapter                                                              |
 | `contributorCount`  | string         | Shown as the "Contributors" figure in the hero, e.g. `'42+'`. It is counted by hand                                                                                                                                 |
 | `authors`           | list of people | Shown under "Author" or "Authors" on the guide page                                                                                                                                                                 |
 | `contributors`      | list of people | Shown under "Reviewed by" on the guide page                                                                                                                                                                         |
@@ -245,22 +245,27 @@ authors:
 
 ### Chapter frontmatter
 
-| Field         | Required | Used for                                                                                                                                                                                                                                      |
-| ------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`       | yes      | The chapter's heading and page title                                                                                                                                                                                                          |
-| `description` | yes      | Shown under the title, in the guide's table of contents, on the "Next chapter" link and as the page description                                                                                                                               |
-| `tocTitle`    | no       | A shorter title for the chapter lists                                                                                                                                                                                                         |
-| `commit`      | no       | The short hash of the commit in the guide's `codeGithubUrl` repository that matches the end of the chapter. Quote it (`commit: '1e576c5'`): unquoted, YAML reads some hashes, such as `1234567` or `1e57605`, as numbers, and the build fails |
+| Field         | Required | Used for                                                                                                                                                                                                                                                              |
+| ------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`       | yes      | The chapter's heading and page title                                                                                                                                                                                                                                  |
+| `description` | yes      | Shown under the title, in the guide's table of contents, on the "Next chapter" link and as the page description                                                                                                                                                       |
+| `tocTitle`    | no       | A shorter title for the chapter lists                                                                                                                                                                                                                                 |
+| `commit`      | no       | The short hash of the commit in the guide's `codeGithubUrl` repository that matches the end of the chapter. Quote it (`commit: '1e576c5'`): unquoted, YAML reads some hashes, such as `1234567` or `1e57605`, as numbers, and the build fails                         |
+| `branch`      | no       | The branch of the guide's `codeGithubUrl` repository whose code matches the end of the chapter, for example `branch: 'chapter-2'`. Use it instead of `commit`: a chapter with both fails the build. A name YAML reads as a number, such as `2024`, must be quoted too |
 
 ## Writing MDX
 
 Chapters and guide bodies are [MDX](https://mdxjs.com/): Markdown with JSX. Markdown works as usual, including GitHub-flavoured tables and task lists. Headings get an anchor link. A few things differ from plain Markdown:
 
-- `{` and `}` start a JavaScript expression. Write them as `\{` and `\}` in prose (inside code spans and code blocks they are literal). Content uses expressions only for comments and literal attribute values (`width={480}`, `style={{ maxWidth: '400px' }}`), and has no `import` or `export`; the content tests reject anything else, so content never runs code.
+- `{` and `}` start a JavaScript expression. Write them as `\{` and `\}` in prose (inside code spans and code blocks they are literal). Content uses expressions only for comments and literal attribute values (`width={480}`, `style={{ maxWidth: '400px' }}`), and has no `import` or `export`; the content tests reject anything else, so content never runs code. The one exception is [variable injection](#variable-injection).
 - `<` followed by a letter starts a JSX element. Write `\<` in prose.
 - Comments are `{/* … */}`, not `<!-- … -->`.
 - Indented code blocks do not exist; use fenced code blocks.
 - Markdown inside a JSX element is parsed as Markdown, unlike inside an HTML block in plain Markdown.
+
+### Variable injection
+
+An attribute value can be a template string that uses `${host}`, the site's origin: `http://localhost:3002` under `next dev` and `https://storybook.js.org` in every build. For example, ``action={{ label: 'Copy prompt', copy: `Read ${host}/tutorials/…` }}``. `host` is the only variable, and it is not available in prose.
 
 ### Code blocks
 
@@ -318,7 +323,7 @@ An aside, set off from the text. The content is Markdown.
 
 `Callout` also takes these props, all optional:
 
-- `variant`: `neutral` (the default), `positive`, `info`, `warning` or `prompt`. `info`, `warning` and `prompt` come with an icon.
+- `variant`: `neutral` (the default), `positive`, `info`, `warning`, `prompt` or `feedback`. `info`, `warning`, `prompt` and `feedback` come with an icon.
 - `title`: a line above the text, in the text's weight. It takes inline Markdown, such as `**Breaking change**` for a bold title or a link, not HTML: the content tests reject `<` and `>` in a title.
 - `icon`: an emoji that sets or replaces the variant's icon, e.g. `icon="✅"`.
 - `action`: a button at the end of the callout. It either copies a text, `action={{ label: 'Copy prompt', copy: '…' }}`, or opens a link, `action={{ label: 'Read more', href: 'https://…' }}`. A copy button reads "Copied!" for a moment after it is clicked; `labelOnSuccess: '…'` changes that text, and `labelOnSuccess: null` keeps the label. Write the values as quoted strings (or `null` for `labelOnSuccess`): the content tests reject anything else. The site sends the same analytics event for every callout action, so `action` takes no `event`. A link's `href` is used as written: unlike a [link](#links) in the text, a root-relative `href` does not get `/tutorials` and its target is not checked, so write a full URL. It must be an `http:`, `https:` or `mailto:` URL or a path; any other scheme, such as `javascript:`, fails the content tests and the build.
@@ -330,6 +335,10 @@ This API was removed in 9.0.
 </Callout>
 
 <Callout variant="prompt">Add stories for every state of the Button component.</Callout>
+
+<Callout variant="feedback" action={{ label: 'Share feedback', href: 'https://…' }}>
+How is this guide working for you? Tell us what helped and what got in the way.
+</Callout>
 ```
 
 A `prompt` callout without an `action` has a "Copy prompt" button that copies the callout's text as a reader sees it: a link copies as its text, not its URL. To copy something else, such as a longer prompt than the callout shows, give it an `action` with `copy`.
@@ -426,7 +435,7 @@ For example, `https://storybook.js.org/tutorials/intro-to-storybook/react/en.md`
 ### What each document contains
 
 - **Chapter:** the title as a `#` heading and the description, then a quoted line naming the guide, framework and language, with links to the chapter's page and to the whole guide's Markdown. Then the chapter's text, and a link to the next chapter's Markdown when there is one.
-- **Guide overview:** the title, the hero description, the overview, the guide page's text, the table of contents (chapter titles linking their Markdown, with descriptions) in React and English where the guide has them, else in its first translation, and a list of translations, each linking its whole-guide Markdown.
+- **Guide overview:** the title, the hero description, the overview and the guide page's text. Then a list of translations, each linking its whole-guide Markdown, and the table of contents (chapter titles linking their Markdown, with descriptions) in React and English where the guide has them, else in its first translation, with a line telling the reader to change the language in a chapter's URL for another translation.
 - **Whole guide:** the title, a quoted line naming the framework and language with links to the guide's page and its overview's Markdown, and the overview. Then every chapter of that translation in table-of-contents order, each under a `##` heading with its title and its description; the chapters' own headings move down one level.
 - **`llms.txt`:** the site's title and description, then for each guide its overview's Markdown, its whole-guide Markdown in every translation, and its chapters' Markdown in React and English where the guide has them, else in its first translation.
 

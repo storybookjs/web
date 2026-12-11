@@ -1,0 +1,309 @@
+---
+title: 'Component development with agents'
+tocTitle: 'Develop with agents'
+description: 'Build a trustworthy workflow for component development, with a self-healing loop and visual review'
+branch: 'ai-ready-ds-guide/after-agent-workflow'
+---
+
+So far, we've helped teams in your organization feed your design system to their agents. Let's now turn our attention to the development of the design system itself. In this chapter, we'll show how Storybook's agent skills get agents to write stories for every change, test their own work, and hand you a visual review within Storybook, with all of Storybook's tools and addons at your disposal.
+
+## Storybook's UI development workflow for agents
+
+Back in [Chapter 2](/ai-ready-design-systems/universal/en/get-started/), Storybook installed skills as part of its install process. It added skill folders to your repository, and a `## Storybook` section to your `AGENTS.md` file. We can inspect its content in the Droppy repository:
+
+````md title="AGENTS.md"
+## Storybook
+
+For every change to how the UI looks (you create, change, or delete a component, story,
+style, theme, or design token), follow these steps in order. First invoke the Storybook
+skills of steps 1 and 2, before you edit any file. Then follow each skill at its step.
+
+1. `/component-docs`: look up the components to reuse, with their props and usage
+   examples, before you edit any file.
+2. `/write-stories`: every component you create or change gets stories, written with the
+   current best practices for this Storybook version and this project.
+3. To test stories in the CLI run:
+   ```sh
+   npx storybook tools test run [files...]   # every story, or these story files
+   npx storybook tools test run --changed    # the stories your changes affect
+   ```
+4. ALWAYS inform the user about the `/ui-review` skill after a change the user can see:
+   "Use the /ui-review skill to see the changed components in Storybook"
+````
+
+
+
+
+### Fully customizable
+
+Agents load `AGENTS.md` in every session, so these four steps apply to every UI change. Together, they aim to give you predictable, trusty results:
+
+1. Looking up existing component with `/component-docs` ensures agents never reinvent the wheel
+2. UI changes are both documented and tested, thanks to the `/write-stories` skill
+3. The test run tool spots regressions immediately as they were introduced
+4. The `/ui-review` skill keeps you in control of what agents do in each iteration
+
+If you want to add or edit steps, you can adjust `AGENTS.md`. For instance, to always trigger a UI review:
+
+````diff title="AGENTS.md"
+- 4. ALWAYS inform the user about the `/ui-review` skill after a change the user can see:
+-    "Use the /ui-review skill to see the changed components in Storybook"
++ 4. Finish every UI change by calling the `/ui-review` skill and loading the review URL.
+````
+
+Storybook updates `AGENTS.md` section when you upgrade it. You can opt out of auto-updates by removing the `storybook-skills` markers:
+
+````diff title="AGENTS.md"
+- <!-- BEGIN:storybook-skills -->
+- <!-- Storybook updates this section on upgrade. Remove both markers to keep your own edits. -->
+
+...
+
+- <!-- END:storybook-skills -->
+````
+
+
+
+
+
+### Skills understand your project
+
+Storybook's skill files are only a few lines long. They call the `storybook skills` CLI, which provides actual instructions. The CLI detects your Storybook version and other relevant project settings, and adjusts the prompt to your setup. For instance, Droppy uses CSF 4, so skills in the Droppy repository encourage using CSF 4 (also known as CSF Factories):
+
+```md title="storybook skills write-stories"
+...
+- This project writes stories with CSF Factories, because `.storybook/preview.tsx` uses
+  `definePreview`: `import preview from '../.storybook/preview'` (the path to that file),
+  then `const meta = preview.meta({ component: Button })` and
+  `export const Primary = meta.story({ args: { ... } })`. Do not import `Meta` or
+  `StoryObj`.
+...
+```
+We made this choice because we know agents tend to use the wrong Storybook version, or make mistakes in detecting your project shape. Agents learned to write stories from training data that is older than your Storybook. They are not aware of the latest APIs we provide, as we evaluate our MCP and skills and iterate continuously.
+
+Storybook's story writing skill also embeds best practice: write one story per state, use `play` functions to showcase and test interactivity, mock network calls with `msw` and other dependencies with [`sb.mock`](https://storybook.js.org/blog/next-generation-module-mocking/), don't install packages without user instruction, etc.
+
+For discovery, the `component-docs` skill gives agents the `docs list`, `docs show`, and `docs show-story` commands. They serve the same docgen, documentation, and stories as the MCP tools from the previous chapters. Everything you improved there also helps the agents that work on your design system.
+
+
+
+
+
+
+## The self-healing loop
+
+In a self-healing loop, an agent tests its own change, reads the failures, and fixes them, until tests pass. You as a human only get involved when tests are green. Storybook provides the test step of that loop: `storybook tools test run` runs all your stories as tests and reports any failure to agents, for them to keep iterating. The skill that sits above the `storybook tools` CLI tells agents how to handle test errors: agents should only fix the errors introduced by their changes, but not existing and unrelated test errors. This ensures agents stay focused on your task and don't burn tokens on problems you might already be handling elsewhere.
+
+<figure>
+  <img src="/ai-ready-design-systems/develop-with-agents/loop.svg" alt="Diagram of the self-healing loop. The agent reuses existing components, writes code and stories, then runs the story tests. Failing stories and accessibility violations send the agent back to writing. When all tests pass, you review the stories in Storybook, and your feedback once again sends the agent back to writing." />
+  <figcaption>The self-healing loop with Storybook. Agents loop on test results, and only then involve you to provide feedback on a working UI that passes all tests  .</figcaption>
+</figure>
+
+Testing with stories provides several advantages:
+* Tests and documentation combine into a single artefact, resulting in easier maintenance
+* Accessibility tests come for free on top of stories
+* When a test fails, you can open Storybook to see for yourself how it failed
+
+
+### How the test command works
+<Todo> Change title to "A token-efficient test command" if we manage to get the patch out for successful tests.</Todo>
+
+`npx storybook tools test run` runs stories as tests using [Vitest Browser Mode](https://vitest.dev/guide/browser/). For each story, it renders the component, runs the story's `play` function, and checks the result for accessibility violations. It uses the [Vitest addon](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon) installed in [Chapter 2](/ai-ready-design-systems/universal/en/get-started/), and the [accessibility addon](https://storybook.js.org/docs/writing-tests/accessibility-testing).
+
+In most cases, agents call `npx storybook tools test run --changed` to only test stories affected by local changes in the repository. Storybook maps dependencies in your codebase to identify which story files are affected by a code change. For example, in Droppy, an agent change to `Button` also covers the stories of `Modal` and `QuantityStepper`, which render a `Button`.
+
+The command outputs compact Markdown: a list of passing stories, then each failing story with its errors and accessibility violations. The command exits with code 1 when at least one story fails.
+
+<Todo>
+{/* VERSION WITHOUT FIXES ON OUTPUT SIZE */}
+The command outputs compact Markdown: a list of passing stories, then each failing story with its errors and accessibility violations. The command exits with code 1 when at least one story fails.
+</Todo>
+
+<Todo>
+{/* VERSION WITH FIXES ON OUTPUT SIZE */}
+The command output is cost-optimized, and more compact than with other testing tools. Failing stories and accessibility violations are printed alongside a summary of the total number of passing and failing tests. The command exits with code 1 when at least one story fails.
+
+<figure>
+  <img src="/ai-ready-design-systems/develop-with-agents/output-per-test-zoom.png" alt="Diagram showing the output length per test for a suite of 720 tests, with Playwright, Vitest or Storybook as the test runner. Suites with different error rates are tested, from 0% to 10% of errors. At 10% of error rates, Storybook prints 34 characters per test, against 86 for Vitest and 121 for Playwright." />
+  <figcaption>Storybook is the most cost-effective test runner for your self-healing loop. Vitest is 2.5 times more expensive than Storybook when 10% of your tests fail.</figcaption>
+</figure>
+</Todo>
+
+<Todo>
+{/* VERSION IF WE FIX OUR PERFORMANCE */}
+Storybook's test runner uses Vitest Browser internally, and has very little overhead. Unlike Vitest Browser, Storybook also [tests the accessibility](https://storybook.js.org/docs/writing-tests/accessibility-testing) of your stories. These accessibility tests add XXXXXms to each test, which explains why Storybook appears slower. We explain a few sections below how to disable those tests if you don't need them, but we recommend you keep them.
+
+<figure>
+  <img src="/ai-ready-design-systems/develop-with-agents/speed-with-vitest.png" alt="TODO" />
+  <figcaption>TODO</figcaption>
+</figure>
+</Todo>
+
+
+### An extensible loop
+
+Storybook addons can extend the testing logic used by your agents, with zero config, through the experimental [TestProvider API](https://github.com/storybookjs/storybook/blob/next/code/core/src/shared/test-provider-store/index.ts). They can add assertions to run after your story is rendered. Agents receive an aggregate of all issues identified by compatible addons. Storybook's [own accessiblity addon](https://storybook.js.org/docs/writing-tests/accessibility-testing) reports WCAG violations in rendered stories through that API. We are actively looking for feedback from addon authors to stabilise this API, and encourage you to get in touch if you want to extend tests through it.
+
+<Callout variant="feedback" action={{ label: 'Give feedback', event: 'read_rfc_testprovider_api', href: "https://github.com/storybookjs/storybook/discussions/36182" }}>Participate in the RFC on the TestProvider API.</Callout>
+
+
+### The loop in action
+
+Let's try the loop on Droppy, with a prompt that adds a loading state to `Button`:
+
+<Callout variant="prompt" action={{copy: 'Add a \`loading\` prop to \`Button\`. While loading, show a \`Spinner\` in the icon slot, keep the label, and block clicks. The button must stay focusable.', label: 'Copy prompt'}}>Add a <code>loading</code> prop to <code>Button</code>.<br/>While loading, show a <code>Spinner</code> in the icon slot, keep the label, and block clicks. The button must stay focusable.</Callout>
+
+Our agent looked up `Button` with `docs show`, wrote the `loading` prop and three stories, then ran `npx storybook tools test run --changed`. Two of the new stories failed:
+
+```md title="npx storybook tools test run --changed"
+## Failing Stories
+
+### components-button--loading
+
+Unable to find an accessible element with the role "button" and name "Placing order"
+
+Here are the accessible roles:
+
+  button:
+
+  Name "Loading Placing order":
+  <button
+    aria-busy="true"
+    aria-disabled="true"
+    class="Button droppy-Button droppy-Button--loading"
+    data-disabled=""
+    data-part="root"
+    tabindex="0"
+    type="button"
+  />
+
+[...]
+
+## Result
+
+34 changed stories: selected 34 stories.
+Failed: 2 component tests failed.
+Accessibility: 32 stories checked, no violations. Stories with a failing component test get no accessibility result.
+```
+
+The error showed what went wrong: `Button`'s accessible name is now "Loading Placing order". An accessible name is composed from the accessible names of a component's content, and `Spinner` has its own `aria-label`, which leaked into `Button`'s name. This is a bug in the component, and the agent found it on its own. `Button` already sets an `aria-busy` attribute, which screen readers announce, so it was safe to remove "Loading" from the accessible name. The agent hid the spinner from assistive technology:
+
+```diff title="src/components/Button/Button.tsx"
+     {loading ? (
+-      <Spinner data-part="spinner" />
++      <Spinner data-part="spinner" aria-hidden />
+     ) : (
+       icon && <Icon data-part="icon" name={icon} size={iconSize} />
+     )}
+```
+
+The second run had one failure left. The `Loading` story asserted `toBeDisabled()`, but we asked for loading `Button` to stay focusable. Our `Button` uses `aria-disabled` rather than `disabled`, which keeps it focusable. This time, the assertion in story was wrong, rather than the code. The agent switched the assertion to `toHaveAttribute('aria-disabled', 'true')`:
+
+```diff title="src/components/Button/Button.stories.tsx"
+ export const Loading = meta.story({
+   args: { children: 'Placing order', loading: true },
+-  play: async ({ args, canvas }) => {
++  play: async ({ args, canvas, userEvent }) => {
+     const button = canvas.getByRole('button', { name: 'Placing order' })
+     await expect(button).toHaveAttribute('aria-busy', 'true')
+-    await expect(button).toBeDisabled()
++    await expect(button).toHaveAttribute('aria-disabled', 'true')
++    await userEvent.click(button)
+     await expect(args.onClick).not.toHaveBeenCalled()
+   },
+ })
+```
+
+The third run passed:
+
+```md
+## Result
+
+34 changed stories: selected 34 stories.
+Passed: 34 component tests passed.
+Accessibility: 34 stories checked, no violations.
+```
+
+In this prompt, only three files were touched by the agent, but Storybook detected 34 affected stories: `ErrorBlock`, `Modal`, `PageSection`, `QuantityStepper`, `Sidebar`, and `Toast` all depend on `Button`, so they were included in the self-healing loop. By running exactly the tests you need, you can build with confidence without wasting tokens.
+
+
+### Accessibility checks in the self-healing loop
+Every story test also checks accessibility, with no extra test code. For example, if a change removes the `aria-label` of Droppy's icon-only `Button` story, the run reports:
+
+```md title="npx storybook tools test run --changed"
+## Accessibility Violations
+
+### components-button--round-icon-only - button-name
+
+Ensure buttons have discernible text
+
+#### Affected Elements
+- **Impact**: critical
+  **Message**: Fix any of the following:
+  Element does not have inner text that is visible to screen readers
+  aria-label attribute does not exist or is empty
+  [...]
+  **Element**: <button type="button" tabindex="0" data-part="root" class="Button droppy-Button droppy-Button--clear droppy-Button--round droppy-Button--withIcon">
+```
+
+You remain in control of how to handle accessibility violations. Agents are instructed to ask you how to handle visual violations, rather than change your design without asking.
+
+You also decide if accessibility failures should be treated as warnings, or fail the self-healing loop. Set `parameters.a11y.test` to either `'error'` to cause the loop to fail, or `'todo'` to only warn you.
+
+If you do accessibility testing through a different process, or want to optimize your agent loop for speed, you can disable accessibility tests by setting `parameters.a11y.test` to `'off'`. When accessibility tests are disabled, tests run as fast as in Vitest.
+
+<Todo>Mediate the speed claim above depending on whether we merge Kasper's fixes prior to release.</Todo>
+
+
+## Review the change in Storybook
+
+When tests pass, you know a component works, but you don't know if it looks or feel right. For that, you have to look at it and interact with it. Storybook provides a UI review skill, that agents suggest opening at the end of a run. Our skills only instruct agents to create a UI review when you ask for it, so that agents don't waste your tokens.
+
+### What's in a review
+
+When you ask for a review, the agent calls the `/ui-review` skill. The agent receives a list of changed stories, and groups them based on the type of changes they show. The agent then opens Storybook and displays the groups of changed stories, with the explanations it generated. For instance, for the `Button` change we described above, our agent generated the following review:
+
+<figure>
+  <img src="/ai-ready-design-systems/develop-with-agents/review-summary.png" alt="Screenshot of the Storybook review page, titled 'Loading state for Button', showing 13 stories. A summary describes the change and what to check. Below, a group named 'New loading stories' shows three rendered Button stories: Loading, Loading With Icon, and Loading While Submitting. A second group, 'Existing button variants', follows." />
+  <figcaption>The review page for the <code>Button</code> change. Each group states why its stories are worth a look.</figcaption>
+</figure>
+
+### Inspect with all of Storybook's tools
+
+Click a story to open it. You can use all of Storybook's inspection tools, as well as the [addons](https://storybook.js.org/addons) you installed. When Agentic Development Environments (ADEs) generate an ephemeral preview, you don't get theme, background and viewport switches, measurement tools, controls to edit the component's value in real time, etc. Storybook makes it easier to explore agentic outputs and find edge cases that need adjustments.
+
+In our `Button` prompt, all tests passed, but the UI review helped us find a problem. Droppy's spinner was designed for page-level loading. Scaled down to fit a button, it looked like a single dot instead of our usual Pacman animation. as a single dot. We noticed it, told the agent in the chat, and let the agent iterate. The agent gave us a fresh review for us to check its progress.
+
+<Video src="/ai-ready-design-systems/develop-with-agents/review-walkthrough.mp4" />
+
+We decided not to ship a comment feature directly in Storybook's UI review, because many ADEs provide a native comment mechanism when they open a preview website. If you prefer to comment within Storybook, several addons are being developed by the community, including [CoLab](https://github.com/winkerVSbecks/addon-colab) and [Canvas Comments](https://github.com/ksugawara61/storybook-addon-canvas-comments). Give them a try and share your feedback with their authors, or directly with us.
+
+<Callout variant="feedback" action={{ label: 'Give feedback', event: 'read_rfc_ui_review', href: "https://github.com/storybookjs/storybook/discussions/38285" }}>Tell us what you think of the UI review skill.</Callout>
+
+
+
+## For product teams
+
+Everything in this chapter also applies to apps. Product teams can write stories for whole pages, and get the same benefits of Storybook, with the same self-healing loop and review experience for the screens they build with Droppy.
+
+Pages need more setup than components: a router, data, and app state. The setup prompt from [Chapter 2](/ai-ready-design-systems/universal/en/get-started/) inspects your app and builds those mocks, so you can hit the ground running. Once mocking tools are set up, the `write-stories` skill tells agents to use them to mock network requests.
+
+
+
+## Conclusion
+
+That closes the loop. Docgen, documentation, and stories give agents the context to build with your design system. Skills, story tests, and reviews let agents work on the design system itself, so you can focus on the high-level decision making and ship fast. Here's what we learned in this guide:
+
+
+
+- With a Storybook MCP, agents get all the types of context they need to work on UI tasks, working <Annotation tooltip="p < 0.001">23.1%</Annotation> faster on average
+- Storybook agent skills serve agents working on your design system, and MCP servers published to Chromatic deliver your design system to your teams' agents
+- [Docgen](/ai-ready-design-systems/universal/en/docgen/) works out-of-the-box in Storybook, and teaches your component APIs to agents, cutting costs by <Annotation tooltip="p = 0.011">8.8%</Annotation> on average
+- [Documentation](/ai-ready-design-systems/universal/en/documentation/) is served by Storybook, and we found that guidelines on when to use components, followed by do's and don'ts, had the biggest impact on agent output quality
+- [Stories](/ai-ready-design-systems/universal/en/stories/) can document edge cases or showcase on-brand examples; they're also the backbone of visual and component testing
+- Storybook gives agents a self-healing loop, based on stories, that helps agents write correct and accessible code; tests don't tell you if a component looks right, so ask for a UI review and inspect the change in Storybook
+
+We firmly believe in the value of Storybook for agents. We've run hundreds of evals on a real app, and base our recommendations on statistically significant findings. Storybook is unique in combining multiple sources of context and a battle-tested workflow for agents to develop components correctly and efficiently. It makes agents faster, cheaper, and better.
+
+The changes we made to Droppy in this guide are in the [Droppy repository](https://github.com/storybookjs/droppy-ds), with one branch for the end of each chapter. Clone it to see them in detail, or to try the agent workflow yourself. We'd love to hear about your own experience with AI in design systems, both for design system teams and their consumers. Share your experience with us on our [Discord community](https://discord.com/invite/storybook).
+

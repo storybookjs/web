@@ -4,6 +4,7 @@ import type { Chapter, Guide } from '../../lib/content';
 import type { Dictionary } from '../../lib/i18n/get-dictionary';
 import { site } from '../../lib/site';
 import { LinkCard } from '../link-card';
+import { LinkCardGrid } from '../link-card-grid';
 
 interface ChapterLinksProps {
   guide: Guide;
@@ -27,28 +28,55 @@ function twitterShareUrl(guide: Guide, text: string): string {
 }
 
 /**
- * The commit of the guide's code that matches the end of the chapter, when
- * both are known, and an invitation to share the guide, when it has share
- * text.
+ * The link to the guide's code at the end of the chapter, to the chapter's
+ * commit or branch in the guide's repository, or `null` without both.
+ */
+function codeLink(
+  guide: Guide,
+  chapter: Chapter,
+  dictionary: Dictionary,
+): { href: string; description: string } | null {
+  const { codeGithubUrl } = guide.frontmatter;
+  const { commit, branch } = chapter.frontmatter;
+  if (!codeGithubUrl) return null;
+  if (branch) {
+    // Branch names may contain slashes, which GitHub reads as part of the name
+    const path = branch.split('/').map(encodeURIComponent).join('/');
+    return {
+      href: `${codeGithubUrl}/tree/${path}`,
+      description: dictionary.codeInSyncBranch.replace('{branch}', branch),
+    };
+  }
+  if (commit) {
+    return {
+      href: `${codeGithubUrl}/commit/${commit}`,
+      description: dictionary.codeInSync.replace('{commit}', commit),
+    };
+  }
+  return null;
+}
+
+/**
+ * The chapter's commit or branch of the guide's code, when the guide has a
+ * repository, and an invitation to share the guide, when it has share text.
+ * A lone link takes the full width.
  */
 export function ChapterLinks({
   guide,
   chapter,
   dictionary,
 }: ChapterLinksProps) {
-  const { codeGithubUrl, twitterShareText } = guide.frontmatter;
-  const { commit } = chapter.frontmatter;
-  const commitUrl =
-    codeGithubUrl && commit ? `${codeGithubUrl}/commit/${commit}` : null;
+  const { twitterShareText } = guide.frontmatter;
+  const code = codeLink(guide, chapter, dictionary);
 
-  if (!commitUrl && !twitterShareText) return null;
+  if (!code && !twitterShareText) return null;
 
   return (
-    <div className="mt-12 grid gap-5 lg:grid-cols-2">
-      {commitUrl && commit ? (
+    <LinkCardGrid className="mt-12">
+      {code ? (
         <LinkCard
-          description={dictionary.codeInSync.replace('{commit}', commit)}
-          href={commitUrl}
+          description={code.description}
+          href={code.href}
           icon={<RepoIcon size={24} />}
         />
       ) : null}
@@ -59,6 +87,6 @@ export function ChapterLinks({
           icon={<TwitterIcon size={24} />}
         />
       ) : null}
-    </div>
+    </LinkCardGrid>
   );
 }

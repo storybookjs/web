@@ -11,6 +11,7 @@
   },
   "enabledMcpjsonServers": [
     "storybook-frontpage",
-    "storybook-ui"
+    "storybook-ui",
+    "storybook-tutorials"
   ]
 }

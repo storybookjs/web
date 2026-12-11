@@ -8,18 +8,21 @@ import {
   NewsletterForm,
 } from '@repo/ui';
 import { A } from '../../components/mdx/a';
+import { Annotation } from '../../components/mdx/annotation';
 import { Badge, Badges } from '../../components/mdx/badges';
 import { TutorialCallout } from '../../components/mdx/callout';
 import { CodeSnippets } from '../../components/mdx/code-snippets';
 import { Img } from '../../components/mdx/img';
 import { Todo } from '../../components/mdx/todo';
 import { Video } from '../../components/mdx/video';
+import { contentScope } from './content-values';
 import { remarkBasePath } from './remark-base-path';
 import { remarkRawElements } from './remark-raw-elements';
 import { remarkSnippetGroups } from './remark-snippet-groups';
 
 const options = {
   parseFrontmatter: false,
+  scope: contentScope,
   mdxOptions: createMdxOptions({
     copyText: copyDiffAsResult,
     remarkPlugins: [remarkSnippetGroups, remarkBasePath, remarkRawElements],
@@ -41,6 +44,7 @@ export const tutorialMdxComponents: MDXComponents = {
   Badges,
   Badge,
   Todo,
+  Annotation,
 };
 
 /**
