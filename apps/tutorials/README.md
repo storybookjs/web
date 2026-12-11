@@ -163,7 +163,7 @@ The guide page's table of contents, chapter count and "Get started" button use t
 3. Add the slug to the guide's `toc` where the chapter belongs. `toc` sets the order of chapters in the table of contents, in the chapter list beside each chapter, and for "Next chapter". A translation that has no file for a `toc` entry skips it. A chapter file whose slug is not in `toc` is still built, but no list links to it.
 4. Open `http://localhost:3002/tutorials/<guide>/<framework>/<language>/<chapter>/`.
 
-A new framework directory also needs a logo at `public/frameworks/logo-<framework>.svg` for the framework menu; the content tests check that it exists. Its name is shown capitalised (`vue` is "Vue"); add names that capitalise differently to `lib/frameworks.ts`. `universal` is the exception: it uses the Storybook icon.
+A new framework directory also needs a logo at `public/frameworks/logo-<framework>.svg` for the framework menu; the content tests check that it exists. Its name is shown capitalised (`vue` is "Vue"); add names that capitalise differently to `lib/frameworks.ts`.
 
 ### Add a translation
 

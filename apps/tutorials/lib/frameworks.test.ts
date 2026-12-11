@@ -13,5 +13,7 @@ test('framework logos', () => {
   expect(getFrameworkLogo('react-native')).toBe(
     '/frameworks/logo-react-native.svg',
   );
-  expect(getFrameworkLogo('universal')).toBe('/icon-storybook.png');
+  expect(getFrameworkLogo('universal')).toBe(
+    '/frameworks/logo-universal.svg',
+  );
 });
