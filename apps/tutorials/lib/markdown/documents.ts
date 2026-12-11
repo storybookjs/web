@@ -13,6 +13,7 @@ import { absoluteUrl } from '../base-path';
 import {
   type Chapter,
   type ContentIndex,
+  getDefaultTranslation,
   getGuide,
   getGuides,
   getNextChapter,
@@ -66,7 +67,7 @@ export function chapterMarkdown(index: ContentIndex, chapter: Chapter): string {
  */
 export function guideMarkdown(index: ContentIndex, guide: Guide): string {
   const translations = getTranslations(index, guide.slug);
-  const toc = tocOf(index, guide.slug, translations);
+  const toc = tocOf(index, guide.slug);
   return document([
     heading(1, guide.frontmatter.title),
     paragraph(text(guide.frontmatter.heroDescription)),
@@ -167,7 +168,7 @@ export function llmsTxt(
             ),
             text(': every chapter in one document'),
           ]),
-          ...tocOf(index, guide.slug, translations).map((chapter) => [
+          ...tocOf(index, guide.slug).map((chapter) => [
             link(markdownUrl(chapter.href), chapter.frontmatter.title),
             text(`: ${chapter.frontmatter.description}`),
           ]),
@@ -183,19 +184,9 @@ function guideOf(index: ContentIndex, slug: string): Guide {
   return guide;
 }
 
-/**
- * The table of contents of a guide's default translation: React in English
- * when the guide has it, else its first translation
- */
-function tocOf(
-  index: ContentIndex,
-  guide: string,
-  translations: Translation[],
-): Chapter[] {
-  const translation =
-    translations.find(
-      ({ framework, language }) => framework === 'react' && language === 'en',
-    ) ?? translations[0];
+/** The table of contents of a guide's default translation */
+function tocOf(index: ContentIndex, guide: string): Chapter[] {
+  const translation = getDefaultTranslation(index, guide);
   return translation ? getTocEntries(index, { guide, ...translation }) : [];
 }
 

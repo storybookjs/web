@@ -9,7 +9,7 @@ So far, we've helped teams in your organization feed your design system to their
 
 ## Storybook's UI development workflow for agents
 
-Back in [Chapter 2](/ai-ready-design-systems/react/en/get-started/), Storybook installed skills as part of its install process. It added skill folders to your repository, and a `## Storybook` section to your `AGENTS.md` file. We can inspect its content in the Droppy repository:
+Back in [Chapter 2](/ai-ready-design-systems/universal/en/get-started/), Storybook installed skills as part of its install process. It added skill folders to your repository, and a `## Storybook` section to your `AGENTS.md` file. We can inspect its content in the Droppy repository:
 
 ````md title="AGENTS.md"
 ## Storybook
@@ -108,7 +108,7 @@ Testing with stories provides several advantages:
 ### How the test command works
 <Todo> Change title to "A token-efficient test command" if we manage to get the patch out for successful tests.</Todo>
 
-`npx storybook tools test run` runs stories as tests using [Vitest Browser Mode](https://vitest.dev/guide/browser/). For each story, it renders the component, runs the story's `play` function, and checks the result for accessibility violations. It uses the [Vitest addon](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon) installed in [Chapter 2](/ai-ready-design-systems/react/en/get-started/), and the [accessibility addon](https://storybook.js.org/docs/writing-tests/accessibility-testing).
+`npx storybook tools test run` runs stories as tests using [Vitest Browser Mode](https://vitest.dev/guide/browser/). For each story, it renders the component, runs the story's `play` function, and checks the result for accessibility violations. It uses the [Vitest addon](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon) installed in [Chapter 2](/ai-ready-design-systems/universal/en/get-started/), and the [accessibility addon](https://storybook.js.org/docs/writing-tests/accessibility-testing).
 
 In most cases, agents call `npx storybook tools test run --changed` to only test stories affected by local changes in the repository. Storybook maps dependencies in your codebase to identify which story files are affected by a code change. For example, in Droppy, an agent change to `Button` also covers the stories of `Modal` and `QuantityStepper`, which render a `Button`.
 
@@ -286,7 +286,7 @@ We decided not to ship a comment feature directly in Storybook's UI review, beca
 
 Everything in this chapter also applies to apps. Product teams can write stories for whole pages, and get the same benefits of Storybook, with the same self-healing loop and review experience for the screens they build with Droppy.
 
-Pages need more setup than components: a router, data, and app state. The setup prompt from [Chapter 2](/ai-ready-design-systems/react/en/get-started/) inspects your app and builds those mocks, so you can hit the ground running. Once mocking tools are set up, the `write-stories` skill tells agents to use them to mock network requests.
+Pages need more setup than components: a router, data, and app state. The setup prompt from [Chapter 2](/ai-ready-design-systems/universal/en/get-started/) inspects your app and builds those mocks, so you can hit the ground running. Once mocking tools are set up, the `write-stories` skill tells agents to use them to mock network requests.
 
 
 
@@ -298,9 +298,9 @@ That closes the loop. Docgen, documentation, and stories give agents the context
 
 - With a Storybook MCP, agents get all the types of context they need to work on UI tasks, working <Annotation tooltip="p < 0.001">23.1%</Annotation> faster on average
 - Storybook agent skills serve agents working on your design system, and MCP servers published to Chromatic deliver your design system to your teams' agents
-- [Docgen](/ai-ready-design-systems/react/en/docgen/) works out-of-the-box in Storybook, and teaches your component APIs to agents, cutting costs by <Annotation tooltip="p = 0.011">8.8%</Annotation> on average
-- [Documentation](/ai-ready-design-systems/react/en/documentation/) is served by Storybook, and we found that guidelines on when to use components, followed by do's and don'ts, had the biggest impact on agent output quality
-- [Stories](/ai-ready-design-systems/react/en/stories/) can document edge cases or showcase on-brand examples; they're also the backbone of visual and component testing
+- [Docgen](/ai-ready-design-systems/universal/en/docgen/) works out-of-the-box in Storybook, and teaches your component APIs to agents, cutting costs by <Annotation tooltip="p = 0.011">8.8%</Annotation> on average
+- [Documentation](/ai-ready-design-systems/universal/en/documentation/) is served by Storybook, and we found that guidelines on when to use components, followed by do's and don'ts, had the biggest impact on agent output quality
+- [Stories](/ai-ready-design-systems/universal/en/stories/) can document edge cases or showcase on-brand examples; they're also the backbone of visual and component testing
 - Storybook gives agents a self-healing loop, based on stories, that helps agents write correct and accessible code; tests don't tell you if a component looks right, so ask for a UI review and inspect the change in Storybook
 
 We firmly believe in the value of Storybook for agents. We've run hundreds of evals on a real app, and base our recommendations on statistically significant findings. Storybook is unique in combining multiple sources of context and a battle-tested workflow for agents to develop components correctly and efficiently. It makes agents faster, cheaper, and better.

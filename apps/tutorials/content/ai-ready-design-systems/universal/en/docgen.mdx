@@ -72,6 +72,13 @@ This removes the debugger info message, and tells agents when to reach for `Badg
 
 ![The Badge entry in the manifest debugger with no info message. It now shows the new description below the component name.](/ai-ready-design-systems/docgen/badge-jsdoc-after.png)
 
+Your JSDoc comments don't only reach agents. Storybook also shows them to human readers in [autodocs](https://storybook.js.org/docs/writing-docs/autodocs), the documentation pages it generates automatically for your components.
+
+<figure>
+  <img src="/ai-ready-design-systems/docgen/badge-autodocs.png" alt="The autodocs page for Badge in the Storybook UI. The new JSDoc description shows below the component name, above a live Badge story and a table of the component's props with their descriptions." />
+  <figcaption>The same description, as humans read it in Badge's autodocs page</figcaption>
+</figure>
+
 Docgen comes free with Storybook, but its quality depends on your types and descriptions. We recommend that you type every prop, describe every component and prop, and check the debugger until it shows no issues.
 
 Docgen tells agents what a component _can_ do. It doesn't tell them _when_ to use it, or _how_ to use it best. In the next chapter, we'll see how documentation fills that gap.

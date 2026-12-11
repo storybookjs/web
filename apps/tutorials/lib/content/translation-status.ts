@@ -2,7 +2,7 @@ import type { Locale } from '../i18n/locales';
 import type { ChapterRef } from './index';
 
 /** Major Storybook version the guides are written for */
-export const storybookVersion = 10;
+export const storybookVersion = 11;
 
 /**
  * Storybook version each translation was last updated for, by guide, framework
@@ -67,8 +67,8 @@ export const tutorialStatus: Record<
     },
   },
   'ai-ready-design-systems': {
-    react: {
-      en: 10,
+    universal: {
+      en: 11,
     },
   },
 };

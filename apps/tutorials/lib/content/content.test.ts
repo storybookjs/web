@@ -7,10 +7,12 @@ import { showDrafts } from './drafts';
 import { isTranslationUpToDate } from './translation-status';
 import {
   type ChapterRef,
+  type ContentIndex,
   getChapter,
   getChapters,
   getCounterpart,
   getDefaultChapterCount,
+  getDefaultTranslation,
   getFrameworks,
   getGuide,
   getGuideLanguageLinks,
@@ -151,8 +153,30 @@ test('getTranslations lists framework and language pairs that have chapters', ()
   expect(getTranslations(index, 'missing')).toEqual([]);
 });
 
-test('default chapter count is the React English files', () => {
+/** The fixture index without the React chapters of alpha */
+const withoutReact: ContentIndex = {
+  guides: index.guides,
+  chapters: index.chapters.filter(
+    (chapter) => !(chapter.guide === 'alpha' && chapter.framework === 'react'),
+  ),
+};
+
+test('default translation is React in English, else the first translation', () => {
+  expect(getDefaultTranslation(index, 'alpha')).toEqual({
+    framework: 'react',
+    language: 'en',
+  });
+  expect(getDefaultTranslation(withoutReact, 'alpha')).toEqual({
+    framework: 'vue',
+    language: 'en',
+  });
+  expect(getDefaultTranslation(index, 'missing')).toBeUndefined();
+});
+
+test('default chapter count is the files of the default translation', () => {
   expect(getDefaultChapterCount(index, 'alpha')).toBe(4);
+  expect(getDefaultChapterCount(withoutReact, 'alpha')).toBe(1);
+  expect(getDefaultChapterCount(index, 'missing')).toBe(0);
 });
 
 test('frontmatter, body and file path are read from the file', () => {
@@ -215,8 +239,8 @@ test('in development, content is read again after a file under the root changes'
 test('translation status', () => {
   expect(
     isTranslationUpToDate({
-      guide: 'intro-to-storybook',
-      framework: 'react',
+      guide: 'ai-ready-design-systems',
+      framework: 'universal',
       language: 'en',
     }),
   ).toBe(true);

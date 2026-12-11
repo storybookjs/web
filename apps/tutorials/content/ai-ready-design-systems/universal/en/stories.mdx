@@ -30,7 +30,7 @@ Our data suggests that more stories do not significantly change agent performanc
 
 ## Why agents fetch stories
 
-In our evals, we found that a Storybook instance with many stories, even without any documentation, decreased cost by <Annotation tooltip="p = 0.006">14.2%</Annotation>. As we saw in the [previous chapter](/ai-ready-design-systems/react/en/documentation/), adding documentation can further reduce costs. But adopting Storybook and writing a few key stories yields instant benefits to your agents.
+In our evals, we found that a Storybook instance with many stories, even without any documentation, decreased cost by <Annotation tooltip="p = 0.006">14.2%</Annotation>. As we saw in the [previous chapter](/ai-ready-design-systems/universal/en/documentation/), adding documentation can further reduce costs. But adopting Storybook and writing a few key stories yields instant benefits to your agents.
 
 Which stories should agents have, and what makes an agent load a specific story? We used Fable 5.2 to extract the agent's stated reason for every story fetch, then grouped similar reasons together. Our story files list API reference stories first, so `docs-show` (which includes the first three stories) already included them. Because of this, agents rarely needed to fetch them, so they are likely under-represented below.
 
@@ -94,5 +94,17 @@ Let's apply this to the stories that `storybook skills setup` wrote for Droppy. 
 Agents don't need hundreds of stories to understand components. A few well-crafted stories are enough. But stories are also the basis of [UI testing](https://storybook.js.org/tutorials/ui-testing-handbook/) and [visual testing](https://storybook.js.org/tutorials/visual-testing-handbook/).
 
 Extra stories don't cost agents anything, so you don't need to hide them. However, if a story could mislead agents (for example, a test story that renders an unrealistic state or an illustration of an antipattern), add the `!manifest` tag to hide it from the MCP and skills. Hidden stories still run as tests unless you also add the `!test` tag.
+
+For example, this tag hides the theme regression test in Droppy's `Button` stories from agents:
+
+```tsx title="src/components/Button/Button.stories.tsx"
+export const TestThemeFillApplied = meta.story({
+  tags: ['!manifest'],
+  args: { children: 'Submit' },
+  play: async ({ canvas }) => {
+    // ...
+  },
+})
+```
 
 In the next chapter, we'll see how agents use stories as tests to check their own work and prevent regressions.

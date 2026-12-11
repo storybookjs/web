@@ -50,7 +50,7 @@ Rules marked `[test]` are checked by `content.test.ts` or `markdown.test.ts`.
 
 ## Links
 
-- **Other tutorial pages:** root-relative, with no file extension: `[previous chapter](/ai-ready-design-systems/react/en/documentation/)`. The app resolves only root-relative links. Relative links like `./documentation.mdx` pass through unchanged and break. Internal links must point to an existing guide or chapter. `[test]`
+- **Other tutorial pages:** root-relative, with no file extension: `[previous chapter](/ai-ready-design-systems/universal/en/documentation/)`. The app resolves only root-relative links. Relative links like `./documentation.mdx` pass through unchanged and break. Internal links must point to an existing guide or chapter. `[test]`
 - **Storybook docs and other sites:** full `https://` URLs.
 - **Assets:** root-relative paths to files in `apps/tutorials/public/`, for example `/ai-ready-design-systems/docgen/debugger.png`. Assets must exist, except in draft guides. `[test]`
 - No bare URLs in prose.
@@ -94,7 +94,7 @@ Specify `variant` on new callouts:
 
 ### Video
 
-`<Video src="…" />`. Videos are left out of the Markdown version, so the prose must carry the step. A video keeps a fixed width or has `controls`. The test counts every video, so a new video changes the expected counts. `[test]`
+`<Video src="…" />`. Videos are left out of the Markdown version, so the prose must carry the step. A video takes `src` alone, a fixed `width` of 480 or 520, or `controls`. `[test]`
 
 ### Badges
 

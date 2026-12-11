@@ -5,7 +5,7 @@ description: "Write impactful documentation that improves your agents' performan
 branch: ai-ready-ds-guide/after-documentation
 ---
 
-Documentation is the heart of a design system. No amount of components and design tokens can, on their own, convey how to build UIs that feel cohesive with your brand and UX standards. In this chapter, we'll show which documentation helps agents most, then how to write it in Storybook.
+Documentation is the heart of a design system. No amount of components and design tokens can, on their own, convey how to build UIs that feel cohesive with your brand and UX standards. Storybook is the perfect place to deliver documentation to your agents alongside components. In this chapter, we'll show which documentation helps agents most, then how to write it in Storybook.
 
 ## How documentation helps agents
 
@@ -37,7 +37,7 @@ Almost all of these focused docs sets significantly reduced cost, from <Annotati
 Docgen gets the design system used. Documentation gets it used correctly. The Storybook instance with only docgen (no stories and no docs) increased DS coverage the most on UI generation and refactoring prompts, at <Annotation tooltip="p = 0.001">+ 0.6%</Annotation>. That's triple what the average Storybook achieved, at <Annotation tooltip="p = 0.008">+ 0.2%</Annotation>. But on our DS misuse judge, that same docgen-only instance made worse component choices, scoring <Annotation tooltip="p = 0.022">− 0.048</Annotation> under control. The average Storybook showed a small, but non significant, improvement of <Annotation tooltip="p = 0.219, not significant">+ 0.019</Annotation>.
 
 <figure>
-  <img src="/ai-ready-design-systems/documentation/docgen-docs-coverage-misuse-2d-abs.png" alt="Chart showing DS coverage versus correct usage of the DS for different types of documentation." />
+  <img src="/ai-ready-design-systems/documentation/docgen-docs-coverage-misuse-2d-abs.png" alt="Scatter plot of DS coverage against correct usage of the DS, for five Storybook instances, the average Storybook, and the control case without Storybook. Every Storybook has more DS coverage than control. Full documentation has the most correct usage, followed by do-dont, when-to-use, and the average. History-issues sits slightly below control on correct usage. Docgen-only has the most DS coverage and the least correct usage, well below control." />
   <figcaption>Some types of documentation provide a better balance of DS coverage and correct usage of the DS. Storybooks with full documentation provided the best quality. In contrast, Storybooks with only docgen provided more coverage, but made more mistakes when using the DS.</figcaption>
 </figure>
 

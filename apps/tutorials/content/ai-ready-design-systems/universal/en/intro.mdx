@@ -8,7 +8,7 @@ Coding agents, like human developers, write better UI when they know your brand 
 
 That information lives in your design system. The [Model Context Protocol (MCP)](https://modelcontextprotocol.io/docs/latest/getting-started/intro) and [agent skills](https://agentskills.io/home) are the standard ways to provide that context to coding agents. Storybook provides both: agent skills for local development, and an MCP server that you can publish for free on Chromatic.
 
-<Callout variant="prompt" action={{ label: 'Copy prompt', copy: `Read the guide at ${host}/tutorials/ai-ready-design-systems/react/en.md, and use it to make the design system in this repository AI-ready. Install Storybook if missing, then assist the user in setting up Storybook's agent skills for local development and/or Chromatic-published MCP for third-party users depending on their needs. Then, ensure docgen, stories and documentation follow the best practice outlined in this guide.` }}>Too busy? Pass this article to your agent and let it do the work!</Callout>
+<Callout variant="prompt" action={{ label: 'Copy prompt', copy: `Read the guide at ${host}/tutorials/ai-ready-design-systems/universal/en.md, and use it to make the design system in this repository AI-ready. Install Storybook if missing, then assist the user in setting up Storybook's agent skills for local development and/or Chromatic-published MCP for third-party users depending on their needs. Then, ensure docgen, stories and documentation follow the best practice outlined in this guide.` }}>Too busy? Pass this article to your agent and let it do the work!</Callout>
 
 ## UI context engineering with Storybook
 
@@ -58,7 +58,7 @@ Storybook ships with first-class features addressing agents' context needs:
   </dl>
 </figure>
 
-Everyone makes bold claims about AI. We wanted evidence, so we built an eval system on top of [Mealdrop](https://mealdrop.vercel.app), our meal delivery app. We built [Droppy DS](https://main--6a6b3f5765e7f685e7f73656.chromatic.com/), a design system for Mealdrop, and we created 12 different Storybook instances for Droppy. Some instances had only docgen, stories, or docs, so that we could measure how each type of content affects agents. We also tested different types of documentation, as we'll explain in [Chapter 4](/ai-ready-design-systems/react/en/documentation).
+Everyone makes bold claims about AI. We wanted evidence, so we built an eval system on top of [Mealdrop](https://mealdrop.vercel.app), our meal delivery app built with React. We built [Droppy DS](https://main--6a6b3f5765e7f685e7f73656.chromatic.com/), a React design system for Mealdrop, and we created 12 different Storybook instances for Droppy. Some instances had only docgen, stories, or docs, so that we could measure how each type of content affects agents. We also tested different types of documentation, as we'll explain in [Chapter 4](/ai-ready-design-systems/universal/en/documentation).
 
 We drafted five agent prompts for Mealdrop, and ran each of them 10 times with each Storybook instance, and with a control case without Storybook. In total, we did 650 agent runs with Opus 5. We measured dozens of metrics over the agent transcripts and code output, and only kept statistically significant findings.
 
@@ -93,7 +93,7 @@ Overall, agents work better when they have access to Storybook. Depending on the
 
 In this guide, we'll help you set up Storybook and connect it to your agents, both for local and remote development. We'll explain how each type of Storybook content supports agents, and what to write to get the most out of it.
 
-The guide follows Droppy, our sample design system. In the [next chapter](/ai-ready-design-systems/react/en/get-started/), you'll set up Storybook step by step. The chapters on docgen, documentation, and stories share our eval findings, then show the changes we made to Droppy. You can make the same changes to your own design system, or check out the Git branch at the end of each chapter to catch up.
+The guide follows Droppy, our sample design system. The code is React, but our recommendations apply to every framework that Storybook supports. In the [next chapter](/ai-ready-design-systems/universal/en/get-started/), you'll set up Storybook step by step. The chapters on docgen, documentation, and stories share our eval findings, then show the changes we made to Droppy. You can make the same changes to your own design system, or check out the Git branch at the end of each chapter to catch up.
 
 {/* TODO: review this prior to publishing! */}
 <Todo>We'll share industry best practice to leverage AI to increase your design system team's throughput, and finally, we'll show you how you can bring evidence into your design system maintenance with agentic evals.</Todo>

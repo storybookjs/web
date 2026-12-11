@@ -86,7 +86,7 @@ This app serves its `public/` directory under a base path, which no other app in
 3. a video, for example `/tutorials/intro-to-storybook/inprogress-task-states-9-0.mp4`;
 4. the sitemap, `/tutorials/sitemap/sitemap-0.xml`.
 
-All four must return the file, not a 404. A deploy preview builds draft guides, so the AI guide is in the sitemap there and not in production. If the page loads but the image and video do not, the host is not serving `public/` under the base path. Any remedy must leave `public/` where it is during `next build`: Markdown images read their dimensions from the files there while the pages are generated, and an image whose file is missing is shown as a broken image without failing the build. Files can therefore only be copied to where the host serves them from after the build.
+All four must return the file, not a 404. A deploy preview builds draft guides, so a draft guide is in the sitemap there and not in production. If the page loads but the image and video do not, the host is not serving `public/` under the base path. Any remedy must leave `public/` where it is during `next build`: Markdown images read their dimensions from the files there while the pages are generated, and an image whose file is missing is shown as a broken image without failing the build. Files can therefore only be copied to where the host serves them from after the build.
 
 ### Checking Markdown and caching
 
@@ -137,7 +137,7 @@ public/
   <guide>/…                                the guide's images and videos
 ```
 
-The file path is the URL: `content/intro-to-storybook/react/en/get-started.mdx` is served at `/tutorials/intro-to-storybook/react/en/get-started/`. Every guide has a framework level, even when it covers a single framework; a language directory directly under a guide fails the build. Language directories are named after locales listed in `lib/i18n/locales.ts` (`en`, `es`, `pt`, `ja`, `ko`, `zh-CN`, `zh-TW`, `it`, `fr`, `nl`, `de`, `ar`); any other name fails the build.
+The file path is the URL: `content/intro-to-storybook/react/en/get-started.mdx` is served at `/tutorials/intro-to-storybook/react/en/get-started/`. Every guide has a framework level, even when it covers a single framework; a language directory directly under a guide fails the build. A guide whose content applies to every framework uses `universal` as its framework directory, shown to readers as "All frameworks". Language directories are named after locales listed in `lib/i18n/locales.ts` (`en`, `es`, `pt`, `ja`, `ko`, `zh-CN`, `zh-TW`, `it`, `fr`, `nl`, `de`, `ar`); any other name fails the build.
 
 Frontmatter is validated when the content is read (`lib/content/schema.ts`). A missing required field, a value of the wrong type or a field the schema does not know fails the build with the file name and the field.
 
@@ -150,7 +150,7 @@ Frontmatter is validated when the content is read (`lib/content/schema.ts`). A m
 5. Set `draft: true` while the guide is unfinished (see [Drafts and author notes](#drafts-and-author-notes)).
 6. Open `http://localhost:3002/tutorials/<guide>/`.
 
-The guide page's table of contents, chapter count and "Get started" button use the guide's React English chapters (`<guide>/react/en/`), so a guide needs those.
+The guide page's table of contents, chapter count and "Get started" button use the guide's React English chapters (`<guide>/react/en/`) when it has them, else its first framework and language.
 
 ### Add a chapter
 
@@ -159,7 +159,7 @@ The guide page's table of contents, chapter count and "Get started" button use t
 3. Add the slug to the guide's `toc` where the chapter belongs. `toc` sets the order of chapters in the table of contents, in the chapter list beside each chapter, and for "Next chapter". A translation that has no file for a `toc` entry skips it. A chapter file whose slug is not in `toc` is still built, but no list links to it.
 4. Open `http://localhost:3002/tutorials/<guide>/<framework>/<language>/<chapter>/`.
 
-A new framework directory also needs a logo at `public/frameworks/logo-<framework>.svg` for the framework menu; the content tests check that it exists. Its name is shown capitalised (`vue` is "Vue"); add names that capitalise differently to `lib/frameworks.ts`.
+A new framework directory also needs a logo at `public/frameworks/logo-<framework>.svg` for the framework menu; the content tests check that it exists. Its name is shown capitalised (`vue` is "Vue"); add names that capitalise differently to `lib/frameworks.ts`. `universal` is the exception: it uses the Storybook icon.
 
 ### Add a translation
 
@@ -180,7 +180,7 @@ Readers who switch language on a chapter land on the same chapter in that langua
 `lib/content/translation-status.ts` holds `storybookVersion`, the Storybook major version the guides are written for, and `tutorialStatus`, the version each translation was last updated for, by guide, framework and language:
 
 ```ts
-export const storybookVersion = 10;
+export const storybookVersion = 11;
 
 export const tutorialStatus = {
   'intro-to-storybook': {
@@ -253,11 +253,15 @@ authors:
 
 Chapters and guide bodies are [MDX](https://mdxjs.com/): Markdown with JSX. Markdown works as usual, including GitHub-flavoured tables and task lists. Headings get an anchor link. A few things differ from plain Markdown:
 
-- `{` and `}` start a JavaScript expression. Write them as `\{` and `\}` in prose (inside code spans and code blocks they are literal). Content uses expressions only for comments and attribute values written out, and has no `import` or `export`; the content tests reject anything else, so content never runs code. An attribute value is a string, number or boolean (`width={480}`), an object of those (`style={{ maxWidth: '400px' }}`), or a template string whose placeholders are names the site provides: ``action={{ label: 'Copy prompt', copy: `Read ${host}/tutorials/…` }}``. `host` is the only name today: the site's origin, `http://localhost:3002` under `next dev` and `https://storybook.js.org` in every build, deploy previews included. Names are added to `contentScope` in `lib/mdx/content-values.ts`; the page and its Markdown both fill them in. Names are not available in prose: `{host}` in text fails the content tests.
+- `{` and `}` start a JavaScript expression. Write them as `\{` and `\}` in prose (inside code spans and code blocks they are literal). Content uses expressions only for comments and literal attribute values (`width={480}`, `style={{ maxWidth: '400px' }}`), and has no `import` or `export`; the content tests reject anything else, so content never runs code. The one exception is [variable injection](#variable-injection).
 - `<` followed by a letter starts a JSX element. Write `\<` in prose.
 - Comments are `{/* … */}`, not `<!-- … -->`.
 - Indented code blocks do not exist; use fenced code blocks.
 - Markdown inside a JSX element is parsed as Markdown, unlike inside an HTML block in plain Markdown.
+
+### Variable injection
+
+An attribute value can be a template string that uses `${host}`, the site's origin: `http://localhost:3002` under `next dev` and `https://storybook.js.org` in every build. For example, ``action={{ label: 'Copy prompt', copy: `Read ${host}/tutorials/…` }}``. `host` is the only variable, and it is not available in prose.
 
 ### Code blocks
 
@@ -315,7 +319,7 @@ An aside, set off from the text. The content is Markdown.
 
 `Callout` also takes these props, all optional:
 
-- `variant`: `neutral` (the default), `positive`, `info`, `warning`, `prompt` or `feedback`. `info`, `warning`, `prompt` and `feedback` come with an icon. A `feedback` callout asks readers for their input: a teal outline with no background. Write the request as its text and, with an `action`, link to where feedback goes. It has no default action, and its button is teal rather than blue.
+- `variant`: `neutral` (the default), `positive`, `info`, `warning`, `prompt` or `feedback`. `info`, `warning`, `prompt` and `feedback` come with an icon.
 - `title`: a line above the text, in the text's weight. It takes inline Markdown, such as `**Breaking change**` for a bold title or a link, not HTML: the content tests reject `<` and `>` in a title.
 - `icon`: an emoji that sets or replaces the variant's icon, e.g. `icon="✅"`.
 - `action`: a button at the end of the callout. It either copies a text, `action={{ label: 'Copy prompt', copy: '…' }}`, or opens a link, `action={{ label: 'Read more', href: 'https://…' }}`. A copy button reads "Copied!" for a moment after it is clicked; `labelOnSuccess: '…'` changes that text, and `labelOnSuccess: null` keeps the label. Write the values as quoted strings (or `null` for `labelOnSuccess`): the content tests reject anything else. The site sends the same analytics event for every callout action, so `action` takes no `event`. A link's `href` is used as written: unlike a [link](#links) in the text, a root-relative `href` does not get `/tutorials` and its target is not checked, so write a full URL. It must be an `http:`, `https:` or `mailto:` URL or a path; any other scheme, such as `javascript:`, fails the content tests and the build.
