@@ -141,7 +141,7 @@ public/
   <guide>/…                                the guide's images and videos
 ```
 
-The file path is the URL: `content/intro-to-storybook/react/en/get-started.mdx` is served at `/tutorials/intro-to-storybook/react/en/get-started/`. Every guide has a framework level, even when it covers a single framework; a language directory directly under a guide fails the build. A guide whose content applies to every framework uses `universal` as its framework directory, shown to readers as "All frameworks". Language directories are named after locales listed in `lib/i18n/locales.ts` (`en`, `es`, `pt`, `ja`, `ko`, `zh-CN`, `zh-TW`, `it`, `fr`, `nl`, `de`, `ar`); any other name fails the build.
+The file path is the URL: `content/intro-to-storybook/react/en/get-started.mdx` is served at `/tutorials/intro-to-storybook/react/en/get-started/`. Every guide has a framework level, even when it covers a single framework; a language directory directly under a guide fails the build. A guide whose content applies to every framework uses `universal` as its framework directory, shown to readers as "All frameworks" with a globe icon. Language directories are named after locales listed in `lib/i18n/locales.ts` (`en`, `es`, `pt`, `ja`, `ko`, `zh-CN`, `zh-TW`, `it`, `fr`, `nl`, `de`, `ar`); any other name fails the build.
 
 Frontmatter is validated when the content is read (`lib/content/schema.ts`). A missing required field, a value of the wrong type or a field the schema does not know fails the build with the file name and the field.
 

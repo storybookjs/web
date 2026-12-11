@@ -94,7 +94,7 @@ Specify `variant` on new callouts:
 
 ### Video
 
-`<Video src="…" />`. Videos are left out of the Markdown version, so the prose must carry the step. A video takes `src` alone, a fixed `width` of 480 or 520, or `controls`. `[test]`
+`<Video src="…" />`. Videos are left out of the Markdown version, so the prose must carry the step. A video keeps a fixed width or has `controls`. The test counts every video, so a new video changes the expected counts. `[test]`
 
 ### Badges
 
