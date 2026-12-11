@@ -21,6 +21,11 @@ export interface Dictionary {
   translationOutdated: string;
   /** Link text inviting contributions, shown after `translationOutdated` */
   translationOutdatedLink: string;
+  /**
+   * Notice shown on an English chapter written for an older Storybook
+   * version. English chapters are the original, not a translation.
+   */
+  guideOutdated: string;
   chapters: string;
   nextChapter: string;
   editOnGithub: string;

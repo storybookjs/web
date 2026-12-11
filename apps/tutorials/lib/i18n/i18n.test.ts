@@ -35,3 +35,7 @@ test('Korean chapters get the Korean notice', () => {
 test('missing keys fall back to English', () => {
   expect(getDictionary('ja').nextChapter).toBe(getDictionary('en').nextChapter);
 });
+
+test('English chapters have their own notice, which does not call them a translation', () => {
+  expect(getDictionary('en').guideOutdated).not.toMatch(/translation/i);
+});

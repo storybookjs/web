@@ -29,6 +29,8 @@ Other scripts, run with `npm run <script> -w tutorials`:
 
 `npm run build:tutorials` at the root builds `@repo/ui` and then the app through Turborepo. This is the command the deployment runs.
 
+`.github/workflows/tutorials.yml` runs `lint`, `typecheck` and `test` on every push and pull request. The build does not run the tests, so this workflow is what enforces the content rules below: a pull request whose content runs code, or links to an unsafe URL, fails there.
+
 ### Components and their Storybook
 
 Components that other apps use too come from `@repo/ui`. Components that only the tutorials use live in `components/`, written with the app's own Tailwind classes, without the `ui-` prefix of `@repo/ui`. Those with a `*.stories.tsx` file next to them are shown in the app's Storybook:
@@ -75,7 +77,9 @@ The main site also reads this app's sitemap, `/tutorials/sitemap/sitemap-0.xml`,
 
 The build output is Next's `.next` directory, not a static export: the redirects defined in `next.config.mjs` (`/` to `/tutorials/`, and `/tutorials/create-an-addon` to the docs page on writing addons) are served by Next.
 
-The index, guide and chapter page URLs answer with HTML or, to a request that asks for Markdown and not HTML, with the page's Markdown. Their responses therefore carry `Netlify-Vary: header=Accept`, so Netlify's CDN caches the two apart; the Markdown responses also send `Vary: Accept` for other caches. A new page that answers by `Accept` must be added to `negotiatedPages` in `next.config.mjs`, which drives both the rewrites and that header.
+The index, guide and chapter page URLs answer with HTML or, to a request that asks for Markdown and not HTML, with the page's Markdown. `middleware.ts` makes that choice, as `apps/frontpage/middleware.ts` does for the docs. On Netlify, middleware runs at the edge, before the CDN looks in its cache; a rewrite in `next.config.mjs` runs behind the cache and is skipped once the cache holds the page's HTML. The middleware marks a negotiated Markdown answer `Netlify-CDN-Cache-Control: no-store`, so the CDN never stores it under the page's URL. As a second guard, the page URLs carry `Netlify-Vary: header=Accept`. A new page that answers by `Accept` must be added to `lib/markdown/negotiation.ts`, which the middleware uses, and to `negotiatedPages` in `next.config.mjs`, which sets that header.
+
+The route handlers under `/markdown` are internal. The `.md` URLs are rewritten to them, and a direct request for one is redirected to its `.md` URL.
 
 ### Checking a deploy preview
 
@@ -124,7 +128,7 @@ SITE=https://deploy-preview-123--storybook-tutorials-next.netlify.app
    for accept in 'text/markdown' 'text/html,application/xhtml+xml,*/*;q=0.8' 'text/markdown' 'text/html,application/xhtml+xml,*/*;q=0.8'; do curl -s -o /dev/null -H "Accept: $accept" -w "$accept: %{http_code} %{content_type} | %header{cache-status}\n" "https://storybook.js.org/tutorials/intro-to-storybook/react/en/simple-component/"; done
    ```
 
-A browser request answered with Markdown, or a Markdown request answered with HTML, means a cache is not keeping the two apart. The headers that should keep them apart are described under [Deploying](#deploying); `cache-headers.test.ts` checks that the app sends them, so the cause is in a cache in front of it.
+A browser request answered with Markdown, or a Markdown request answered with HTML, means a cache is not keeping the two apart. How the app keeps them apart is described under [Deploying](#deploying); `cache-headers.test.ts` checks the middleware and the headers, so the cause is in a cache in front of the app.
 
 ## Content
 
