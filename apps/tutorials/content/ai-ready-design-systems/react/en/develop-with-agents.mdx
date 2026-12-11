@@ -255,53 +255,6 @@ If you do accessibility testing through a different process, or want to optimize
 <Todo>Mediate the speed claim above depending on whether we merge Kasper's fixes prior to release.</Todo>
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ## Review the change in Storybook
 
 When tests pass, you know a component works, but you don't know if it looks or feel right. For that, you have to look at it and interact with it. Storybook provides a UI review skill, that agents suggest opening at the end of a run. Our skills only instruct agents to create a UI review when you ask for it, so that agents don't waste your tokens.
@@ -329,13 +282,6 @@ We decided not to ship a comment feature directly in Storybook's UI review, beca
 
 
 
-
-
-
-
-
-
-
 ## For product teams
 
 Everything in this chapter also applies to apps. Product teams can write stories for whole pages, and get the same benefits of Storybook, with the same self-healing loop and review experience for the screens they build with Droppy.
@@ -346,15 +292,18 @@ Pages need more setup than components: a router, data, and app state. The setup 
 
 ## Conclusion
 
-Here's what we learned in this guide, chapter by chapter:
+That closes the loop. Docgen, documentation, and stories give agents the context to build with your design system. Skills, story tests, and reviews let agents work on the design system itself, so you can focus on the high-level decision making and ship fast. Here's what we learned in this guide:
 
-- **[Introduction](/ai-ready-design-systems/react/en/intro/)**: With Storybook, agents fetch only the context a task needs, where they would load an `AGENTS.md` or `DESIGN.md` file whole. In our evals of 650 agent runs, agents worked <Annotation tooltip="p < 0.001">23.1%</Annotation> faster on average with Storybook than without.
-- **[Get started](/ai-ready-design-systems/react/en/get-started/)**: Agent skills serve the agents that work in your repository, and a published MCP server serves the agents of the teams that use your design system. Chromatic publishes that server for free, and a build on every push to `main` keeps it up to date.
-- **[Docgen](/ai-ready-design-systems/react/en/docgen/)**: Docgen gives agents your component APIs without making them read source files, which cut the cost of agent runs by <Annotation tooltip="p = 0.011">8.8%</Annotation> on average. Its quality depends on your types and JSDoc descriptions, and the manifest debugger shows you what's missing.
-- **[Documentation](/ai-ready-design-systems/react/en/documentation/)**: Guidance on when to use which component helped agents more than any other documentation, so write it first. Agents read a whole page or nothing, so keep pages focused: dense documentation makes agent runs more expensive.
-- **[Stories](/ai-ready-design-systems/react/en/stories/)**: Agents requested fewer than 7% of the stories in our Storybooks, so a few well-crafted stories are enough. In 61% of cases, agents chose a story from its name alone, so name each story after what it shows.
-- **Develop with agents**: With Storybook's skills, agents run the stories affected by a change as tests, accessibility checks included, and fix the failures before they involve you. Passing tests don't tell you if a component looks right, so ask for a UI review and inspect the change in Storybook.
 
-We'd love to hear about your own experience with AI and design systems: what helped your agents, and what didn't. Share it with us on [GitHub Discussions](https://github.com/storybookjs/storybook/discussions).
 
-The changes we made to Droppy in this guide are in the [Droppy repository](https://github.com/storybookjs/droppy-ds), with one branch for the end of each chapter. Clone it to see them in detail, or to try the agent workflow yourself.
+- With a Storybook MCP, agents get all the types of context they need to work on UI tasks, working <Annotation tooltip="p < 0.001">23.1%</Annotation> faster on average
+- Storybook agent skills serve agents working on your design system, and MCP servers published to Chromatic deliver your design system to your teams' agents
+- [Docgen](/ai-ready-design-systems/react/en/docgen/) works out-of-the-box in Storybook, and teaches your component APIs to agents, cutting costs by <Annotation tooltip="p = 0.011">8.8%</Annotation> on average
+- [Documentation](/ai-ready-design-systems/react/en/documentation/) is served by Storybook, and we found that guidelines on when to use components, followed by do's and don'ts, had the biggest impact on agent output quality
+- [Stories](/ai-ready-design-systems/react/en/stories/) can document edge cases or showcase on-brand examples; they're also the backbone of visual and component testing
+- Storybook gives agents a self-healing loop, based on stories, that helps agents write correct and accessible code; tests don't tell you if a component looks right, so ask for a UI review and inspect the change in Storybook
+
+We firmly believe in the value of Storybook for agents. We've run hundreds of evals on a real app, and base our recommendations on statistically significant findings. Storybook is unique in combining multiple sources of context and a battle-tested workflow for agents to develop components correctly and efficiently. It makes agents faster, cheaper, and better.
+
+The changes we made to Droppy in this guide are in the [Droppy repository](https://github.com/storybookjs/droppy-ds), with one branch for the end of each chapter. Clone it to see them in detail, or to try the agent workflow yourself. We'd love to hear about your own experience with AI in design systems, both for design system teams and their consumers. Share your experience with us on our [Discord community](https://discord.com/invite/storybook).
+
