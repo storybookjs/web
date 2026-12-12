@@ -68,10 +68,8 @@
 /docs/writing-stories/mocking-network-requests                          /docs/writing-stories/mocking-data-and-modules/mocking-network-requests 301
 /docs/writing-stories/mocking-providers                                 /docs/writing-stories/mocking-data-and-modules/mocking-providers        301
 
-/docs/writing-tests/storyshots-migration-guide                          /docs/8/writing-tests/snapshot-testing/storyshots-migration-guide       301
-
-/docs/writing-tests/stories-in-end-to-end-tests                         /docs/writing-tests/integrations/stories-in-end-to-end-tests            301
-/docs/writing-tests/stories-in-unit-tests                               /docs/writing-tests/integrations/stories-in-unit-tests                  301
+/docs/writing-tests/stories-in-end-to-end-tests                         /docs/writing-tests/import-stories-in-tests/stories-in-end-to-end-tests 301
+/docs/writing-tests/stories-in-unit-tests                               /docs/writing-tests/import-stories-in-tests/stories-in-unit-tests       301
 
 /docs/configure/frameworks                                              /docs/configure/integration/frameworks                                  301
 /docs/configure/frameworks-feature-support                              /docs/configure/integration/frameworks-feature-support                  301
@@ -96,7 +94,7 @@
 /docs/api/main-config-env                                               /docs/api/main-config/main-config-env                                   301
 /docs/api/main-config-features                                          /docs/api/main-config/main-config-features                              301
 /docs/api/main-config-indexers                                          /docs/api/main-config/main-config-indexers                              301
-/docs/api/main-config-logLevel                                          /docs/api/main-config/main-config-logLevel                              301
+/docs/api/main-config-logLevel                                          /docs/api/main-config/main-config-log-level                             301
 /docs/api/main-config-manager-head                                      /docs/api/main-config/main-config-manager-head                          301
 /docs/api/main-config-preview-annotations                               /docs/api/main-config/main-config-preview-annotations                   301
 /docs/api/main-config-preview-body                                      /docs/api/main-config/main-config-preview-body                          301
@@ -132,7 +130,7 @@
 /docs/contribute/new-snippets                                           /docs/contribute/documentation/new-snippets                             301
 
 # 8.4
-/docs/writing-tests/vitest-plugin                                       /docs/writing-tests/integrations/vitest-addon                           301
+/docs/writing-tests/vitest-plugin                                       /docs/writing-tests/test-addon                                          301
 
 # 9.0
 /docs/essentials/interactions                                           /docs/writing-tests/interaction-testing                                 301
@@ -143,7 +141,6 @@
 /docs/writing-tests/import-stories-in-tests/stories-in-end-to-end-tests /docs/writing-tests/integrations/stories-in-end-to-end-tests            301
 /docs/writing-tests/import-stories-in-tests/stories-in-unit-tests       /docs/writing-tests/integrations/stories-in-unit-tests                  301
 /docs/writing-tests/snapshot-testing/snapshot-testing                   /docs/writing-tests/snapshot-testing                                    301
-/docs/writing-tests/snapshot-testing/storyshots-migration-guide         /docs/8/writing-tests/snapshot-testing/storyshots-migration-guide       301
 /docs/writing-tests/test-addon                                          /docs/writing-tests/integrations/vitest-addon                           301
 /docs/writing-tests/vitest-addon                                        /docs/writing-tests/integrations/vitest-addon                           301
 /docs/writing-tests/test-runner                                         /docs/writing-tests/integrations/test-runner                            301
@@ -151,3 +148,19 @@
 /docs/migration-guide/from-older-version                                /docs/releases/migration-guide-from-older-version                       301
 /docs/contribute/roadmap                                                /docs/releases/roadmap                                                  301
 /docs/configure/upgrading                                               /docs/releases/upgrading                                                301
+
+# 10.6
+/docs/api/portable-stories/portable-stories-playwright                  /docs/9/api/portable-stories/portable-stories-playwright                301
+
+# 11.0
+/docs/ai/agentic-review                                                 /docs/ai/skills/ui-review                                               301
+/docs/ai/agentic-setup                                                  /docs/ai/skills/setup                                                   301
+/docs/ai/manifests                                                      /docs/ai/reference/manifests                                            301
+/docs/ai/mcp                                                            /docs/ai/reference/mcp-server                                           301
+/docs/ai/mcp/api                                                        /docs/ai/reference/mcp-server                                           301
+/docs/ai/mcp/overview                                                   /docs/ai/reference/mcp-server                                           301
+/docs/ai/mcp/sharing                                                    /docs/ai/published-storybook                                            301
+/docs/ai/setup                                                          /docs/ai/skills/setup                                                   301
+/docs/api/csf                                                           /docs/writing-stories/csf                                               301
+/docs/api/csf/csf-next                                                  /docs/writing-stories/csf/api                                           301
+/docs/writing-tests/integrations/test-runner                            /docs/writing-tests/integrations/vitest-addon/migration-guide           301

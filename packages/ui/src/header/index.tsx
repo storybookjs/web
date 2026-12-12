@@ -27,8 +27,8 @@ export const Header: FC<HeaderProps> = ({
   eyebrow,
   // eyebrow = (
   //   <Eyebrow
-  //     href="https://us02web.zoom.us/webinar/register/4217528604397/WN_JiO-sitXS9aCg793H2TN0g"
-  //     title="Join live: How to review agent-built UI with Storybook"
+  //     href="https://us02web.zoom.us/webinar/register/4217528604397/WN_b1IcSYjJRQeSCKi1s25RAg"
+  //     title="Join live: Storybook 11 AMA with the team"
   //   />
   // ),
   githubCount = 0,
