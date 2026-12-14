@@ -1,4 +1,9 @@
 import type { CodeSnippetsFiltersProps, CodeSnippetsProps } from '@repo/utils';
+import {
+  getCsf4UnsupportedMessage,
+  isCsf4Tab,
+  rendererSupportsCsf4,
+} from './csf-4-support';
 
 interface GetActiveContentProps {
   activeContentTabs?: CodeSnippetsProps[] | null;
@@ -69,6 +74,9 @@ export const getActiveContentTabs = ({
     }
   }
 
+  const supportsCsf4 = rendererSupportsCsf4(activeRenderer);
+  let hidCsf4Block = false;
+
   const filterByRenderer = filterByLanguage.reduce<CodeSnippetsProps[]>(
     (acc, item) => {
       if (item.packageManager) {
@@ -78,6 +86,12 @@ export const getActiveContentTabs = ({
       }
 
       if (item.renderer !== activeRenderer && item.renderer !== 'common') {
+        return acc;
+      }
+
+      // Common CSF 4 blocks need `definePreview`, which some renderers' frameworks lack
+      if (item.renderer === 'common' && !supportsCsf4 && isCsf4Tab(item.tabTitle)) {
+        hidCsf4Block = true;
         return acc;
       }
 
@@ -97,6 +111,14 @@ export const getActiveContentTabs = ({
   );
 
   let filteredContent = filterByRenderer;
+
+  // The snippet has only CSF 4 code, so do not fall back to code that will not work
+  if (filterByRenderer.length === 0 && hidCsf4Block) {
+    return {
+      activeContentTabs: null,
+      error: getCsf4UnsupportedMessage(activeRenderer),
+    };
+  }
 
   if (filterByRenderer.length === 0) {
     // If there's no content after filtering, we need to return a default value

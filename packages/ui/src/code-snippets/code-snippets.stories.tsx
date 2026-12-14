@@ -228,7 +228,7 @@ export const ContentUndefined = meta.story({
     content: content3,
   },
   async play({ canvas }) {
-    await expect(canvas.getByText(fallbackText)).toBeInTheDocument();
+    await expect(canvas.getByText(/This snippet doesn't exist for/)).toBeInTheDocument();
   },
 });
 

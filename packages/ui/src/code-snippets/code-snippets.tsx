@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { InfoIcon } from '@storybook/icons';
 import type { CodeSnippetsProps } from '@repo/utils';
 import { CodeSnippetsWrapper } from '../code-snippets-wrapper/wrapper';
@@ -11,7 +11,7 @@ import {
 } from './utils/get-active-content';
 import { Dropdown } from './dropdown';
 import { transformVueTabTitle } from './utils/transform-vue-tab-title';
-import { getTabVariants } from './utils/get-tab-variants';
+import { resolveActiveTab } from './utils/get-active-tab';
 import { type Tab, Tabs } from './tabs';
 
 /** The reader's snippet choices, shared by every snippet on the page */
@@ -46,25 +46,6 @@ export interface CodeSnippetsViewProps {
   variant?: 'default' | 'new-users';
 }
 
-const getInitialTab = (
-  tabs: Tab[],
-  activeSnippetTabs: string[],
-): Tab | undefined => {
-  let initialTab: Tab | undefined;
-
-  activeSnippetTabs.forEach((localTab) => {
-    const variants = getTabVariants(localTab);
-    initialTab ??= tabs.find((tab) => tab.id === localTab);
-    initialTab ??= tabs.find((tab) => variants.includes(tab.id));
-    initialTab ??= tabs.find((tab) =>
-      variants.some(
-        (variant) => tab.id.includes(variant) || variant.includes(tab.id),
-      ),
-    );
-  });
-  return initialTab;
-};
-
 const getIconLanguage = (
   snippet: CodeSnippetsProps | null,
 ): 'js' | 'ts' | 'sh' | null => {
@@ -95,13 +76,13 @@ export function CodeSnippets({
     packageManager: activePackageManager,
     tabs: activeSnippetTabs,
   } = preferences;
-  const [activeTab, setActiveTab] = useState<Tab['id'] | null>(null);
+  const [selectedTab, setSelectedTab] = useState<Tab['id'] | null>(null);
 
   // Get filters - If preformatted text, we don't need filters
   const filters = getFilters({ content: content ?? [], activeRenderer });
 
   const handleTabChange = (id: string): void => {
-    setActiveTab(id);
+    setSelectedTab(id);
     onTabChange(id);
   };
 
@@ -127,34 +108,12 @@ export function CodeSnippets({
       };
     }) as Tab[] | undefined;
 
-  useEffect(() => {
-    if (
-      activeLanguage &&
-      activePackageManager &&
-      activeRenderer &&
-      tabs &&
-      tabs.length > 0
-    ) {
-      const initialTab =
-        activeSnippetTabs.length > 0
-          ? getInitialTab(tabs, activeSnippetTabs)
-          : undefined;
-      if (initialTab) {
-        setActiveTab(initialTab.id);
-      } else if (!activeTab) {
-        setActiveTab(tabs[0].id);
-      }
-    } else if (tabs && tabs.length === 0 && activeTab) {
-      setActiveTab(null);
-    }
-  }, [
-    activeTab,
+  // Filters change the available tabs, so always resolve to a tab that exists
+  const activeTab = resolveActiveTab({
     tabs,
-    activeLanguage,
-    activePackageManager,
-    activeRenderer,
-    activeSnippetTabs,
-  ]);
+    activeTab: selectedTab,
+    preferences: activeSnippetTabs,
+  });
 
   if (!content) return <CodeSnippetsWrapper>{fallback}</CodeSnippetsWrapper>;
 
@@ -224,6 +183,11 @@ export function CodeSnippets({
             }}
           />
         </>
+      ) : error ? (
+        <div className="ui-flex ui-items-center ui-gap-2 ui-px-4 ui-py-3 ui-text-orange-900 ui-bg-orange-100 ui-border ui-border-orange-300 ui-rounded dark:ui-border-orange-800 dark:ui-bg-orange-950 dark:ui-text-orange-400">
+          <InfoIcon />
+          {error}
+        </div>
       ) : (
         fallback
       )}

@@ -18,16 +18,7 @@ import { Copy } from './copy';
 type CodeSnippetsWrapperProps = {
   children: ReactNode;
   copy?: ReactNode;
-  iconLanguage?:
-    | 'js'
-    | 'ts'
-    | 'sh'
-    | 'diff'
-    | 'md'
-    | 'mdx'
-    | 'vue'
-    | 'svelte'
-    | null;
+  iconLanguage?: IconLanguage | null;
   options?: ReactNode;
   title?: string;
   top?: ReactNode;
@@ -47,6 +38,9 @@ const languageIcons = {
   vue: <VueIcon />,
   svelte: <SvelteIcon />,
 };
+
+/** A language or file type that code snippets show an icon for */
+export type IconLanguage = keyof typeof languageIcons;
 
 export function CodeSnippetsWrapper({
   children,

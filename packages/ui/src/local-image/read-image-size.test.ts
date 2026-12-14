@@ -10,3 +10,7 @@ test('reads the dimensions of a file', () => {
 test('returns null for a missing file', () => {
   expect(readImageSize(fixture('missing.png'))).toBeNull();
 });
+
+test('throws for a file that is not an image', () => {
+  expect(() => readImageSize(fixture('not-an-image.png'))).toThrow();
+});
