@@ -3,7 +3,12 @@
 import type { FC, ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { getVersion, type CodeSnippetsProps, latestVersion } from '@repo/utils';
-import { Button, CodeSnippets, mdxComponents } from '@repo/ui';
+import {
+  Button,
+  CodeSnippets,
+  mdxComponents,
+  rendererSupportsCsf4,
+} from '@repo/ui';
 import { CloseIcon, InfoIcon } from '@storybook/icons';
 import { useDocs } from '../../../../app/docs/provider';
 import { buildPathWithVersion } from '../../../../lib/build-path-with-version';
@@ -53,7 +58,15 @@ const getActiveRenderer = (activeRendererIn: string | null, pathname: string) =>
   return  map[frameworkOrRendererPortion] ?? frameworkOrRendererPortion;
 }
 
-function ActiveInfo({ activeTab, pathname }: { activeTab: string | null, pathname: string }) {
+function ActiveInfo({
+  activeRenderer,
+  activeTab,
+  pathname,
+}: {
+  activeRenderer: string | null;
+  activeTab: string | null;
+  pathname: string;
+}) {
   const {
     activeDismissals,
     setDismissals,
@@ -83,7 +96,12 @@ function ActiveInfo({ activeTab, pathname }: { activeTab: string | null, pathnam
     );
   }
 
-  if (majorVersion >= 11 && activeTab?.includes('CSF 3') && !activeDismissals?.includes('csf-3-warning')) {
+  if (
+    majorVersion >= 11 &&
+    activeTab?.includes('CSF 3') &&
+    rendererSupportsCsf4(activeRenderer) &&
+    !activeDismissals?.includes('csf-3-warning')
+  ) {
     return (
       <InfoBanner
         dismissLabel="Dismiss all CSF 3 messages"
@@ -155,7 +173,7 @@ export const CodeSnippetsClient: FC<CodeSnippetsClientProps> = ({
       onLanguageChange={setLanguage}
       onPackageManagerChange={setPackageManager}
       onTabChange={setSnippetTabs}
-      renderBottom={(activeTab) => <ActiveInfo {...{ activeTab, pathname }} />}
+      renderBottom={(activeTab) => <ActiveInfo {...{ activeRenderer, activeTab, pathname }} />}
       fallback={<Error />}
       copyEvent={copyEvent}
       snippetPath={snippetPath}

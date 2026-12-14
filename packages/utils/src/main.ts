@@ -1,6 +1,6 @@
 export { cn } from './cn';
 export * from './docs-versions';
-export { renderers } from './docs-renderers';
+export { csf4Renderers, renderers } from './docs-renderers';
 export { packageManagers } from './docs-package-managers';
 export { languages } from './docs-languages';
 export * from './docs-cookies';

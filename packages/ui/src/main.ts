@@ -17,6 +17,7 @@ export {
   type CodeSnippetsViewProps,
   type SnippetPreferences,
 } from './code-snippets/code-snippets';
+export { rendererSupportsCsf4 } from './code-snippets/utils/csf-4-support';
 export { NewsletterForm } from './newsletter-form';
 export { NotFound } from './not-found';
 export { SearchIllustration } from './not-found/search-illustration';
