@@ -3,7 +3,7 @@ import nodePath from 'node:path';
 import type { MDXComponents } from 'mdx/types';
 import { compileMDX } from 'next-mdx-remote/rsc';
 import type { DocsVersion, RawTreeProps } from '@repo/utils';
-import { mdxComponents, MDXRemoteOptions } from '@repo/ui';
+import { mdxComponents } from '@repo/ui';
 import type { ReactNode, ReactElement } from 'react';
 import {
   A,
@@ -20,6 +20,7 @@ import {
   YouTubeCallout,
 } from '../components/docs/mdx';
 import { getDocsTreeFromPath } from './get-docs-tree-from-path';
+import { mdxRemoteOptions } from './mdx-options';
 
 export interface PageDataProps {
   title?: string;
@@ -74,7 +75,7 @@ export const getPageData = async (
     hideRendererSelector?: boolean;
   }>({
     source: file,
-    options: MDXRemoteOptions,
+    options: mdxRemoteOptions,
     components: {
       ...(mdxComponents as MDXComponents),
       a: (props) => (

@@ -1,5 +1,5 @@
 import { fn } from 'storybook/test';
-import preview from '../../../../.storybook/preview';
+import preview from '../../.storybook/preview';
 import { Tabs } from './tabs';
 
 const tabs = [
@@ -9,7 +9,7 @@ const tabs = [
 ];
 
 const meta = preview.meta({
-  title: 'Docs/Mdx/CodeSnippets/Tabs',
+  title: 'CodeSnippets/Tabs',
   component: Tabs,
   parameters: { layout: 'centered' },
   args: { tabs, onTabChange: fn() },

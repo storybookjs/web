@@ -1,16 +1,18 @@
 'use client';
 
-import { languages, packageManagers, renderers } from '@repo/utils';
-import { getCookie, setCookie } from 'cookies-next';
-import type { ReactNode } from 'react';
-import { createContext, useContext, useEffect, useState } from 'react';
 import {
+  cookieDismissalsId,
   cookieLanguageId,
   cookiePackageManagerId,
   cookieRenderId,
   cookieSnippetTabsId,
-  cookieDismissalsId,
-} from '../../constants';
+  languages,
+  packageManagers,
+  renderers,
+} from '@repo/utils';
+import { getCookie, setCookie } from 'cookies-next';
+import type { ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 
 export interface DocsContextProps {
   activeRenderer: null | string;
