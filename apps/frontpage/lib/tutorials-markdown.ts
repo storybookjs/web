@@ -10,11 +10,10 @@ const pagePathPattern = new RegExp(
  * is not a tutorials page that has one. The index is answered by `llms.txt`;
  * guide and chapter pages by their `.md` URL.
  *
- * The tutorials app negotiates by `Accept` in its own middleware, but that
- * middleware does not run for requests that arrive through this site's proxy
- * rule for `/tutorials/*`. This site's middleware therefore negotiates for
- * it, with the same rule as `apps/tutorials/lib/markdown/negotiation.ts`.
- * Keep the two in step.
+ * This site's middleware negotiates by `Accept` for the tutorials app,
+ * because that app's own middleware does not run for requests that arrive
+ * through this site's proxy rule for `/tutorials/*`. A new kind of tutorials
+ * page that has a Markdown URL must be added here.
  *
  * @param pathname - Path of the request, with the `/tutorials` prefix
  */

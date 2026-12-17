@@ -77,9 +77,9 @@ The main site also reads this app's sitemap, `/tutorials/sitemap/sitemap-0.xml`,
 
 The build output is Next's `.next` directory, not a static export: the redirects defined in `next.config.mjs` (`/` to `/tutorials/`, and `/tutorials/create-an-addon` to the docs page on writing addons) are served by Next.
 
-The index, guide and chapter page URLs answer with HTML or, to a request that asks for Markdown and not HTML, with the page's Markdown. `middleware.ts` makes that choice, as `apps/frontpage/middleware.ts` does for the docs. On Netlify, middleware runs at the edge, before the CDN looks in its cache; a rewrite in `next.config.mjs` runs behind the cache and is skipped once the cache holds the page's HTML. The middleware marks a negotiated Markdown answer `Netlify-CDN-Cache-Control: no-store`, so the CDN never stores it under the page's URL. As a second guard, the page URLs carry `Netlify-Vary: header=Accept`. A new page that answers by `Accept` must be added to `lib/markdown/negotiation.ts`, which the middleware uses, and to `negotiatedPages` in `next.config.mjs`, which sets that header.
+On storybook.js.org, the index, guide and chapter page URLs answer with HTML or, to a request that asks for Markdown and not HTML, with the page's Markdown. This app does not make that choice: the frontpage's middleware does (`apps/frontpage/middleware.ts`), as it does for the docs. It sends a Markdown request on to the page's `.md` URL, or to `llms.txt` for the index, and marks the answer `Netlify-CDN-Cache-Control: no-store`, so the CDN never stores it under the page's URL. The choice cannot be made here: Netlify does not run this app's middleware for requests that arrive through storybook.js.org's proxy. A request made directly to this app's Netlify site therefore always gets HTML from a page URL. A new kind of page that has a Markdown URL must be added to `apps/frontpage/lib/tutorials-markdown.ts`.
 
-The route handlers under `/markdown` are internal. The `.md` URLs are rewritten to them, and a direct request for one is redirected to its `.md` URL.
+The route handlers under `/markdown` are internal. The `.md` URLs are rewritten to them, and `middleware.ts` redirects a direct request for one to its `.md` URL. That redirect does not happen through storybook.js.org's proxy, for the same reason: there, a request for an internal route is answered with its Markdown.
 
 ### Checking a deploy preview
 
@@ -94,12 +94,12 @@ All four must return the file, not a 404. A deploy preview builds draft guides, 
 
 ### Checking Markdown and caching
 
-Run this check on every deploy preview that changes how pages or their Markdown are served, and on the live site after each such deploy. A page URL answers with HTML or with Markdown depending on the request's `Accept` header, and two Netlify caches sit in front of it: the tutorials site's own CDN, and storybook.js.org's, which proxies `/tutorials/*`. If either cache stored one answer for both, browsers would be served a chapter's raw Markdown.
+Run this check on every deploy preview that changes how pages or their Markdown are served, and on the live site after each such deploy. On storybook.js.org a page URL answers with HTML or with Markdown depending on the request's `Accept` header, and two Netlify caches sit in front of it: the tutorials site's own CDN, and storybook.js.org's, which proxies `/tutorials/*`. If either cache stored one answer for both, browsers would be served a chapter's raw Markdown.
 
-Set `SITE` to the deploy preview's origin, for example:
+The frontpage's middleware makes the choice, so the check needs a deploy preview of the frontpage, which proxies `/tutorials/*` to the tutorials site named in `apps/frontpage/lib/generateRedirects/static-redirects`. Set `SITE` to its origin, for example:
 
 ```bash
-SITE=https://deploy-preview-123--storybook-tutorials-next.netlify.app
+SITE=https://deploy-preview-123--storybook-frontpage.netlify.app
 ```
 
 1. Fetch a chapter's Markdown, a whole guide and `llms.txt`. Each must answer `200`, the first two with `text/markdown; charset=utf-8` and `llms.txt` with `text/plain; charset=utf-8`.
@@ -122,13 +122,13 @@ SITE=https://deploy-preview-123--storybook-tutorials-next.netlify.app
    for accept in 'text/markdown' 'text/html,application/xhtml+xml,*/*;q=0.8' 'text/markdown' 'text/html,application/xhtml+xml,*/*;q=0.8'; do curl -s -o /dev/null -H "Accept: $accept" -w "$accept: %{http_code} %{content_type} | %header{cache-status}\n" "$SITE/tutorials/intro-to-storybook/react/en/simple-component/"; done
    ```
 
-3. Once storybook.js.org's proxy points at the deployed site, repeat step 2 through it:
+3. After a deploy of the frontpage or of this app, repeat step 2 on the live site:
 
    ```bash
    for accept in 'text/markdown' 'text/html,application/xhtml+xml,*/*;q=0.8' 'text/markdown' 'text/html,application/xhtml+xml,*/*;q=0.8'; do curl -s -o /dev/null -H "Accept: $accept" -w "$accept: %{http_code} %{content_type} | %header{cache-status}\n" "https://storybook.js.org/tutorials/intro-to-storybook/react/en/simple-component/"; done
    ```
 
-A browser request answered with Markdown, or a Markdown request answered with HTML, means a cache is not keeping the two apart. How the app keeps them apart is described under [Deploying](#deploying); `cache-headers.test.ts` checks the middleware and the headers, so the cause is in a cache in front of the app.
+A browser request answered with Markdown, or a Markdown request answered with HTML, means a cache is not keeping the two apart. How the two are kept apart is described under [Deploying](#deploying). A Markdown request answered with HTML on every try means the frontpage's middleware did not send it on; an answer that changes between tries means a cache is at fault.
 
 ## Content
 
@@ -411,7 +411,7 @@ Every tutorial page is also served as Markdown, for agents and other tools that 
 | Whole guide, one framework and language | `/<guide>/<framework>/<language>.md`           | none             |
 | Index                                   | `/llms.txt`                                    | the index page   |
 
-A page's own URL answers with the same Markdown when the request's `Accept` header contains `text/markdown` and not `text/html`, the rule the docs follow; the index page answers such a request with `llms.txt`. Each chapter, guide and index page links its Markdown with `<link rel="alternate" type="text/markdown">`. Markdown is served as `text/markdown; charset=utf-8` and `llms.txt` as `text/plain; charset=utf-8`; chapter and whole-guide responses carry `Content-Language` with the chapter's language. Draft guides follow the same rule as their pages: their Markdown is not served in production, and `llms.txt` does not list them there. The sitemap lists only HTML pages.
+On storybook.js.org, a page's own URL answers with the same Markdown when the request's `Accept` header contains `text/markdown` and not `text/html`, the rule the docs follow; the index page answers such a request with `llms.txt`. The main site's middleware does this, so a page URL on this app's own Netlify site always answers with HTML. Each chapter, guide and index page links its Markdown with `<link rel="alternate" type="text/markdown">`. Markdown is served as `text/markdown; charset=utf-8` and `llms.txt` as `text/plain; charset=utf-8`; chapter and whole-guide responses carry `Content-Language` with the chapter's language. Draft guides follow the same rule as their pages: their Markdown is not served in production, and `llms.txt` does not list them there. The sitemap lists only HTML pages.
 
 ### The whole-guide URL
 

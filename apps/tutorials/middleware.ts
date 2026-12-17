@@ -1,9 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server';
-import {
-  markdownRoute,
-  prefersMarkdown,
-  publicMarkdownPath,
-} from './lib/markdown/negotiation';
+import { publicMarkdownPath } from './lib/markdown/internal-routes';
 
 /**
  * The URL of a path of this app, on the request's origin. Built by hand
@@ -15,43 +11,25 @@ function target(request: NextRequest, pathname: string): URL {
 }
 
 /**
- * Answers a page URL with the page's Markdown when the request asks for
- * Markdown and not HTML, as the docs do in `apps/frontpage/middleware.ts`.
+ * Sends a direct request for a route under /markdown to the public .md URL
+ * it serves. Those routes are internal: the config rewrites the .md URLs to
+ * them.
  *
- * This is middleware, not a rewrite in `next.config.mjs`, because of where
- * each runs on Netlify: middleware runs at the edge, before the CDN looks in
- * its cache, while the config's rewrites run in the server behind it. A
- * rewrite by `Accept` in the config is skipped whenever the cache already
- * holds the page's HTML, and the Markdown request is answered with HTML.
- *
- * A negotiated answer is not stored by the CDN, so it can never be served to
- * a browser asking for the same URL. The `.md` URLs, which the config
- * rewrites to the same routes, are cached as usual.
+ * This app does not answer a page URL with Markdown by `Accept`. On
+ * storybook.js.org that negotiation is done by the frontpage's middleware
+ * (`apps/frontpage/middleware.ts`), which sends a Markdown request on to the
+ * page's .md URL. This middleware does not run for requests that arrive
+ * through that site's proxy, so it could not negotiate for them.
  */
 export function middleware(request: NextRequest): NextResponse {
-  const { pathname } = request.nextUrl;
-
-  // The routes under /markdown are internal: send direct requests to the
-  // public .md URL they serve
-  const publicPath = publicMarkdownPath(pathname);
+  const publicPath = publicMarkdownPath(request.nextUrl.pathname);
   if (publicPath) {
     return NextResponse.redirect(target(request, publicPath), 308);
   }
-
-  if (!prefersMarkdown(request.headers.get('accept'))) {
-    return NextResponse.next();
-  }
-  const route = markdownRoute(pathname);
-  if (!route) return NextResponse.next();
-
-  const response = NextResponse.rewrite(target(request, route));
-  response.headers.set('CDN-Cache-Control', 'no-store');
-  response.headers.set('Netlify-CDN-Cache-Control', 'no-store');
-  response.headers.set('Vary', 'Accept');
-  return response;
+  return NextResponse.next();
 }
 
 export const config = {
-  // Page paths only: nothing under _next, and no path with a file extension
-  matcher: ['/', '/((?!_next/|.*\\..*).*)'],
+  // The internal Markdown routes only
+  matcher: ['/markdown/:path*'],
 };

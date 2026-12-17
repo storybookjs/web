@@ -7,18 +7,6 @@ const framework = ':framework([^/.]+)';
 const language = ':language([^/.]+)';
 const chapter = ':chapter([^/.]+)';
 
-/**
- * Page URLs that answer with the page's Markdown when asked for Markdown only.
- * `middleware.ts` does the negotiation; these are the sources whose response
- * depends on `Accept`, which get the cache header below. Any new negotiated
- * page belongs here and in `lib/markdown/negotiation.ts`.
- */
-const negotiatedPages = [
-  '/',
-  `/${guide}/`,
-  `/${guide}/${framework}/${language}/${chapter}/`,
-];
-
 const pageExtensions = ['tsx', 'ts', 'jsx', 'js'];
 
 /**
@@ -53,18 +41,6 @@ export default function nextConfig(phase) {
           },
         ],
       };
-    },
-    async headers() {
-      // The middleware answers Markdown requests before Netlify's CDN looks
-      // in its cache, and marks those answers as not to be stored. This
-      // header is a second guard: it tells the CDN to keep answers to
-      // different `Accept` values apart. Next replaces a page's `Vary` with
-      // its own, so `Accept` goes in the CDN's own header, which Netlify's
-      // Next runtime merges with its list.
-      return negotiatedPages.map((source) => ({
-        source,
-        headers: [{ key: 'Netlify-Vary', value: 'header=Accept' }],
-      }));
     },
     async redirects() {
       return [

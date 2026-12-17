@@ -5,38 +5,17 @@ import { GET as guideGET } from './app/markdown/[guide]/route';
 import { GET as wholeGuideGET } from './app/markdown/[guide]/[framework]/[language]/route';
 import { GET as chapterGET } from './app/markdown/[guide]/[framework]/[language]/[chapter]/route';
 import { GET as llmsTxtGET } from './app/llms.txt/route';
-import { markdownRoute } from './lib/markdown/negotiation';
 import { middleware } from './middleware';
 import createNextConfig from './next.config.mjs';
 
 const nextConfig = createNextConfig(PHASE_PRODUCTION_BUILD);
 
 /**
- * Page URLs answer HTML or Markdown depending on `Accept`. The middleware
- * negotiates; the config tells Netlify's CDN to keep the two answers apart.
+ * This app answers a page URL with HTML only. The frontpage's middleware
+ * sends a Markdown request on to the page's .md URL, so nothing here may
+ * answer one URL in two ways: Netlify's CDN would store one answer for both.
  */
-describe('negotiated page URLs', () => {
-  test('every page the middleware negotiates carries Netlify-Vary', async () => {
-    const headers = await nextConfig.headers!();
-    const varying = headers
-      .filter((rule) =>
-        rule.headers.some(
-          (header) =>
-            header.key === 'Netlify-Vary' && header.value === 'header=Accept',
-        ),
-      )
-      .map((rule) => rule.source);
-
-    expect(varying).toHaveLength(3);
-    const pages = [
-      '/',
-      '/intro-to-storybook/',
-      '/intro-to-storybook/react/en/get-started/',
-    ];
-    for (const page of pages) expect(markdownRoute(page)).not.toBeNull();
-    expect(varying[0]).toBe('/');
-  });
-
+describe('page URLs', () => {
   test('no rewrite in the config depends on Accept', async () => {
     const rewrites = await nextConfig.rewrites!();
     if (Array.isArray(rewrites)) throw new Error('Expected rewrite phases');
@@ -54,37 +33,18 @@ describe('middleware', () => {
       }),
     );
 
-  test('rewrites a page to its Markdown for a Markdown-only request, uncached by the CDN', () => {
-    const response = get(
-      '/tutorials/intro-to-storybook/react/en/get-started/',
+  test('does not answer a page URL with Markdown, whatever the request accepts', () => {
+    for (const accept of [
       'text/markdown',
-    );
-    expect(response.headers.get('x-middleware-rewrite')).toBe(
-      `${origin}/tutorials/markdown/intro-to-storybook/react/en/get-started`,
-    );
-    expect(response.headers.get('Netlify-CDN-Cache-Control')).toBe('no-store');
-    expect(response.headers.get('CDN-Cache-Control')).toBe('no-store');
-    expect(response.headers.get('Vary')).toBe('Accept');
-  });
-
-  test('rewrites the index to llms.txt for a Markdown-only request', () => {
-    expect(
-      get('/tutorials/', 'text/markdown').headers.get('x-middleware-rewrite'),
-    ).toBe(`${origin}/tutorials/llms.txt`);
-  });
-
-  test('leaves browser requests and other paths alone', () => {
-    const browser = get(
-      '/tutorials/intro-to-storybook/',
       'text/html,application/xhtml+xml,*/*;q=0.8',
-    );
-    expect(browser.headers.get('x-middleware-rewrite')).toBeNull();
-    expect(browser.headers.get('x-middleware-next')).toBe('1');
-    expect(
-      get('/tutorials/intro-to-storybook/react/', 'text/markdown').headers.get(
-        'x-middleware-rewrite',
-      ),
-    ).toBeNull();
+    ]) {
+      const response = get(
+        '/tutorials/intro-to-storybook/react/en/get-started/',
+        accept,
+      );
+      expect(response.headers.get('x-middleware-rewrite')).toBeNull();
+      expect(response.headers.get('x-middleware-next')).toBe('1');
+    }
   });
 
   test('redirects the internal Markdown routes to their .md URLs', () => {

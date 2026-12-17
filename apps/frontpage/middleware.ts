@@ -84,8 +84,9 @@ export async function middleware(request: NextRequest) {
   }
 
   // The same negotiation for tutorials pages, which this site proxies to the
-  // tutorials app. That app's own middleware does not run for proxied
-  // requests, so the request is sent on to the page's public Markdown URL.
+  // tutorials app. That app's middleware does not run for proxied requests,
+  // so it cannot negotiate: the request is sent on to the page's public
+  // Markdown URL from here.
   if (prefersMarkdown && pathname.startsWith('/tutorials')) {
     const markdownPath = tutorialsMarkdownPath(pathname);
     if (markdownPath) {
