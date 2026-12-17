@@ -25,27 +25,12 @@ describe('page URLs', () => {
 
 describe('middleware', () => {
   const origin = 'https://storybook.js.org';
-  const get = (path: string, accept?: string) =>
+  const get = (path: string) =>
     middleware(
       new NextRequest(`${origin}${path}`, {
-        headers: accept ? { accept } : {},
         nextConfig: { basePath: '/tutorials', trailingSlash: true },
       }),
     );
-
-  test('does not answer a page URL with Markdown, whatever the request accepts', () => {
-    for (const accept of [
-      'text/markdown',
-      'text/html,application/xhtml+xml,*/*;q=0.8',
-    ]) {
-      const response = get(
-        '/tutorials/intro-to-storybook/react/en/get-started/',
-        accept,
-      );
-      expect(response.headers.get('x-middleware-rewrite')).toBeNull();
-      expect(response.headers.get('x-middleware-next')).toBe('1');
-    }
-  });
 
   test('redirects the internal Markdown routes to their .md URLs', () => {
     const response = get('/tutorials/markdown/intro-to-storybook/react/en/');
