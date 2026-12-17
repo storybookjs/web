@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { docsVersions, latestVersion } from '@repo/utils';
+import { tutorialsMarkdownPath } from './lib/tutorials-markdown';
 
 /**
  * Extract version prefix and remaining doc path from a docs URL path.
@@ -80,6 +81,23 @@ export async function middleware(request: NextRequest) {
 
     const url = buildMdRewriteUrl(request, docPath, versionSlug ?? latestVersion.id);
     return NextResponse.rewrite(url);
+  }
+
+  // The same negotiation for tutorials pages, which this site proxies to the
+  // tutorials app. That app's middleware does not run for proxied requests,
+  // so it cannot negotiate: the request is sent on to the page's public
+  // Markdown URL from here.
+  if (prefersMarkdown && pathname.startsWith('/tutorials')) {
+    const markdownPath = tutorialsMarkdownPath(pathname);
+    if (markdownPath) {
+      const response = NextResponse.rewrite(new URL(markdownPath, request.url));
+      // The answer depends on `Accept`: keep the CDN from storing it under
+      // the page's URL, where a browser would be served it
+      response.headers.set('CDN-Cache-Control', 'no-store');
+      response.headers.set('Netlify-CDN-Cache-Control', 'no-store');
+      response.headers.set('Vary', 'Accept');
+      return response;
+    }
   }
 
   return NextResponse.next();
