@@ -209,6 +209,26 @@ test('there are 3 guides and 310 chapters', () => {
 });
 
 /** The elements in `node`, in document order, without rendering any */
+// storybook.js.org redirects a tutorials URL in another case to this form
+// (`apps/frontpage/lib/tutorials-canonical-path.ts`), so a page whose URL is
+// in any other form could not be reached there
+test('page URLs are lowercase, except the region of a language', () => {
+  const lowercase = /^[^A-Z]+$/;
+  const language = /^[a-z]{2}(?:-[A-Z]{2})?$/;
+  const wrong = [
+    ...guides.filter((guide) => !lowercase.test(guide.slug)),
+    ...chapters.filter(
+      (chapter) =>
+        !lowercase.test(chapter.guide) ||
+        !lowercase.test(chapter.framework) ||
+        !lowercase.test(chapter.chapter) ||
+        !language.test(chapter.language),
+    ),
+  ].map((page) => page.href);
+
+  expect(wrong).toEqual([]);
+});
+
 function elementsIn(node: ReactNode): ReactElement<{ children?: ReactNode }>[] {
   if (Array.isArray(node)) return node.flatMap(elementsIn);
   if (!isValidElement<{ children?: ReactNode }>(node)) return [];

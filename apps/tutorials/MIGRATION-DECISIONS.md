@@ -193,6 +193,14 @@ Until this app, storybook.js.org/tutorials was a Gatsby site in [`chromaui/learn
 
 **Follows:** agents can read a chapter, or a whole guide in one request, without parsing the page, and content can point an agent at a guide's whole-guide URL. The Markdown is built from the same MDX as the pages, so a new component or raw HTML element needs a rule in `lib/markdown/convert.ts` if it should become something other than its content; the URLs, like the pages', must not change once published.
 
+### 23. A URL in another case redirects
+
+**Now:** page URLs are lowercase, except the region of a language: `zh-CN` and `zh-TW`. On storybook.js.org, a page or `.md` URL in any other case redirects (308) to that form: `/tutorials/intro-to-storybook/react/zh-cn/deploy/` goes to `…/react/zh-CN/deploy/`. The frontpage's middleware does this (`tutorialsCanonicalPath` in `apps/frontpage/lib/tutorials-canonical-path.ts`), because this app matches paths by exact case and its own middleware does not run behind the proxy.
+
+**Gatsby site:** `/tutorials/intro-to-storybook/react/zh-cn/deploy/` answered with the page (200), and two code blocks printed the URL in that form.
+
+**Follows:** old links and search results in lowercase keep working, and each page has one URL. The redirect knows the form, not the content: a content test rejects a guide, framework or chapter name with a capital letter, and a language not written `xx` or `xx-XX`. A request made directly to this app's Netlify site gets no redirect; a URL in another case is a 404 there.
+
 ## Follow-ups
 
 1. **Issue tracker and translation thread.** The `contribute` chapters send readers to the issue tracker of `chromaui/learnstorybook.com` and to its issue #3, where translations are coordinated. Moving tutorial issues and that thread to a new home, and then updating the 56 links in those chapters, is still to do.

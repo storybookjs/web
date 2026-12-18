@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { docsVersions, latestVersion } from '@repo/utils';
+import { tutorialsCanonicalPath } from './lib/tutorials-canonical-path';
 import { tutorialsMarkdownPath } from './lib/tutorials-markdown';
 
 /**
@@ -81,6 +82,17 @@ export async function middleware(request: NextRequest) {
 
     const url = buildMdRewriteUrl(request, docPath, versionSlug ?? latestVersion.id);
     return NextResponse.rewrite(url);
+  }
+
+  // Tutorials URLs in another case go to the one the tutorials app serves.
+  // That app matches paths by exact case, and its middleware does not run
+  // for the requests this site proxies to it.
+  const canonicalPath = tutorialsCanonicalPath(pathname);
+  if (canonicalPath) {
+    return NextResponse.redirect(
+      new URL(`${canonicalPath}${request.nextUrl.search}`, request.url),
+      308,
+    );
   }
 
   // The same negotiation for tutorials pages, which this site proxies to the

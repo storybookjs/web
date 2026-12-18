@@ -79,6 +79,8 @@ The build output is Next's `.next` directory, not a static export: the redirects
 
 On storybook.js.org, the index, guide and chapter page URLs answer with HTML or, to a request that asks for Markdown and not HTML, with the page's Markdown. This app does not make that choice: the frontpage's middleware does (`apps/frontpage/middleware.ts`), as it does for the docs. It sends a Markdown request on to the page's `.md` URL, or to `llms.txt` for the index, and marks the answer `Netlify-CDN-Cache-Control: no-store`, so the CDN never stores it under the page's URL. The choice cannot be made here: Netlify does not run this app's middleware for requests that arrive through storybook.js.org's proxy. A request made directly to this app's Netlify site therefore always gets HTML from a page URL. A new kind of page that has a Markdown URL must be added to `apps/frontpage/lib/tutorials-markdown.ts`.
 
+The frontpage's middleware also redirects a page or `.md` URL in another case to the one this app serves (`apps/frontpage/lib/tutorials-canonical-path.ts`): lowercase, except the region of a language, as in `zh-CN`. This app matches paths by exact case, so a request made directly to its Netlify site with `zh-cn` gets a 404. Directory names in `content/` must keep that form; a content test checks it.
+
 The route handlers under `/markdown` are internal. The `.md` URLs are rewritten to them, and `middleware.ts` redirects a direct request for one to its `.md` URL. That redirect does not happen through storybook.js.org's proxy, for the same reason: there, a request for an internal route is answered with its Markdown.
 
 ### Checking a deploy preview
