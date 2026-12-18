@@ -8,6 +8,7 @@ import { GuideHero } from '../../components/guide/guide-hero';
 import { SiteHeader } from '../../components/site-header';
 import { withBasePath } from '../../lib/base-path';
 import {
+  getDefaultTranslation,
   getGuide,
   getGuideLanguageLinks,
   getGuides,
@@ -54,11 +55,10 @@ export default async function Page({ params }: PageProps) {
     authors,
     contributors,
   } = guide.frontmatter;
-  const entries = getTocEntries(index, {
-    guide: guide.slug,
-    framework: 'react',
-    language: 'en',
-  });
+  const translation = getDefaultTranslation(index, guide.slug);
+  const entries = translation
+    ? getTocEntries(index, { guide: guide.slug, ...translation })
+    : [];
   const languages = getGuideLanguageLinks(index, guide.slug).map(
     ({ language, href }) => ({
       name: getLocaleName(language),

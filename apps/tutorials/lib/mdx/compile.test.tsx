@@ -11,6 +11,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { mdxComponents, NewsletterForm } from '@repo/ui';
 import { LocalImage } from '@repo/ui/server';
 import { afterEach, expect, test } from 'vitest';
+import { Annotation } from '../../components/mdx/annotation';
+import { host } from '../../constants';
 import { A } from '../../components/mdx/a';
 import { TutorialCallout } from '../../components/mdx/callout';
 import { Badge, Badges } from '../../components/mdx/badges';
@@ -177,6 +179,15 @@ See [the setup](/intro-to-storybook/react/en/get-started#setup).
   expect(textOf(ofType(elements, Badge)[0])).toContain('React');
   expect(textOf(ofType(elements, Todo)[0])).toBe('Check the numbers.');
   expect(ofType(elements, NewsletterForm)).toHaveLength(1);
+});
+
+test('an annotation keeps its text and its tooltip', async () => {
+  const elements = await elementsOf(
+    'Storybook is <Annotation tooltip="p < 0.001">23.1%</Annotation> faster.',
+  );
+  const [annotation] = ofType(elements, Annotation);
+  expect(annotation.props.tooltip).toBe('p < 0.001');
+  expect(textOf(annotation)).toBe('23.1%');
 });
 
 test('the overrides serve root-relative URLs under the base path', async () => {
@@ -427,6 +438,18 @@ test('an explicit copy action keeps its text and gains the event', async () => {
   });
 });
 
+test('a copy action fills in the values content uses by name', async () => {
+  const [callout] = await calloutsOf(
+    // eslint-disable-next-line no-template-curly-in-string -- MDX as written
+    '<Callout variant="prompt" action={{ label: \'Copy prompt\', copy: `Read ${host}/tutorials/a.md` }}>Shown text.</Callout>',
+  );
+  expect(callout.action).toEqual({
+    label: 'Copy prompt',
+    copy: `Read ${host}/tutorials/a.md`,
+    event: 'TutorialCalloutAction',
+  });
+});
+
 test('a link action keeps its href', async () => {
   const [callout] = await calloutsOf(
     "<Callout action={{ label: 'Read the docs', href: 'https://storybook.js.org/docs' }}>Text.</Callout>",
@@ -434,6 +457,18 @@ test('a link action keeps its href', async () => {
   expect(callout.action).toEqual({
     label: 'Read the docs',
     href: 'https://storybook.js.org/docs',
+    event: 'TutorialCalloutAction',
+  });
+});
+
+test('a feedback callout keeps its link action', async () => {
+  const [callout] = await calloutsOf(
+    "<Callout variant=\"feedback\" action={{ label: 'Share feedback', href: 'https://example.com/f' }}>Text.</Callout>",
+  );
+  expect(callout.variant).toBe('feedback');
+  expect(callout.action).toEqual({
+    label: 'Share feedback',
+    href: 'https://example.com/f',
     event: 'TutorialCalloutAction',
   });
 });

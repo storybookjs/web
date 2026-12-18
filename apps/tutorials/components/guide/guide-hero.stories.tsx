@@ -3,6 +3,10 @@ import preview from '../../.storybook/preview';
 import { withBasePath } from '../../lib/base-path';
 import { GuideHero } from './guide-hero';
 
+const aiReadyCover = new URL(
+  '../../public/guide-cover/ai-ready-design-systems.svg',
+  import.meta.url,
+).href;
 const introCover = new URL(
   '../../public/guide-cover/intro.svg',
   import.meta.url,
@@ -107,13 +111,19 @@ export const Default = meta.story({
 
 export const SunriseGradient = meta.story({
   args: {
+    title: 'AI-ready Design Systems',
+    description:
+      'Coding agents are now writing production UI. This guide shows how to give them the context, documentation and feedback they need to build quality UI, aligned with your branding and UX principles, using Storybook as the bridge between your components and your agents.',
+    ctaHref: '/ai-ready-design-systems/react/en/get-started/',
     ctaLabel: 'Start reading',
+    imageSrc: aiReadyCover,
     imageAnimation: null,
+    themeColor: '#EA580C',
     themeGradientName: 'sunrise',
     languages: languages.slice(0, 1),
     stats: [
       { label: 'Contributors', value: '12+' },
-      { label: 'Chapters', value: 9 },
+      { label: 'Chapters', value: 7 },
     ],
   },
   play: async ({ canvas }) => {
@@ -126,7 +136,7 @@ export const SunriseGradient = meta.story({
       canvas.getByRole('link', { name: 'Start reading' }),
     ).toHaveAttribute(
       'href',
-      withBasePath('/intro-to-storybook/react/en/get-started/'),
+      withBasePath('/ai-ready-design-systems/react/en/get-started/'),
     );
     await expect(
       within(
@@ -138,7 +148,7 @@ export const SunriseGradient = meta.story({
     const stats = canvas.getAllByRole('listitem');
     await expect(stats.map((stat) => stat.textContent)).toEqual([
       '12+ Contributors',
-      '9 Chapters',
+      '7 Chapters',
     ]);
     const value = within(stats[0]).getByText('12+');
     const label = within(stats[0]).getByText('Contributors');
@@ -146,7 +156,7 @@ export const SunriseGradient = meta.story({
       label.getBoundingClientRect().top,
     );
 
-    const image = canvas.getByRole('img', { name: 'Intro to Storybook' });
+    const image = canvas.getByRole('img', { name: 'AI-ready Design Systems' });
     await expect(getComputedStyle(image).animationName).toBe('none');
   },
 });

@@ -1,0 +1,110 @@
+---
+title: 'Stories'
+tocTitle: 'Stories'
+description: 'Discover how agents consume stories, and learn what stories work best for them.'
+branch: ai-ready-ds-guide/after-story-name-improvements
+---
+
+Every story you write to document or test your components is also available to agents through the Storybook MCP and skills. In this chapter, we'll show which stories agents use, why, how to name stories so agents find the right ones, and how to hide misleading stories from agents.
+
+<figure>
+  <img src="/ai-ready-design-systems/stories/story-view.png" alt="Screenshot of the Storybook UI for a given story, alongside the 'docs-show-story' MCP tool output for the same story." />
+  <figcaption>Human and agent views of the same story</figcaption>
+</figure>
+
+The `docs-show` tool outputs a component's first three stories alongside docgen, so agents have examples to rely on. When agents want more context, they can call `docs-show-story` to get a specific story. We have an [RFC open](https://github.com/storybookjs/storybook/discussions/37343) on how to configure the stories included in `docs-show` in the future.
+
+<Callout variant="feedback" action={{ label: 'Give feedback', event: 'read_rfc_story_selection', href: "https://github.com/storybookjs/storybook/discussions/37343" }}>Participate in the RFC on story selection in `docs-show`.</Callout>
+
+
+## Agents don't explore every story
+
+Not all stories provide equal value to agents. In our evaluation, across 600 agent runs with a Storybook MCP, agents called `docs-show-story` with only 34 distinct stories, across 285 requests. Across all variations of Storybook content we tested, that's fewer than 7% of all stories.
+
+<figure>
+  <img src="/ai-ready-design-systems/stories/story-reach-by-size.svg" alt="Diagram showing how many stories are explicitly loaded by agents, depending on the number of total available stories. The number of explicitly loaded stories remains low, and does not grow significantly as the total number of stories increases." />
+  <figcaption>Share of stories loaded explicitly, inlined by <code>docs-show</code>, or never loaded for 11 Storybook experimental cases. Numbers are averaged across 50 agent runs.</figcaption>
+</figure>
+
+Our data suggests that more stories do not significantly change agent performance or cost. Agents don't fetch more stories because more exist. We recommend that you write all the stories your team and your design system consumers need.
+
+## Why agents fetch stories
+
+In our evals, we found that a Storybook instance with many stories, even without any documentation, decreased cost by <Annotation tooltip="p = 0.006">14.2%</Annotation>. As we saw in the [previous chapter](/ai-ready-design-systems/universal/en/documentation/), adding documentation can further reduce costs. But adopting Storybook and writing a few key stories yields instant benefits to your agents.
+
+Which stories should agents have, and what makes an agent load a specific story? We used Fable 5.2 to extract the agent's stated reason for every story fetch, then grouped similar reasons together. Our story files list API reference stories first, so `docs-show` (which includes the first three stories) already included them. Because of this, agents rarely needed to fetch them, so they are likely under-represented below.
+
+Two reasons dominate. Agents want an example of how a component is used (43%), or they want to learn something docgen doesn't tell them (28%), like default HTML attributes or behavior. For some tasks, agents also look for specialist knowledge, like the ARIA attributes a component adds, or examples of ARIA labels. In composition-heavy design systems, we expect anatomy and example stories to matter more, because they show how components fit together.
+
+<figure>
+  <img src="/ai-ready-design-systems/stories/reason-families.svg" alt="When agents provided reasoning as to why they loaded a story, they did so to have a real-world example 43% of the time, to learn something not deducible from docgen 28% of the time, to discover the component's anatomy or variants 10% of the time, for accessibility facts 8% of the time." />
+  <figcaption>Reasons why agents load an individual story.</figcaption>
+</figure>
+
+We recommend writing stories that show, in order of importance:
+
+- Examples with real-world or high-quality content, so agents align better with existing UI
+- "Component state" stories that teach agents the HTML structure of a component
+- Ways to use a component correctly, e.g.
+  - controlled vs uncontrolled state management for stateful components
+  - component wiring stories for composition-heavy design systems
+
+With very rich MDX documentation, agents stopped fetching some types of stories. Instead, they relied on the documentation for component anatomy and accessibility. But they kept fetching example stories, and stories that showed undocumented behaviors and attributes.
+
+## Stories need good names
+
+Agents usually know very little about a story when they decide to load it. In 61% of cases, they had only its name.
+
+<figure>
+  <img src="/ai-ready-design-systems/stories/what-agent-had-seen.svg" alt="Graph showing agents fetch stories based on their name alone 61% of the time, based on name and a short description 31% of the time, based on previously seen story content 7% of the time and based on name guesses 1% of the time." />
+  <figcaption>How much information agents had before deciding to fetch a story</figcaption>
+</figure>
+
+By default, story names are derived from the name of the exported story in your CSF file. You can also [set an explicit name](https://storybook.js.org/docs/writing-stories/csf#story-names) using the `name` property of a story.
+
+We recommend choosing story names that reflect the unique information that a story provides. Agents should be able to infer, from story names alone, what they are about:
+
+- Usage examples or content showcases
+- Component states (default, disabled, hovered, focused, empty, errored out, loading, etc.)
+- Special topics like accessibility, animation or performance
+- Tests (and what is asserted in the test)
+
+For instance, the following story names communicate information about how to use components:
+
+| Component        | Good name   | Bad name | Reasoning                                                                  |
+|-----------------:|----------------|-------------|------------------------------------------------------------------------------|
+| `Button`   | <span className="dark:text-lime-300 text-lime-900">RoundIconOnly</span>    | <span className="dark:text-red-400 text-red-900">IconOnly, Round</span>     | The name conveys a usage convention: icon-only `Button`s should be round. |
+| `PageTemplate`   | <span className="dark:text-lime-300 text-lime-900">ContentOnly</span>    | <span className="dark:text-red-400 text-red-900">Minimal</span>     | Shows `PageTemplate` without a `header` or a `footer`, only a `content` prop. Minimal would not clarify which slots are empty. |
+
+And the following story names tell agents the component state showcased by the story:
+
+| Component        | Good name   | Bad name | Reasoning                                                                  |
+|-----------------:|----------------|-------------|------------------------------------------------------------------------------|
+| `Accordion`   | <span className="dark:text-lime-300 text-lime-900">WithDisabledItem</span>    | <span className="dark:text-red-400 text-red-900">Disabled</span>     | It is the item that is disabled rather than the whole `Accordion`. |
+| `Input`   | <span className="dark:text-lime-300 text-lime-900">WithError</span>    | <span className="dark:text-red-400 text-red-900">Validation</span>     | Validation alone doesn't convey the outcome being represented in this `Input`. |
+
+Let's apply this to the stories that `storybook skills setup` wrote for Droppy. We renamed:
+
+- `Accordion`'s `SingleLevel` to `SingleAncestor`, because the story has two levels
+- `Button`'s `CssCheck` to `TestThemeFillApplied`, to show that it tests theme loading
+- `PageTemplate`'s `Default` to `FullPageTemplate`, because `header` and `footer` are optional and the story fills every slot
+
+## The other role of stories
+
+Agents don't need hundreds of stories to understand components. A few well-crafted stories are enough. But stories are also the basis of [UI testing](https://storybook.js.org/tutorials/ui-testing-handbook/) and [visual testing](https://storybook.js.org/tutorials/visual-testing-handbook/).
+
+Extra stories don't cost agents anything, so you don't need to hide them. However, if a story could mislead agents (for example, a test story that renders an unrealistic state or an illustration of an antipattern), add the `!manifest` tag to hide it from the MCP and skills. Hidden stories still run as tests unless you also add the `!test` tag.
+
+For example, this tag hides the theme regression test in Droppy's `Button` stories from agents:
+
+```tsx title="src/components/Button/Button.stories.tsx"
+export const TestThemeFillApplied = meta.story({
+  tags: ['!manifest'],
+  args: { children: 'Submit' },
+  play: async ({ canvas }) => {
+    // ...
+  },
+})
+```
+
+In the next chapter, we'll see how agents use stories as tests to check their own work and prevent regressions.

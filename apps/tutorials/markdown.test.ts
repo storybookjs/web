@@ -134,6 +134,7 @@ test(
 test(
   'draft guides’ documents convert without JSX',
   () => {
+    // No guide is a draft now; this checks any guide marked as one later
     expect(jsxFailures(documentsOf(draftGuides))).toEqual([]);
   },
   timeout,
