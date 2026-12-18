@@ -117,7 +117,7 @@ export default async function Page({ params }: PageProps) {
           </div>
         }
       />
-      <div className="flex flex-col gap-10 pb-16 md:flex-row md:gap-12 lg:gap-16">
+      <div className="flex flex-col gap-10 pb-16 md:flex-row md:gap-8 lg:gap-12">
         {/*
           The shared component's sticky offset would put the list flush
           against the header. Each title takes its direction from its own
@@ -125,11 +125,11 @@ export default async function Page({ params }: PageProps) {
         */}
         <ChapterNav
           activeHref={chapter.href}
-          className="border-b border-zinc-200 pb-8 md:!top-24 md:w-56 md:flex-none md:border-0 md:pb-0 dark:border-slate-800 [&_a]:text-left [&_a]:[unicode-bidi:plaintext]"
+          className="border-b border-zinc-200 pb-2 md:!top-24 md:w-56 md:flex-none md:border-0 md:pb-0 dark:border-slate-800 [&_a]:text-left [&_a]:[unicode-bidi:plaintext]"
           entries={entries}
           label={dictionary.chapters}
         />
-        <article className="mx-auto w-full min-w-0 max-w-[720px] flex-1">
+        <article className="mx-auto w-full min-w-0 max-w-[800px] flex-1">
           {/*
             The chapter's own text carries its language. The cards and the
             edit link after it are labelled with dictionary strings, which
