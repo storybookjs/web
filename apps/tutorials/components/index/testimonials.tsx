@@ -32,7 +32,7 @@ export function Testimonials() {
       <div className="flex flex-col gap-10 md:flex-row md:justify-between md:gap-20">
         {testimonials.map(({ quote, ...person }) => (
           <figure className="md:flex-[0_1_300px]" key={person.name}>
-            <blockquote className="text-lg leading-8 text-zinc-700 dark:text-slate-300">
+            <blockquote className="leading-7 text-zinc-700 dark:text-slate-300">
               {quote}
             </blockquote>
             <figcaption className="mt-5">
