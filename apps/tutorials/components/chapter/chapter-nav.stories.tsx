@@ -1,4 +1,4 @@
-import { expect, within } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 import preview from '../../.storybook/preview';
 import { withBasePath } from '../../lib/base-path';
 import { ChapterNav } from './chapter-nav';
@@ -66,5 +66,24 @@ export const NoCurrentChapter = meta.story({
     await expect(
       links.filter((link) => link.hasAttribute('aria-current')),
     ).toHaveLength(0);
+  },
+});
+
+export const CollapsedOnMobile = meta.story({
+  args: { className: undefined },
+  globals: { viewport: { value: 'mobile1' } },
+  play: async ({ canvas }) => {
+    const nav = canvas.getByRole('navigation', { name: 'Chapters' });
+    const toggle = within(nav).getByRole('button', { name: 'Chapters' });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(within(nav).queryAllByRole('link')).toHaveLength(0);
+
+    await userEvent.click(toggle);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(within(nav).getAllByRole('link')).toHaveLength(entries.length);
+
+    await userEvent.click(toggle);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(within(nav).queryAllByRole('link')).toHaveLength(0);
   },
 });

@@ -12,7 +12,7 @@ interface ContributorsProps {
 function Group({ title, people }: { title: string; people: Person[] }) {
   return (
     <div className="flex-1">
-      <h3 className="mb-5 text-xs font-bold uppercase tracking-widest text-zinc-500 dark:text-slate-400">
+      <h3 className="mb-5 text-[13px]/5 font-bold uppercase tracking-widest text-zinc-500 dark:text-slate-400">
         {title}
       </h3>
       <ul className="flex flex-col gap-5">

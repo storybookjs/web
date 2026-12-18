@@ -21,7 +21,7 @@ export function User({ src, name, detail, className }: UserProps): ReactNode {
         className="h-10 w-10 flex-none rounded-full bg-zinc-100 object-cover dark:bg-slate-800"
       />
       <div className="min-w-0">
-        <div className="text-sm font-bold">{name}</div>
+        <div className="font-bold leading-5">{name}</div>
         {detail ? (
           <div className="text-sm text-zinc-600 dark:text-slate-400">
             {detail}

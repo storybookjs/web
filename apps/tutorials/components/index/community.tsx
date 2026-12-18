@@ -99,7 +99,7 @@ export function Community() {
       <h2 className="mb-3 text-2xl font-bold">
         Peer reviewed and updated all the time
       </h2>
-      <p className="mb-8 text-lg leading-8 text-zinc-700 dark:text-slate-300">
+      <p className="mb-8 leading-7 text-zinc-700 dark:text-slate-300">
         Our guides are peer reviewed by leading folks at Shopify, Auth0, and New
         York Times. Our amazing community of learners keep the guides up to date
         with industry best practices.

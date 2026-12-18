@@ -60,7 +60,7 @@ export function GuideHero({
       {top}
       <Container className="flex flex-col-reverse items-center gap-8 py-12 md:py-16 lg:flex-row lg:gap-16 lg:py-24">
         <div className="flex min-w-0 flex-col items-center text-center lg:flex-[0_1_55%] lg:items-start lg:text-left">
-          <h1 className="text-4xl font-bold md:text-[56px]/[70px]">{title}</h1>
+          <h1 className="text-2xl font-bold lg:text-[40px]/[48px]">{title}</h1>
           {description ? (
             <p className="mt-4 max-w-[600px] leading-7">{description}</p>
           ) : null}
@@ -75,7 +75,7 @@ export function GuideHero({
           {languages.length > 0 ? (
             <nav
               aria-labelledby={languagesLabelId}
-              className="mt-6 max-w-[600px] text-sm leading-6"
+              className="mt-6 max-w-[600px] text-xs"
             >
               <span className="font-bold" id={languagesLabelId}>
                 Languages
@@ -104,14 +104,12 @@ export function GuideHero({
               {stats.map(({ label, value }) => (
                 <li
                   className={cn(
-                    'text-sm',
+                    'text-xs',
                     !inlineStats && 'flex flex-col items-center lg:items-start',
                   )}
                   key={label}
                 >
-                  <span
-                    className={cn('font-bold', !inlineStats && 'text-base')}
-                  >
+                  <span className={cn('font-bold', !inlineStats && 'text-sm')}>
                     {value}
                   </span>{' '}
                   <span>{label}</span>

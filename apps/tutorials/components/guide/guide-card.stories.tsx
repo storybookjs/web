@@ -154,7 +154,7 @@ export const LongText = meta.story({
 
 export const Grid = meta.story({
   render: () => (
-    <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
+    <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
       {Object.values(guides).map((guide) => (
         <li key={guide.href}>
           <GuideCard {...guide} />

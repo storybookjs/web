@@ -14,7 +14,7 @@ interface GuidesProps {
 /** A card per guide, in the order given */
 export function Guides({ index, guides }: GuidesProps) {
   return (
-    <ul className="grid grid-cols-1 gap-10 md:grid-cols-2 xl:grid-cols-4">
+    <ul className="grid grid-cols-1 gap-10 sm:grid-cols-2 xl:grid-cols-4">
       {guides.map(({ slug, href, frontmatter }) => (
         <li key={slug}>
           <GuideCard

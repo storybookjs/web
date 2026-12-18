@@ -99,12 +99,12 @@ export default async function Page({ params }: PageProps) {
       <Container className="grid grid-cols-1 gap-16 py-16 lg:grid-cols-2 lg:gap-20">
         <section>
           <h2 className="mb-3 text-2xl font-bold">Overview</h2>
-          <p className="text-lg leading-8 text-zinc-700 dark:text-slate-300">
+          <p className="leading-7 text-zinc-700 dark:text-slate-300">
             {overview}
           </p>
           {entries.length > 0 ? (
             <>
-              <h3 className="mb-5 mt-12 text-xs font-bold uppercase tracking-widest text-zinc-500 dark:text-slate-400">
+              <h3 className="mb-5 mt-12 text-[13px]/5 font-bold uppercase tracking-widest text-zinc-500 dark:text-slate-400">
                 Table of Contents
               </h3>
               <ChapterList

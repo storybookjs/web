@@ -40,10 +40,10 @@ export function GuideCard({
       }}
     >
       <span className="block">
-        <span className={cn('block text-2xl font-bold', isNew && 'pr-12')}>
+        <span className={cn('block text-xl font-bold', isNew && 'pr-12')}>
           {title}
         </span>
-        <span className="mt-2 block text-sm leading-6">{description}</span>
+        <span className="mt-2 block leading-6">{description}</span>
       </span>
       {chapterCount ? (
         <span className="block text-xs font-bold uppercase tracking-wider">
