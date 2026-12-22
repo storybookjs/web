@@ -28,14 +28,14 @@ export interface DocsVersion {
  **/
 export const docsVersions: DocsVersion[] = [
   {
-    label: 'Version 11',
-    id: '11.0',
+    label: 'Version 11.1',
+    id: '11.1',
     branch: 'main',
   },
   // {
-  //   label: 'Version 11.1 (alpha)',
-  //   id: '11.1',
-  //   inSlug: '11.1',
+  //   label: 'Version 11.2 (alpha)',
+  //   id: '11.2',
+  //   inSlug: '11.2',
   //   branch: 'next',
   //   preRelease: true,
   // },
