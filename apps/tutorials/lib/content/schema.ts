@@ -49,8 +49,18 @@ export const chapterFrontmatterSchema = z
      * into a string that may not be the hash.
      */
     commit: z.string().optional(),
+    /**
+     * Branch of the guide's code repository that matches the end of the
+     * chapter, in place of `commit`. Like `commit`, a value YAML reads as a
+     * number is rejected.
+     */
+    branch: z.string().optional(),
   })
-  .strict();
+  .strict()
+  .refine((frontmatter) => !(frontmatter.commit && frontmatter.branch), {
+    message: 'Set either a commit or a branch, not both',
+    path: ['branch'],
+  });
 
 export type GuideFrontmatter = z.output<typeof guideFrontmatterSchema>;
 export type ChapterFrontmatter = z.output<typeof chapterFrontmatterSchema>;

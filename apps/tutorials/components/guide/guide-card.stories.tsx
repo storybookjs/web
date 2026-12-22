@@ -3,6 +3,10 @@ import preview from '../../.storybook/preview';
 import { withBasePath } from '../../lib/base-path';
 import { GuideCard, type GuideCardProps } from './guide-card';
 
+const aiReadyThumb = new URL(
+  '../../public/guide-thumb/ai-ready-design-systems.svg',
+  import.meta.url,
+).href;
 const introThumb = new URL(
   '../../public/guide-thumb/intro.svg',
   import.meta.url,
@@ -25,6 +29,17 @@ const guides = {
     chapterCount: 9,
     imageSrc: introThumb,
     themeColor: '#6F2CAC',
+  },
+  aiReady: {
+    href: '/ai-ready-design-systems/',
+    title: 'AI-ready Design Systems',
+    description:
+      'Prepare your design system content and workflows for coding agents.',
+    chapterCount: 7,
+    imageSrc: aiReadyThumb,
+    themeColor: '#EA580C',
+    themeGradientName: 'sunrise',
+    isNew: true,
   },
   uiTesting: {
     href: '/ui-testing-handbook/',
@@ -85,18 +100,23 @@ export const OneChapter = meta.story({
 });
 
 export const SunriseGradient = meta.story({
-  args: { themeGradientName: 'sunrise', isNew: true },
+  args: guides.aiReady,
   play: async ({ canvas }) => {
     const card = canvas.getByRole('link');
+    await expect(card).toHaveAttribute(
+      'href',
+      withBasePath('/ai-ready-design-systems/'),
+    );
     await expect(card.style.background).toContain(
       'linear-gradient(135deg, rgb(234, 88, 12) 0%, rgb(219, 39, 119) 100%)',
     );
     await expect(within(card).getByText('New')).toBeVisible();
+    await expect(within(card).getByText('7 Chapters')).toBeVisible();
   },
 });
 
 export const AiAuroraGradient = meta.story({
-  args: { themeGradientName: 'aiAurora' },
+  args: { ...guides.aiReady, themeGradientName: 'aiAurora', isNew: false },
   play: async ({ canvas }) => {
     const card = canvas.getByRole('link');
     await expect(card.style.background).toContain('radial-gradient');
