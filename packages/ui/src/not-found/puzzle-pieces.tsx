@@ -687,7 +687,7 @@ function Shape({
 }: { path: string; defaultColor: string } & MotionProps) {
   return (
     <motion.path
-      className="outline-none focus:outline-none"
+      className="ui-outline-none focus:ui-outline-none"
       clipRule="evenodd"
       d={path}
       fill={defaultColor}
@@ -743,7 +743,7 @@ export function PuzzlePieces() {
   return (
     <motion.svg
       animate={rippleControls}
-      className="block absolute top-0 left-0 z-0 w-full h-full sm:h-[460px] sm:max-w-[460px]"
+      className="ui-absolute ui-left-0 ui-top-0 ui-z-0 ui-block ui-h-full ui-w-full sm:ui-h-[460px] sm:ui-max-w-[460px]"
       data-chromatic="ignore"
       fill="none"
       height="460"

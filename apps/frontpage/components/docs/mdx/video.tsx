@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import type { DetailedHTMLProps, FC, HTMLAttributes } from 'react';
+import { Video as VideoElement } from '@repo/ui';
 
 type ImageProps = DetailedHTMLProps<
   HTMLAttributes<HTMLVideoElement>,
@@ -20,9 +21,5 @@ export const Video: FC<VideoProps> = ({ src, activeVersion }) => {
   const fileExists = fs.existsSync(localPath);
   if (!fileExists) return null;
 
-  return (
-    <video autoPlay className="mb-6" loop muted playsInline>
-      <source src={path} type="video/mp4" />
-    </video>
-  );
+  return <VideoElement className="mb-6" src={path} />;
 };

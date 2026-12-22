@@ -1,8 +1,8 @@
-import preview from '../.storybook/preview';
+import preview from '../../.storybook/preview';
 import { PuzzlePieces } from './puzzle-pieces';
 
 const meta = preview.meta({
-  title: 'UI/PuzzlePieces',
+  title: 'NotFound/PuzzlePieces',
   component: PuzzlePieces,
   globals: { backgrounds: { value: 'dark' } },
   parameters: {
@@ -10,7 +10,7 @@ const meta = preview.meta({
   },
   decorators: [
     (Story) => (
-      <div className="relative w-[460px] h-[460px] bg-homeBackground">
+      <div className="ui-relative ui-h-[460px] ui-w-[460px] ui-bg-homeBackground">
         <Story />
       </div>
     ),

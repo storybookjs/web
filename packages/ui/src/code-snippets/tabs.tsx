@@ -1,4 +1,4 @@
-import { Button } from '@repo/ui';
+import { Button } from '../button';
 
 export interface Tab {
   id: string;
@@ -14,7 +14,7 @@ export function Tabs({
   onTabChange: (tabId: string) => void;
   tabs: Tab[];
 }) {
-  return <div className="flex gap-2">
+  return <div className="ui-flex ui-gap-2">
     {tabs.map((tab) => (
       <Button
         key={tab.id}

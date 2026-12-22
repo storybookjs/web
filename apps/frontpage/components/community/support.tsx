@@ -1,7 +1,6 @@
 import { ChevronSmallRightIcon, GithubIcon } from '@storybook/icons';
 import type { FC } from 'react';
-import { Search } from '@repo/ui';
-import { SearchIcon as SearchIllustration } from '../icons/search';
+import { Search, SearchIllustration } from '@repo/ui';
 import { Section } from './section';
 
 export const Support: FC = () => {

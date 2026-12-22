@@ -25,6 +25,17 @@ export const Info = meta.story({
   args: { variant: 'info' },
 });
 
+/** The callout's outer element */
+const rootOf = (canvasElement: HTMLElement): Element => {
+  const root = canvasElement.firstElementChild;
+  if (!root) throw new Error('No callout rendered');
+  return root;
+};
+
+/** The text of the callout's icon */
+const iconOf = (canvasElement: HTMLElement): string | null | undefined =>
+  canvasElement.querySelector('span[aria-hidden]')?.textContent;
+
 export const Prompt = meta.story({
   args: {
     variant: 'prompt',
@@ -34,6 +45,74 @@ export const Prompt = meta.story({
       event: 'copy_storybook_prompt',
       copy: 'Set up Storybook in this project with sensible defaults.',
     },
+  },
+});
+
+const feedbackText =
+  'How is this guide working for you? Tell us what helped and what got in the way.';
+
+export const Feedback = meta.story({
+  args: { variant: 'feedback', children: feedbackText },
+  play: async ({ canvasElement }) => {
+    await expect(iconOf(canvasElement)).toBe('💬');
+  },
+});
+
+export const FeedbackWithLinkAction = meta.story({
+  args: {
+    variant: 'feedback',
+    children: feedbackText,
+    action: {
+      label: 'Share feedback',
+      event: 'share_feedback',
+      href: 'https://github.com/storybookjs/storybook/discussions',
+    },
+  },
+});
+
+// On narrow screens the action sits below the text
+export const FeedbackWithLinkActionOnAPhone = meta.story({
+  args: FeedbackWithLinkAction.input.args,
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
+  play: async ({ canvas, canvasElement }) => {
+    const link = canvas.getByRole('link', { name: 'Share feedback' });
+    const root = rootOf(canvasElement).getBoundingClientRect();
+    await expect(root.width).toBeLessThan(768);
+    // As wide as its label, at the start of the line, like a copy action
+    await expect(link.getBoundingClientRect().width).toBeLessThan(
+      root.width / 2,
+    );
+    await expect(link.getBoundingClientRect().left).toBeLessThan(
+      root.left + root.width / 4,
+    );
+  },
+});
+
+export const FeedbackWithCopyAction = meta.story({
+  args: {
+    variant: 'feedback',
+    children: feedbackText,
+    action: {
+      label: 'Copy feedback template',
+      event: 'copy_feedback_template',
+      copy: 'What helped: … What got in the way: …',
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole('button', {
+      name: 'Copy feedback template',
+    });
+    await userEvent.click(button);
+    await expect(await canvas.findByRole('button', { name: 'Copied!' })).toBe(
+      button,
+    );
+  },
+});
+
+export const FeedbackWithCustomIcon = meta.story({
+  args: { variant: 'feedback', icon: '📝', children: feedbackText },
+  play: async ({ canvasElement }) => {
+    await expect(iconOf(canvasElement)).toBe('📝');
   },
 });
 
@@ -76,14 +155,32 @@ export const WithCopyAction = meta.story({
     },
   },
   play: async ({ canvas, step, userEvent }) => {
-    await step('clicking swaps to labelOnSuccess', async () => {
-      await userEvent.click(
-        canvas.getByRole('button', { name: 'Copy prompt' }),
-      );
-      await expect(
-        await canvas.findByRole('button', { name: 'Copied!' }),
-      ).toBeInTheDocument();
-    });
+    await step(
+      'clicking swaps to labelOnSuccess without moving the text',
+      async () => {
+        const text = canvas.getByText(
+          'Use this prompt with your AI assistant to scaffold a Storybook.',
+        );
+        const button = canvas.getByRole('button', { name: 'Copy prompt' });
+        // A font arriving between the measurements would change the layout
+        await document.fonts.ready;
+        const textBefore = text.getBoundingClientRect();
+        const buttonBefore = button.getBoundingClientRect();
+        await userEvent.click(button);
+        await expect(
+          await canvas.findByRole('button', { name: 'Copied!' }),
+        ).toBe(button);
+        const textAfter = text.getBoundingClientRect();
+        const buttonAfter = button.getBoundingClientRect();
+        await expect([textAfter.x, textAfter.width]).toEqual([
+          textBefore.x,
+          textBefore.width,
+        ]);
+        await expect(buttonAfter.x).toBe(buttonBefore.x);
+        // The button fits its shorter label; its slot keeps the space
+        await expect(buttonAfter.width).toBeLessThan(buttonBefore.width);
+      },
+    );
     await step('label reverts after the success window', async () => {
       await waitFor(
         async () => {
@@ -134,6 +231,46 @@ export const WithCopyActionOverrides = meta.story({
         { timeout: 3000 },
       );
     });
+  },
+});
+
+export const WithLongerSuccessLabel = meta.story({
+  args: {
+    variant: 'prompt',
+    children: 'Paste this command in your terminal.',
+    action: {
+      label: 'Copy',
+      labelOnSuccess: 'Copied to your clipboard',
+      event: 'copy_command',
+      copy: 'npx storybook@latest init',
+    },
+  },
+  play: async ({ canvas, step, userEvent }) => {
+    await step(
+      'the slot is as wide as the longer label from the start',
+      async () => {
+        const text = canvas.getByText('Paste this command in your terminal.');
+        const button = canvas.getByRole('button', { name: 'Copy' });
+        // A font arriving between the measurements would change the layout
+        await document.fonts.ready;
+        const textBefore = text.getBoundingClientRect();
+        const buttonBefore = button.getBoundingClientRect();
+        await userEvent.click(button);
+        await expect(
+          await canvas.findByRole('button', {
+            name: 'Copied to your clipboard',
+          }),
+        ).toBe(button);
+        const textAfter = text.getBoundingClientRect();
+        const buttonAfter = button.getBoundingClientRect();
+        await expect([textAfter.x, textAfter.width]).toEqual([
+          textBefore.x,
+          textBefore.width,
+        ]);
+        await expect(buttonAfter.x).toBe(buttonBefore.x);
+        await expect(buttonAfter.width).toBeGreaterThan(buttonBefore.width);
+      },
+    );
   },
 });
 
