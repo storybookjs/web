@@ -47,12 +47,14 @@ export function DocsMainNav() {
         />
       ) : null}
       <Line
+        external
         href="/tutorials"
         icon={<TutorialsIcon />}
         isActive={pathname === '/tutorials'}
         label="Tutorials"
       />
       <Line
+        external
         href="/integrations"
         icon={<IntegrationsIcon />}
         isActive={false}
@@ -71,19 +73,29 @@ export function DocsMainNav() {
 const Line: FC<{
   isActive: boolean;
   href: string;
+  /**
+   * The page belongs to another app, which this site proxies. A plain link
+   * loads it in full: `Link` would prefetch it and navigate on the client,
+   * and both fail across apps, with requests for the other app's scripts
+   * under this site's `/_next/`.
+   */
+  external?: boolean;
   onClick?: () => void;
   icon: ReactNode;
   label: string;
-}> = ({ isActive, href, label, icon, onClick }) => (
-  <Link
-    className={cn(
-      'flex h-8 items-center gap-3 px-2 font-bold transition-colors hover:text-blue-500',
-      isActive && 'text-blue-500',
-    )}
-    href={href}
-    onClick={onClick}
-  >
-    {icon}
-    {label}
-  </Link>
-);
+}> = ({ isActive, href, external = false, label, icon, onClick }) => {
+  const Slot = external ? 'a' : Link;
+  return (
+    <Slot
+      className={cn(
+        'flex h-8 items-center gap-3 px-2 font-bold transition-colors hover:text-blue-500',
+        isActive && 'text-blue-500',
+      )}
+      href={href}
+      onClick={onClick}
+    >
+      {icon}
+      {label}
+    </Slot>
+  );
+};
