@@ -105,33 +105,21 @@ Testing with stories provides several advantages:
 * When a test fails, you can open Storybook to see for yourself how it failed
 
 
-### How the test command works
-<Todo> Change title to "A token-efficient test command" if we manage to get the patch out for successful tests.</Todo>
-
+### A token-efficient test command
 `npx storybook tools test run` runs stories as tests using [Vitest Browser Mode](https://vitest.dev/guide/browser/). For each story, it renders the component, runs the story's `play` function, and checks the result for accessibility violations. It uses the [Vitest addon](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon) installed in [Chapter 2](/ai-ready-design-systems/universal/en/get-started/), and the [accessibility addon](https://storybook.js.org/docs/writing-tests/accessibility-testing).
 
 In most cases, agents call `npx storybook tools test run --changed` to only test stories affected by local changes in the repository. Storybook maps dependencies in your codebase to identify which story files are affected by a code change. For example, in Droppy, an agent change to `Button` also covers the stories of `Modal` and `QuantityStepper`, which render a `Button`.
 
-The command outputs compact Markdown: a list of passing stories, then each failing story with its errors and accessibility violations. The command exits with code 1 when at least one story fails.
-
-<Todo>
-{/* VERSION WITHOUT FIXES ON OUTPUT SIZE */}
-The command outputs compact Markdown: a list of passing stories, then each failing story with its errors and accessibility violations. The command exits with code 1 when at least one story fails.
-</Todo>
-
-<Todo>
-{/* VERSION WITH FIXES ON OUTPUT SIZE */}
 The command output is cost-optimized, and more compact than with other testing tools. Failing stories and accessibility violations are printed alongside a summary of the total number of passing and failing tests. The command exits with code 1 when at least one story fails.
 
 <figure>
   <img src="/ai-ready-design-systems/develop-with-agents/output-per-test-zoom.png" alt="Diagram showing the output length per test for a suite of 720 tests, with Playwright, Vitest or Storybook as the test runner. Suites with different error rates are tested, from 0% to 10% of errors. At 10% of error rates, Storybook prints 34 characters per test, against 86 for Vitest and 121 for Playwright." />
   <figcaption>Storybook is the most cost-effective test runner for your self-healing loop. Vitest is 2.5 times more expensive than Storybook when 10% of your tests fail.</figcaption>
 </figure>
-</Todo>
 
 <Todo>
 {/* VERSION IF WE FIX OUR PERFORMANCE */}
-Storybook's test runner uses Vitest Browser internally, and has very little overhead. Unlike Vitest Browser, Storybook also [tests the accessibility](https://storybook.js.org/docs/writing-tests/accessibility-testing) of your stories. These accessibility tests add XXXXXms to each test, which explains why Storybook appears slower. We explain a few sections below how to disable those tests if you don't need them, but we recommend you keep them.
+Storybook's test runner uses Vitest Browser internally, and has little overhead. Unlike Vitest Browser, Storybook also [tests the accessibility](https://storybook.js.org/docs/writing-tests/accessibility-testing) of your stories. These accessibility tests add XXXXXms to each test, which explains why Storybook appears slower. We explain a few sections below how to disable those tests if you don't need them, but we recommend you keep them.
 
 <figure>
   <img src="/ai-ready-design-systems/develop-with-agents/speed-with-vitest.png" alt="TODO" />
@@ -250,9 +238,7 @@ You remain in control of how to handle accessibility violations. Agents are inst
 
 You also decide if accessibility failures should be treated as warnings, or fail the self-healing loop. Set `parameters.a11y.test` to either `'error'` to cause the loop to fail, or `'todo'` to only warn you.
 
-If you do accessibility testing through a different process, or want to optimize your agent loop for speed, you can disable accessibility tests by setting `parameters.a11y.test` to `'off'`. When accessibility tests are disabled, tests run as fast as in Vitest.
-
-<Todo>Mediate the speed claim above depending on whether we merge Kasper's fixes prior to release.</Todo>
+If you do accessibility testing through a different process, or want to optimize your agent loop for speed, you can disable accessibility tests by setting `parameters.a11y.test` to `'off'`.
 
 
 ## Review the change in Storybook
