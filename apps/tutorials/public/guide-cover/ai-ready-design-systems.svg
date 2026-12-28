@@ -1,14 +1,17 @@
-<svg width="420" height="480" viewBox="0 0 420 480" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#fff" stroke-width="3">
-<rect x="100" y="150" width="220" height="180" rx="18" opacity="0.9"/>
-<rect x="128" y="182" width="100" height="16" rx="8" fill="#fff" stroke="none" opacity="0.9"/>
-<rect x="128" y="214" width="164" height="12" rx="6" fill="#fff" stroke="none" opacity="0.5"/>
-<rect x="128" y="242" width="128" height="12" rx="6" fill="#fff" stroke="none" opacity="0.5"/>
-<rect x="128" y="278" width="72" height="24" rx="12" fill="#fff" stroke="none" opacity="0.7"/>
-<circle cx="50" cy="110" r="16"/>
-<circle cx="370" cy="104" r="16"/>
-<circle cx="56" cy="380" r="16"/>
-<circle cx="364" cy="386" r="16"/>
-<path d="M62 120 L100 160 M358 114 L320 160 M68 370 L100 320 M352 376 L320 320" opacity="0.7"/>
-<path d="M210 60 l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6z" fill="#fff" stroke="none"/>
-<path d="M300 40 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="#fff" stroke="none" opacity="0.7"/>
+<svg width="250" height="170" viewBox="0 0 250 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path opacity="0.33" fill-rule="evenodd" clip-rule="evenodd" d="
+    M67.375 9a1.625 1.625 0 0 1 3.25 0V27.375H123.375V9a1.625 1.625 0 0 1 3.25 0V27.375H135
+    a1.625 1.625 0 0 1 0 3.25H126.625V83.375H179.375V75a1.625 1.625 0 0 1 3.25 0V83.375H203
+    a1.625 1.625 0 0 1 0 3.25H182.625V139.375H203a1.625 1.625 0 0 1 0 3.25H182.625V161
+    a1.625 1.625 0 0 1 -3.25 0V142.625H126.625V161a1.625 1.625 0 0 1 -3.25 0V142.625H70.625V161
+    a1.625 1.625 0 0 1 -3.25 0V142.625H47a1.625 1.625 0 0 1 0 -3.25H67.375V86.625H47
+    a1.625 1.625 0 0 1 0 -3.25H67.375V30.625H47a1.625 1.625 0 0 1 0 -3.25H67.375Z
+    M70.625 30.625H123.375V83.375H70.625Z
+    M70.625 86.625H123.375V139.375H70.625Z
+    M126.625 86.625H179.375V139.375H126.625Z" fill="white"/>
+  <circle opacity="0.9" cx="97" cy="57" r="24" fill="white"/>
+  <path opacity="0.9" d="M95.5 91Q97 88 98.5 91L120.7 134.6Q122 137 119.3 137H74.7Q72 137 73.3 134.6Z" fill="white"/>
+  <rect opacity="0.9" x="131.4" y="91.4" width="43.2" height="43.2" rx="2.7" fill="white"/>
+  <path d="M161 17C165 38 172 45 193 49C172 53 165 60 161 81C157 60 150 53 129 49C150 45 157 38 161 17Z" fill="white"/>
+  <path d="M189 9C190.5 17 193 19.5 201 21C193 22.5 190.5 25 189 33C187.5 25 185 22.5 177 21C185 19.5 187.5 17 189 9Z" fill="white"/>
 </svg>
