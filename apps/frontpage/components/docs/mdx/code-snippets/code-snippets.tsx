@@ -1,23 +1,17 @@
-/* eslint-disable no-nested-ternary -- TODO: Refactor */
 'use client';
 
-import { useState, type FC, type ReactNode } from 'react';
+import type { FC, ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { getVersion, type CodeSnippetsProps, latestVersion } from '@repo/utils';
-import { Button, CodeSnippetsWrapper, mdxComponents } from '@repo/ui';
+import {
+  Button,
+  CodeSnippets,
+  mdxComponents,
+  rendererSupportsCsf4,
+} from '@repo/ui';
 import { CloseIcon, InfoIcon } from '@storybook/icons';
 import { useDocs } from '../../../../app/docs/provider';
 import { buildPathWithVersion } from '../../../../lib/build-path-with-version';
-import { getFilters } from './utils/get-filters';
-import {
-  getActiveContentTabs,
-  getActiveContent,
-} from './utils/get-active-content';
-import { Dropdown } from './dropdown';
-import { transformVueTabTitle } from './utils/transform-vue-tab-title';
-import { resolveActiveTab } from './utils/get-active-tab';
-import { rendererSupportsCsf4 } from './utils/csf-4-support';
-import { type Tab, Tabs } from './tabs';
 
 const Link = mdxComponents.A;
 
@@ -163,141 +157,27 @@ export const CodeSnippetsClient: FC<CodeSnippetsClientProps> = ({
     setPackageManager,
     setSnippetTabs,
   } = useDocs();
-  const [selectedTab, setSelectedTab] = useState<Tab['id'] | null>(null);
 
   const pathname = usePathname();
   const activeRenderer = getActiveRenderer(activeRendererIn, pathname);
 
-  // Get filters - If preformatted text, we don't need filters
-  const filters = getFilters({ content: content ?? [], activeRenderer });
-
-  const handleLanguage = (id: string) => {
-    setLanguage(id);
-  };
-
-  const handlePackageManager = (id: string) => {
-    setPackageManager(id);
-  };
-
-  const handleTabChange = (id: string) => {
-    setSelectedTab(id);
-    setSnippetTabs(id);
-  };
-
-  // Get possible tabs and their content
-  const { activeContentTabs, error: errorTabs } = getActiveContentTabs({
-    content: content ?? [],
-    filters,
-    activeLanguage,
-    activePackageManager,
-    activeRenderer,
-  });
-
-  const tabs = activeContentTabs
-    ?.filter((item) => Boolean(item.tabTitle))
-    .map((item) => {
-      let tabTitle = item.tabTitle;
-      if (tabTitle && activeRenderer === 'vue') {
-        tabTitle = transformVueTabTitle(tabTitle, activeContentTabs);
-      }
-      return {
-        id: item.tabTitle,
-        title: tabTitle,
-      };
-    }) as Tab[] | undefined;
-
-  // Filters change the available tabs, so always resolve to a tab that exists
-  const activeTab = resolveActiveTab({
-    tabs,
-    activeTab: selectedTab,
-    preferences: activeSnippetTabs,
-  });
-
-  if (!content)
-    return (
-      <CodeSnippetsWrapper>
-        <Error />
-      </CodeSnippetsWrapper>
-    );
-
-  // Get active snippet content
-  const { activeContent, error: errorActiveContent } = getActiveContent({
-    activeContentTabs,
-    content,
-    filters,
-    activeLanguage,
-    activePackageManager,
-    activeRenderer,
-    activeTab,
-  });
-
-  const error = errorTabs ?? errorActiveContent;
-
   return (
-    <CodeSnippetsWrapper
-      copy={activeContent?.raw ?? ''}
-      top={
-        tabs && tabs.length > 1 ? (
-          <Tabs activeTab={activeTab} onTabChange={handleTabChange} tabs={tabs} />
-        ) : null
-      }
-      bottom={<ActiveInfo {...{ activeRenderer, activeTab, pathname }} />}
-      options={
-        <>
-          {filters && filters.languages.length > 1 ? (
-            <Dropdown
-              action={handleLanguage}
-              activeId={activeContent?.language ?? ''}
-              list={filters.languages}
-              type="language"
-            />
-          ) : null}
-          {filters && filters.packageManagers.length > 1 ? (
-            <Dropdown
-              action={handlePackageManager}
-              activeId={activeContent?.packageManager ?? ''}
-              list={filters.packageManagers}
-              type="packageManager"
-            />
-          ) : null}
-        </>
-      }
-      title={activeContent?.filename ?? ''}
-      iconLanguage={
-        activeContent?.packageManager
-          ? 'sh'
-          : activeContent?.language
-            ? ['ts', 'ts-4-9'].includes(activeContent.language)
-              ? 'ts'
-              : 'js'
-            : null
-      }
+    <CodeSnippets
+      content={content}
+      preferences={{
+        renderer: activeRenderer,
+        language: activeLanguage,
+        packageManager: activePackageManager,
+        tabs: activeSnippetTabs ?? [],
+      }}
+      onLanguageChange={setLanguage}
+      onPackageManagerChange={setPackageManager}
+      onTabChange={setSnippetTabs}
+      renderBottom={(activeTab) => <ActiveInfo {...{ activeRenderer, activeTab, pathname }} />}
+      fallback={<Error />}
       copyEvent={copyEvent}
       snippetPath={snippetPath}
       variant={variant}
-    >
-      {activeContent?.content ? (
-        <>
-          {error ? (
-            <div className="flex items-center gap-2 px-4 py-3 mb-4 text-orange-900 bg-orange-100 border border-orange-300 rounded dark:border-orange-800 dark:bg-orange-950 dark:text-orange-400">
-              <InfoIcon />
-              {error}
-            </div>
-          ) : null}
-          <section
-            dangerouslySetInnerHTML={{
-              __html: activeContent.content,
-            }}
-          />
-        </>
-      ) : error ? (
-        <div className="flex items-center gap-2 px-4 py-3 text-orange-900 bg-orange-100 border border-orange-300 rounded dark:border-orange-800 dark:bg-orange-950 dark:text-orange-400">
-          <InfoIcon />
-          {error}
-        </div>
-      ) : (
-        <Error />
-      )}
-    </CodeSnippetsWrapper>
+    />
   );
 };

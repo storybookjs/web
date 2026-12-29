@@ -8,7 +8,6 @@ import {
   Footer,
   Header,
   mdxComponents,
-  MDXRemoteOptions,
   Pill,
   SubHeader,
 } from '@repo/ui';
@@ -17,6 +16,7 @@ import Image from 'next/image';
 import { MDXRemote } from 'next-mdx-remote/rsc';
 import { fetchRecipeDetailsData } from '../../../lib/fetch-recipe-details-data';
 import { fetchRecipesData } from '../../../lib/fetch-recipes-data';
+import { mdxRemoteOptions } from '../../../lib/mdx-options';
 import { EmbeddedExample } from '../../../components/recipes/embedded-example';
 import type { RecipeWithTagLinks } from '../../../types';
 
@@ -138,7 +138,7 @@ export default async function RecipeDetails({ params }: RecipeDetailsProps) {
                   EmbeddedExample,
                 } as MDXComponents
               }
-              options={MDXRemoteOptions}
+              options={mdxRemoteOptions}
               source={mdx}
             />
           </div>

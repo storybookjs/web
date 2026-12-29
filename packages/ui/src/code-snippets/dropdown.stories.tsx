@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 import { fn } from 'storybook/test';
-import preview from '../../../../.storybook/preview';
+import preview from '../../.storybook/preview';
 import { Dropdown } from './dropdown';
 
 const languages = [
@@ -9,7 +9,7 @@ const languages = [
 ];
 
 const meta = preview.meta({
-  title: 'Docs/Mdx/CodeSnippets/Dropdown',
+  title: 'CodeSnippets/Dropdown',
   component: Dropdown,
   parameters: { layout: 'centered' },
   args: {
