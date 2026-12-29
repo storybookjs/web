@@ -1,7 +1,7 @@
 /* eslint-disable no-nested-ternary -- TODO: Refactor */
 'use client';
 
-import { useEffect, useState, type FC, type ReactNode } from 'react';
+import { useState, type FC, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { getVersion, type CodeSnippetsProps, latestVersion } from '@repo/utils';
 import { Button, CodeSnippetsWrapper, mdxComponents } from '@repo/ui';
@@ -15,7 +15,8 @@ import {
 } from './utils/get-active-content';
 import { Dropdown } from './dropdown';
 import { transformVueTabTitle } from './utils/transform-vue-tab-title';
-import { getTabVariants } from './utils/get-tab-variants';
+import { resolveActiveTab } from './utils/get-active-tab';
+import { rendererSupportsCsf4 } from './utils/csf-4-support';
 import { type Tab, Tabs } from './tabs';
 
 const Link = mdxComponents.A;
@@ -26,20 +27,6 @@ interface CodeSnippetsClientProps {
   snippetPath?: string;
   variant?: "default" | "new-users";
 }
-
-const getInitialTab = (tabs: Tab[], activeSnippetTabs: string[]) => {
-  let initialTab: Tab | undefined;
-
-  activeSnippetTabs.forEach((localTab) => {
-    const variants = getTabVariants(localTab);
-    initialTab ??= tabs.find((tab) => tab.id === localTab);
-    initialTab ??= tabs.find((tab) => variants.includes(tab.id));
-    initialTab ??= tabs.find((tab) =>
-      variants.some((variant) => tab.id.includes(variant) || variant.includes(tab.id)),
-    );
-  });
-  return initialTab;
-};
 
 function Error() {
   return (
@@ -77,7 +64,15 @@ const getActiveRenderer = (activeRendererIn: string | null, pathname: string) =>
   return  map[frameworkOrRendererPortion] ?? frameworkOrRendererPortion;
 }
 
-function ActiveInfo({ activeTab, pathname }: { activeTab: string | null, pathname: string }) {
+function ActiveInfo({
+  activeRenderer,
+  activeTab,
+  pathname,
+}: {
+  activeRenderer: string | null;
+  activeTab: string | null;
+  pathname: string;
+}) {
   const {
     activeDismissals,
     setDismissals,
@@ -107,7 +102,12 @@ function ActiveInfo({ activeTab, pathname }: { activeTab: string | null, pathnam
     );
   }
 
-  if (majorVersion >= 11 && activeTab?.includes('CSF 3') && !activeDismissals?.includes('csf-3-warning')) {
+  if (
+    majorVersion >= 11 &&
+    activeTab?.includes('CSF 3') &&
+    rendererSupportsCsf4(activeRenderer) &&
+    !activeDismissals?.includes('csf-3-warning')
+  ) {
     return (
       <InfoBanner
         dismissLabel="Dismiss all CSF 3 messages"
@@ -163,7 +163,7 @@ export const CodeSnippetsClient: FC<CodeSnippetsClientProps> = ({
     setPackageManager,
     setSnippetTabs,
   } = useDocs();
-  const [activeTab, setActiveTab] = useState<Tab['id'] | null>(null);
+  const [selectedTab, setSelectedTab] = useState<Tab['id'] | null>(null);
 
   const pathname = usePathname();
   const activeRenderer = getActiveRenderer(activeRendererIn, pathname);
@@ -180,7 +180,7 @@ export const CodeSnippetsClient: FC<CodeSnippetsClientProps> = ({
   };
 
   const handleTabChange = (id: string) => {
-    setActiveTab(id);
+    setSelectedTab(id);
     setSnippetTabs(id);
   };
 
@@ -206,25 +206,12 @@ export const CodeSnippetsClient: FC<CodeSnippetsClientProps> = ({
       };
     }) as Tab[] | undefined;
 
-  useEffect(() => {
-    if (
-      activeLanguage &&
-      activePackageManager &&
-      activeRenderer &&
-      activeSnippetTabs &&
-      tabs &&
-      tabs.length > 0
-    ) {
-      const initialTab = activeSnippetTabs.length > 0 ? getInitialTab(tabs, activeSnippetTabs) : undefined;
-      if (initialTab) {
-        setActiveTab(initialTab.id);
-      } else if (!activeTab) {
-        setActiveTab(tabs[0].id);
-      }
-    } else if (tabs && tabs.length === 0 && activeTab) {
-      setActiveTab(null);
-    }
-  }, [activeTab, tabs, activeLanguage, activePackageManager, activeRenderer, activeSnippetTabs]);
+  // Filters change the available tabs, so always resolve to a tab that exists
+  const activeTab = resolveActiveTab({
+    tabs,
+    activeTab: selectedTab,
+    preferences: activeSnippetTabs,
+  });
 
   if (!content)
     return (
@@ -254,7 +241,7 @@ export const CodeSnippetsClient: FC<CodeSnippetsClientProps> = ({
           <Tabs activeTab={activeTab} onTabChange={handleTabChange} tabs={tabs} />
         ) : null
       }
-      bottom={<ActiveInfo {...{ activeTab, pathname }} />}
+      bottom={<ActiveInfo {...{ activeRenderer, activeTab, pathname }} />}
       options={
         <>
           {filters && filters.languages.length > 1 ? (
@@ -303,6 +290,11 @@ export const CodeSnippetsClient: FC<CodeSnippetsClientProps> = ({
             }}
           />
         </>
+      ) : error ? (
+        <div className="flex items-center gap-2 px-4 py-3 text-orange-900 bg-orange-100 border border-orange-300 rounded dark:border-orange-800 dark:bg-orange-950 dark:text-orange-400">
+          <InfoIcon />
+          {error}
+        </div>
       ) : (
         <Error />
       )}
