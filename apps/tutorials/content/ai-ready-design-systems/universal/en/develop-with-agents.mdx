@@ -113,17 +113,17 @@ In most cases, agents call `npx storybook tools test run --changed` to only test
 The command output is cost-optimized, and more compact than with other testing tools. Failing stories and accessibility violations are printed alongside a summary of the total number of passing and failing tests. The command exits with code 1 when at least one story fails.
 
 <figure>
-  <img src="/ai-ready-design-systems/develop-with-agents/output-per-test-zoom.png" alt="Diagram showing the output length per test for a suite of 720 tests, with Playwright, Vitest or Storybook as the test runner. Suites with different error rates are tested, from 0% to 10% of errors. At 10% of error rates, Storybook prints 34 characters per test, against 86 for Vitest and 121 for Playwright." />
+  <img src="/ai-ready-design-systems/develop-with-agents/output-per-test-zoom.png" alt="Diagram showing the output length per test for a suite of 720 tests, with Playwright, Vitest or Storybook as the test runner. Suites with different error rates are tested, from 0% to 10% of errors. At 10% of error rates, Storybook prints 34 characters per test, against 86 for Vitest and 188 for Playwright." />
   <figcaption>Storybook is the most cost-effective test runner for your self-healing loop. Vitest is 2.5 times more expensive than Storybook when 10% of your tests fail.</figcaption>
 </figure>
 
 <Todo>
 {/* VERSION IF WE FIX OUR PERFORMANCE */}
-Storybook's test runner uses Vitest Browser internally, and has little overhead. Unlike Vitest Browser, Storybook also [tests the accessibility](https://storybook.js.org/docs/writing-tests/accessibility-testing) of your stories. These accessibility tests add XXXXXms to each test, which explains why Storybook appears slower. We explain a few sections below how to disable those tests if you don't need them, but we recommend you keep them.
+Storybook's test runner uses Vitest Browser internally, and has little overhead. Unlike Vitest Browser, Storybook also [tests the accessibility](https://storybook.js.org/docs/writing-tests/accessibility-testing) of your stories. These accessibility tests add about 35 ms to each test, which explains why Storybook appears slower. We explain a few sections below how to disable those tests if you don't need them, but we recommend you keep them.
 
 <figure>
-  <img src="/ai-ready-design-systems/develop-with-agents/speed-with-vitest.png" alt="TODO" />
-  <figcaption>TODO</figcaption>
+  <img src="/ai-ready-design-systems/develop-with-agents/speed-with-vitest.png" alt="Diagram showing the time to run suites of 12 to 720 component tests, with Playwright, Vitest or Storybook as the test runner. For 720 tests, Storybook takes 66 seconds with accessibility tests and 41 seconds without them, against 83 seconds for Playwright component tests, 44 seconds for Vitest with jsdom and 15 seconds for Vitest Browser Mode." />
+  <figcaption>With accessibility tests, Storybook runs about as fast as Playwright component tests. Without them, it runs as fast as Vitest with jsdom.</figcaption>
 </figure>
 </Todo>
 
@@ -170,7 +170,7 @@ Here are the accessible roles:
 ## Result
 
 34 changed stories: selected 34 stories.
-Failed: 2 component tests failed.
+Failed: 2 component tests failed; 32 stories passed.
 Accessibility: 32 stories checked, no violations. Stories with a failing component test get no accessibility result.
 ```
 
