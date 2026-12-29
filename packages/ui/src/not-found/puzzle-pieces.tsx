@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-loss-of-precision -- TODO */
 'use client';
 
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useSyncExternalStore } from 'react';
 import type { MotionProps } from 'framer-motion';
 import { motion, transform, useAnimationControls } from 'framer-motion';
 
@@ -711,7 +711,34 @@ function Shape({
   );
 }
 
+const DARK_SCHEME_QUERY = '(prefers-color-scheme:dark)';
+
+function subscribeToScheme(onChange: () => void) {
+  const query = window.matchMedia(DARK_SCHEME_QUERY);
+  query.addEventListener('change', onChange);
+  return () => {
+    query.removeEventListener('change', onChange);
+  };
+}
+
+/**
+ * The pieces' color depends on the browser's color scheme, which the server
+ * cannot know. The server renders nothing, and so does the browser's first
+ * render: the two must agree, or hydration fails. The pieces come next.
+ */
 export function PuzzlePieces() {
+  const prefersDark = useSyncExternalStore(
+    subscribeToScheme,
+    () => window.matchMedia(DARK_SCHEME_QUERY).matches,
+    () => null,
+  );
+
+  if (prefersDark === null) return null;
+
+  return <Pieces defaultColor={prefersDark ? '#1A202C' : '#F6F9FC'} />;
+}
+
+function Pieces({ defaultColor }: { defaultColor: string }) {
   const delays = useRef(shapes.map(() => 0));
   const rippleControls = useAnimationControls();
 
@@ -730,15 +757,6 @@ export function PuzzlePieces() {
     const originShape = pickRandom(shapes);
     sequence(originShape.x, originShape.y);
   });
-
-  if (typeof window === 'undefined') return null;
-
-  const getPreferredScheme = () =>
-    window.matchMedia('(prefers-color-scheme:dark)').matches
-      ? 'dark'
-      : 'light';
-
-  const defaultColor = getPreferredScheme() === 'dark' ? '#1A202C' : '#F6F9FC';
 
   return (
     <motion.svg

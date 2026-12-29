@@ -46,7 +46,9 @@ export function GET(request: NextRequest) {
   lines.push('## Community & Resources');
   lines.push('');
   lines.push(`- [Blog](${baseUrl}/blog): Storybook blog`);
-  lines.push(`- [Tutorials](${baseUrl}/tutorials): Step-by-step tutorials`);
+  lines.push(
+    `- [Tutorials](${baseUrl}/tutorials/llms.txt): Step-by-step tutorials`,
+  );
   lines.push(`- [Recipes](${baseUrl}/recipes): Integration recipes`);
   lines.push(`- [Addons](${baseUrl}/addons): Addon catalog`);
   lines.push(
