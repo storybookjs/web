@@ -1,0 +1,84 @@
+---
+title: 'Docgen'
+tocTitle: 'Docgen'
+description: 'The most efficient way to teach agents your component APIs.'
+branch: ai-ready-ds-guide/after-docgen
+---
+
+The first building block of UI context is component APIs. Even for well-known libraries like Base UI, agents need an up-to-date API to use components correctly. Without one, agents read source files to check the API, which wastes input tokens.
+
+Storybook parses your component library with docgen (documentation generation) tools and extracts API information in a compact form. The Storybook skills, MCP server, and UI all use that information to show component props, descriptions, and types to agents and humans. All frameworks that Storybook supports have docgen.
+
+<figure>
+  <img src="/ai-ready-design-systems/docgen/argstable-example.png" alt="Args Table for a number selection input, with mandatory value and onChange props, optional min and max props, and props to customise their ARIA label and CSS class names." />
+  <figcaption>The information extracted by docgen is visible in the Storybook UI. Here, we can see the props of Droppy's QuantityStepper, alongside descriptions and default values.</figcaption>
+</figure>
+
+## Performance benefits of docgen
+
+How does Storybook's docgen compare to direct codebase exploration?
+
+### Fetching component APIs
+
+When an agent needs to understand a component's API, it can either explore the codebase directly or request the information from the Storybook MCP server. Direct codebase exploration involves reading entire files (and sometimes related subcomponents or type definitions), which can be slow and token-intensive. In contrast, agents using the MCP server first fetch a list of available components, and then request only the specific component APIs they need, which often fit in a few dozen lines of code. The more components an agent fetches, the more time and money docgen saves.
+
+<figure>
+  <img src="/ai-ready-design-systems/docgen/10-random-components.svg" alt="Graph showing the Storybook MCP is cheaper, consumes less input and less output than direct codebase exploration as soon as two or more components are fetched. The MCP is 52% cheaper and 36% faster for 10 components." />
+  <figcaption>Performance of fetching 10 random components through codebase exploration vs the Storybook MCP.</figcaption>
+</figure>
+
+### In end-to-end workflows
+
+We confirmed these benefits in our broader evaluation of Storybook MCP against [Mealdrop](https://mealdrop.vercel.app/) using the [Droppy design system](https://github.com/storybookjs/droppy-ds). We tested six UI creation and bug fixing workflows on Mealdrop, using various combinations of Storybook content and comparing to workflows without Storybook MCP.
+
+We found docgen reduces the cost of agentic workflows by an average of <Annotation tooltip="p = 0.011">8.8%</Annotation> regardless of the amount of accompanying documentation and stories. The effect is stronger for UI generation prompts than bug fixing prompts, at an average of <Annotation tooltip="p = 0.003">12%</Annotation>.
+
+In one of the prompts we tested, we asked agents to add an entire 'Order history' page to Mealdrop. That prompt involved a lot of component discovery and selection decisions. With only docgen information available, Storybook MCP cut agentic workflow duration by <Annotation tooltip="p = 9×10⁻⁵">22%</Annotation> and cost by <Annotation tooltip="p = 3×10⁻⁴">28%</Annotation> compared to the same workflow without MCP.
+
+## Get the best out of docgen
+
+Docgen reads your components' [TypeScript types](https://www.typescriptlang.org/) and [JSDoc comments](https://jsdoc.app/). For Web Components, it reads your [Custom Elements Manifest](https://custom-elements-manifest.open-wc.org/) instead. To give agents better context, type all your component props, and give each component and prop a JSDoc description.
+
+Storybook has a built-in manifest debugger that finds missing component and prop descriptions, broken stories, and type extraction errors. It is enabled by default. With Storybook running, open [`http://localhost:6006/manifests/components.html`](http://localhost:6006/manifests/components.html). Filter by type of issue to find the components that need fixes.
+
+<figure>
+  <img src="/ai-ready-design-systems/docgen/debugger.png" alt="Screenshot of the manifest debugger for Droppy. A summary shows 33 components, 439 stories, and 43 docs, with 6 component infos and 78 incomplete snippets. Below, each component, such as Accordion, Badge, Body, and Breadcrumb, lists its prop type, story, and doc counts. Badge shows 1 info." />
+  <figcaption>The manifest debugger for Droppy</figcaption>
+</figure>
+
+For example, Droppy's manifest debugger shows that `Badge`, among other components, has no JSDoc description.
+
+![The Badge entry in the manifest debugger, with an info message: "No description found. Write a jsdoc comment such as /** Component description */."](/ai-ready-design-systems/docgen/badge-jsdoc-before.png)
+
+Let's add a JSDoc description to `Badge`:
+
+```diff title="src/components/Badge/Badge.tsx"
++ /**
++  * A short, static label attached to an element, that highlights metadata
++  * about the element so users can identify it without parsing the entire content.
++  */
+ export const Badge = ({ text, variant = 'neutral', className, ...rest }: BadgeProps) => (
+   <span
+     data-part="root"
+     className={cx('droppy-Badge', variant === 'positive' && 'droppy-Badge--positive', className)}
+     {...rest}
+   >
+     {text}
+   </span>
+)
+```
+
+This removes the debugger info message, and tells agents when to reach for `Badge`.
+
+![The Badge entry in the manifest debugger with no info message. It now shows the new description below the component name.](/ai-ready-design-systems/docgen/badge-jsdoc-after.png)
+
+Your JSDoc comments don't only reach agents. Storybook also shows them to human readers in [autodocs](https://storybook.js.org/docs/writing-docs/autodocs), the documentation pages it generates automatically for your components.
+
+<figure>
+  <img src="/ai-ready-design-systems/docgen/badge-autodocs.png" alt="The autodocs page for Badge in the Storybook UI. The new JSDoc description shows below the component name, above a live Badge story and a table of the component's props with their descriptions." />
+  <figcaption>The same description, as humans read it in Badge's autodocs page</figcaption>
+</figure>
+
+Docgen comes free with Storybook, but its quality depends on your types and descriptions. We recommend that you type every prop, describe every component and prop, and check the debugger until it shows no issues.
+
+Docgen tells agents what a component _can_ do. It doesn't tell them _when_ to use it, or _how_ to use it best. In the next chapter, we'll see how documentation fills that gap.

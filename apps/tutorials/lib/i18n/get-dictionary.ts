@@ -32,6 +32,8 @@ export interface Dictionary {
   helpTranslate: string;
   /** Takes `{commit}`: the commit matching the chapter's code */
   codeInSync: string;
+  /** Takes `{branch}`: the branch matching the chapter's code */
+  codeInSyncBranch: string;
   shareOnTwitter: string;
 }
 

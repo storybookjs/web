@@ -250,15 +250,35 @@ export function getGuideLanguageLinks(
   });
 }
 
-/** Number of chapter files in the guide's React English translation, listed in `toc` or not */
+/**
+ * The translation that stands for a guide where one must be chosen, such as
+ * its table of contents on the guide page: React in English when the guide
+ * has it, else its first translation. `undefined` when it has no chapters.
+ */
+export function getDefaultTranslation(
+  index: ContentIndex,
+  guide: string,
+): { framework: string; language: Locale } | undefined {
+  const translations = getTranslations(index, guide);
+  return (
+    translations.find(
+      ({ framework, language }) =>
+        framework === defaultFramework && language === defaultLanguage,
+    ) ?? translations[0]
+  );
+}
+
+/** Number of chapter files in the guide's default translation, listed in `toc` or not */
 export function getDefaultChapterCount(
   index: ContentIndex,
   guide: string,
 ): number {
+  const translation = getDefaultTranslation(index, guide);
+  if (!translation) return 0;
   return chaptersOf(index, guide).filter(
     (chapter) =>
-      chapter.framework === defaultFramework &&
-      chapter.language === defaultLanguage,
+      chapter.framework === translation.framework &&
+      chapter.language === translation.language,
   ).length;
 }
 

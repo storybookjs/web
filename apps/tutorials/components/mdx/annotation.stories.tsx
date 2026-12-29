@@ -12,14 +12,14 @@ const meta = preview.meta({
   component: Annotation,
   parameters: { layout: 'centered' },
   args: {
-    children: 'CDD',
+    children: '23.1%',
     tooltip:
-      'Component-Driven Development',
+      'p < 0.001',
   },
   decorators: [
     (Story) => (
       <p className="max-w-md text-base leading-7 text-slate-800 dark:text-slate-200">
-        We’ll build our UI following a <Story /> methodology.
+        Storybook is, on average, <Story /> faster.
       </p>
     ),
   ],
@@ -49,8 +49,8 @@ export const Open = meta.story({
 
 export const LongTooltip = Open.extend({
   args: {
-    children: 'bottom-up',
+    children: 'statistically significant',
     tooltip:
-      'Starting with components and ending with screens. Building this way helps you scale the amount of complexity you’re faced with as you build out the UI.',
+      'Unlikely to be down to chance. For every number in this guide, the odds of seeing it if Storybook changed nothing are below 5%, and usually far below; we dropped everything that did not clear that bar.',
   },
 });

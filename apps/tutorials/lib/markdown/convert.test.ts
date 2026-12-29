@@ -10,6 +10,7 @@ import remarkParse from 'remark-parse';
 import { unified } from 'unified';
 import { SKIP, visit } from 'unist-util-visit';
 import { expect, test } from 'vitest';
+import { host } from '../../constants';
 import { mdxToMarkdown } from './convert';
 
 const contentRoot = path.resolve(
@@ -263,6 +264,22 @@ test('badges become one comma-separated line', () => {
 
   expect(mdxToMarkdown(source)).toBe(
     'React (or your own framework), Storybook, Chromatic\n',
+  );
+});
+
+test('annotations become their text with the annotation in brackets', () => {
+  const source = lines(
+    'Storybook is <Annotation tooltip="p < 0.001">23.1%</Annotation> faster.',
+    '',
+    'A bare <Annotation>term</Annotation> stays text.',
+  );
+  expect(mdxToMarkdown(source)).toBe(
+    lines(
+      'Storybook is 23.1% (p < 0.001) faster.',
+      '',
+      'A bare term stays text.',
+      '',
+    ),
   );
 });
 
@@ -596,6 +613,20 @@ test('images and files are absolute', () => {
   );
 });
 
+test('attributes that use a value by name convert with it filled in', () => {
+  /* eslint-disable no-template-curly-in-string -- MDX as written */
+  const source = lines(
+    '<img src={`${host}/a.png`} alt={`Logo of ${host}`} />',
+    '',
+    '<img src={`${unknown}/b.png`} alt="Left out" />',
+  );
+  /* eslint-enable no-template-curly-in-string -- End of the MDX above */
+
+  expect(mdxToMarkdown(source)).toBe(
+    lines(`![Logo of ${host}](${host}/a.png)`, ''),
+  );
+});
+
 test('headings shift by headingOffset and cap at 6', () => {
   const source = lines(
     '# One',
@@ -745,7 +776,7 @@ test('every content file converts, with no JSX left outside code', () => {
     );
   });
 
-  expect(contentFiles).toHaveLength(313);
+  expect(contentFiles).toHaveLength(321);
   expect(problems).toEqual([]);
 }, 60_000);
 
