@@ -2,7 +2,7 @@
 
 ## Curated
 /design-system                                                   https://master--5ccbc373887ca40020446347.chromatic.com                                                                        301
-/status                                                          https://github.com/storybookjs/storybook/issues/23279                                                                         302
+/status                                                          /docs/get-started/install#project-requirements                                                                                302
 /telemetry                                                       /docs/configure/telemetry                                                                                                     301
 /versions.json                                                   /versions                                                                                                                     301
 /rn-vs-rnw                                                       /docs/get-started/frameworks/react-native-web-vite?renderer=react-native-web#react-native-vs-react-native-web                 301
