@@ -15,6 +15,47 @@ interface GetActiveContentProps {
   activeTab: string | null;
 }
 
+const filterItemsByLanguage = (
+  items: CodeSnippetsProps[],
+  activeLanguage: string | null,
+): CodeSnippetsProps[] => {
+  if (!activeLanguage) return items;
+
+  const matched = items.filter((item) => item.language === activeLanguage);
+  if (matched.length > 0) return matched;
+
+  if (activeLanguage === 'ts') {
+    const ts49 = items.filter((item) => item.language === 'ts-4-9');
+    if (ts49.length > 0) return ts49;
+    const js = items.filter((item) => item.language === 'js');
+    if (js.length > 0) return js;
+  }
+
+  if (activeLanguage === 'ts-4-9') {
+    const ts = items.filter((item) => item.language === 'ts');
+    if (ts.length > 0) return ts;
+    const js = items.filter((item) => item.language === 'js');
+    if (js.length > 0) return js;
+  }
+
+  return matched;
+};
+
+const dedupeByTabTitle = (items: CodeSnippetsProps[]): CodeSnippetsProps[] =>
+  items.reduce<CodeSnippetsProps[]>((acc, item) => {
+    const existingIndex = acc.findIndex(
+      (existing) =>
+        decodeURIComponent(existing.tabTitle ?? '') ===
+        decodeURIComponent(item.tabTitle ?? ''),
+    );
+
+    if (existingIndex === -1) {
+      acc.push(item);
+    }
+
+    return acc;
+  }, []);
+
 export const getActiveContentTabs = ({
   content,
   filters,
@@ -123,18 +164,31 @@ export const getActiveContentTabs = ({
   if (filterByRenderer.length === 0) {
     // If there's no content after filtering, we need to return a default value
     // Trying to find if there's any react content
-    const reactContent = content.filter((item) => {
-      if (item.renderer === 'react') return true;
-      return false;
-    });
+    const fallbackSource =
+      filterByLanguage.length > 0 ? filterByLanguage : content;
+    const reactContent = fallbackSource.filter(
+      (item) => item.renderer === 'react',
+    );
 
     if (reactContent.length === 0) {
-      // If there's no react content, we need to return the first content
-      filteredContent = content;
+      // If there's no react content, we need to return the fallback content
+      const languageFiltered = filterItemsByLanguage(
+        fallbackSource,
+        activeLanguage,
+      );
+      filteredContent = dedupeByTabTitle(
+        languageFiltered.length > 0 ? languageFiltered : fallbackSource,
+      );
       error = `This snippet doesn't exist for ${activeRenderer ?? ''}.`;
     } else {
       // If there's react content, we need to show that
-      filteredContent = reactContent;
+      const languageFiltered = filterItemsByLanguage(
+        reactContent,
+        activeLanguage,
+      );
+      filteredContent = dedupeByTabTitle(
+        languageFiltered.length > 0 ? languageFiltered : reactContent,
+      );
       // RNW snippets fallback to React snippets with no warning
       if (activeRenderer !== 'react-native-web') {
         error = `This snippet doesn't exist for ${activeRenderer ?? ''}. In the meantime, here's the React snippet.`;
