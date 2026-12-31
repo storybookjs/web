@@ -45,8 +45,9 @@ const dedupeByTabTitle = (items: CodeSnippetsProps[]): CodeSnippetsProps[] =>
   items.reduce<CodeSnippetsProps[]>((acc, item) => {
     const existingIndex = acc.findIndex(
       (existing) =>
+        existing.packageManager === item.packageManager &&
         decodeURIComponent(existing.tabTitle ?? '') ===
-        decodeURIComponent(item.tabTitle ?? ''),
+          decodeURIComponent(item.tabTitle ?? ''),
     );
 
     if (existingIndex === -1) {
@@ -164,14 +165,14 @@ export const getActiveContentTabs = ({
   if (filterByRenderer.length === 0) {
     // If there's no content after filtering, we need to return a default value
     // Trying to find if there's any react content
-    const fallbackSource =
-      filterByLanguage.length > 0 ? filterByLanguage : content;
-    const reactContent = fallbackSource.filter(
+    const reactContent = content.filter(
       (item) => item.renderer === 'react',
     );
 
     if (reactContent.length === 0) {
       // If there's no react content, we need to return the fallback content
+      const fallbackSource =
+        filterByLanguage.length > 0 ? filterByLanguage : content;
       const languageFiltered = filterItemsByLanguage(
         fallbackSource,
         activeLanguage,

@@ -151,4 +151,56 @@ describe('getActiveContentTabs fallback deduplication and language filtering', (
 
     expect(result.activeContentTabs?.map((item) => item.tabTitle)).toEqual(['CSF 3', 'CSF 4']);
   });
+
+  it('still falls back to React when React only has js and another renderer has ts', () => {
+    const content: CodeSnippetsProps[] = [
+      { renderer: 'react', language: 'js', tabTitle: 'CSF 3', raw: 'react-js' },
+      { renderer: 'angular', language: 'ts', tabTitle: 'CSF 3', raw: 'angular-ts' },
+    ];
+
+    const result = getActiveContentTabs({
+      content,
+      filters: {
+        languages: [
+          { id: 'js', title: 'JS' },
+          { id: 'ts', title: 'TS' },
+        ],
+        packageManagers: [],
+      },
+      activeLanguage: 'ts',
+      activePackageManager: null,
+      activeRenderer: 'react-native-web',
+    });
+
+    expect(result.activeContentTabs?.map((item) => `${item.renderer}:${item.language}:${item.tabTitle}`)).toEqual([
+      'react:js:CSF 3',
+    ]);
+    expect(result.error).toBeNull();
+  });
+
+  it('preserves packageManager variants with the same tabTitle in fallback before activePackageManager filtering', () => {
+    const content: CodeSnippetsProps[] = [
+      { renderer: 'react', language: 'js', packageManager: 'npm', raw: 'npm-cmd' },
+      { renderer: 'react', language: 'js', packageManager: 'yarn', raw: 'yarn-cmd' },
+    ];
+
+    const result = getActiveContentTabs({
+      content,
+      filters: {
+        languages: [
+          { id: 'js', title: 'JS' },
+          { id: 'ts', title: 'TS' },
+        ],
+        packageManagers: [
+          { id: 'npm', title: 'npm' },
+          { id: 'yarn', title: 'yarn' },
+        ],
+      },
+      activeLanguage: 'bash',
+      activePackageManager: 'yarn',
+      activeRenderer: 'vue',
+    });
+
+    expect(result.activeContentTabs?.map((item) => item.packageManager)).toEqual(['yarn']);
+  });
 });
