@@ -97,7 +97,7 @@ describe('getActiveContentTabs fallback deduplication and language filtering', (
       activeRenderer: 'vue',
     });
 
-    expect(result.activeContentTabs?.map((item) => `${item.language}:${item.tabTitle}`)).toEqual([
+    expect(result.activeContentTabs?.map((item) => `${item.language ?? ''}:${item.tabTitle ?? ''}`)).toEqual([
       'ts:CSF 3',
       'ts:CSF 4',
     ]);
@@ -113,7 +113,7 @@ describe('getActiveContentTabs fallback deduplication and language filtering', (
       activeRenderer: 'vue',
     });
 
-    expect(result.activeContentTabs?.map((item) => `${item.language}:${item.tabTitle}`)).toEqual([
+    expect(result.activeContentTabs?.map((item) => `${item.language ?? ''}:${item.tabTitle ?? ''}`)).toEqual([
       'js:CSF 3',
       'js:CSF 4',
     ]);
@@ -134,9 +134,9 @@ describe('getActiveContentTabs fallback deduplication and language filtering', (
       activeRenderer: 'vue',
     });
 
-    expect(result.activeContentTabs?.map((item) => `${item.renderer}:${item.language}:${item.tabTitle}`)).toEqual([
-      'angular:ts:CSF 3',
-    ]);
+    expect(
+      result.activeContentTabs?.map((item) => `${item.renderer ?? ''}:${item.language ?? ''}:${item.tabTitle ?? ''}`),
+    ).toEqual(['angular:ts:CSF 3']);
     expect(result.error).toBe("This snippet doesn't exist for vue.");
   });
 
@@ -172,9 +172,9 @@ describe('getActiveContentTabs fallback deduplication and language filtering', (
       activeRenderer: 'react-native-web',
     });
 
-    expect(result.activeContentTabs?.map((item) => `${item.renderer}:${item.language}:${item.tabTitle}`)).toEqual([
-      'react:js:CSF 3',
-    ]);
+    expect(
+      result.activeContentTabs?.map((item) => `${item.renderer ?? ''}:${item.language ?? ''}:${item.tabTitle ?? ''}`),
+    ).toEqual(['react:js:CSF 3']);
     expect(result.error).toBeNull();
   });
 
