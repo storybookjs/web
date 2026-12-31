@@ -40,7 +40,7 @@ function Error() {
  */
 const getActiveRenderer = (activeRendererIn: string | null, pathname: string) => {
   // eslint-disable-next-line prefer-named-capture-group -- TODO: Enable via TS config changes
-  const matches = /\/docs\/get-started\/frameworks\/(.*)/.exec(pathname);
+  const matches = /\/docs\/get-started\/frameworks\/([^/]+)/.exec(pathname);
 
   if (!matches) return activeRendererIn;
 
